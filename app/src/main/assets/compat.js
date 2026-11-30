@@ -18,7 +18,9 @@
      return element;
    }
    doc.querySelector('.sidebar').style.display='none';
-   doc.querySelector('.top-actions').style.display='none';
+   // Keep the scan button in the top bar; hide the actions the basic view cannot serve.
+   var extras=doc.querySelectorAll('.top-actions .icon-button,.top-actions .mode-badge');
+   for(var e=0;e<extras.length;e++)extras[e].style.display='none';
    doc.getElementById('page-title').textContent='连接概览';
    doc.getElementById('page-subtitle').textContent='基础视图 · 更新系统 WebView 后可使用完整工具。';
    doc.getElementById('scan-label').textContent='刷新扫描';

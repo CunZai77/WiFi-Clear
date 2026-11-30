@@ -1,12 +1,12 @@
 (function(root,factory){const node=typeof module==='object'&&module.exports,api=factory(node?require('./core.js'):root.WifiCore,node?require('./roaming.js'):root.WifiRoaming);if(node)module.exports=api;else root.WifiRoamingView=api;})(typeof globalThis!=='undefined'?globalThis:this,function(C,R){
-'use strict';const esc=C.escape,colors=['#196b55','#a37224','#687bc1','#aa6081','#368ca0'];
+'use strict';const esc=C.escape,colors=['var(--series-1)','var(--series-2)','var(--series-3)','var(--series-4)','var(--series-5)'];
 function chart(s,type){
  const signal=type==='signal',points=signal?s?.samples||[]:s?.probes||[],duration=Math.max(1000,s?.duration||1000),end=duration,start=Math.max(0,end-60000),span=end-start;
  const visible=points.filter(p=>p.t>=start&&p.t<=end),max=signal?0:Math.max(20,...visible.filter(p=>p.status==='ok').map(p=>p.rtt));
  const x=t=>34+(t-start)/span*310,y=v=>signal?24+(-20-Math.max(-100,Math.min(-20,v)))/80*126:150-Math.min(max,v)/max*126;
  const labels=signal?[-20,-60,-100]:[max,max/2,0];let svg=labels.map(v=>`<line x1="34" x2="344" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="1" y="${y(v)+4}" fill="var(--muted)" font-size="10">${Math.round(v)}</text>`).join('');
  const ids=[...new Set((s?.samples||[]).map(p=>p.bssid).filter(Boolean))];let prior=null;
- for(const p of visible){const v=signal?p.rssi:p.status==='ok'?p.rtt:null,c=signal?colors[Math.max(0,ids.indexOf(p.bssid))%colors.length]:'#687bc1';
+ for(const p of visible){const v=signal?p.rssi:p.status==='ok'?p.rtt:null,c=signal?colors[Math.max(0,ids.indexOf(p.bssid))%colors.length]:'var(--ink-2)';
    if(v===null||!Number.isFinite(v)){if(!signal)svg+=`<path d="M${x(p.t)-3},147 l6,6 m-6,0 l6,-6" stroke="var(--red)"><title>${esc(p.status)} · ${R.seconds(p.t)}</title></path>`;prior=null;continue;}
    if(prior&&(!signal||prior.bssid===p.bssid)&&p.t-prior.t<=(signal?1000:s.interval*1.8))svg+=`<line x1="${x(prior.t)}" y1="${y(signal?prior.rssi:prior.rtt)}" x2="${x(p.t)}" y2="${y(v)}" stroke="${c}" stroke-width="2"/>`;
    svg+=`<circle cx="${x(p.t)}" cy="${y(v)}" r="2.5" fill="${c}"><title>${esc(signal?p.bssid:'ICMP')} · ${v} ${signal?'dBm':'ms'} · ${R.seconds(p.t)}</title></circle>`;prior=p;
