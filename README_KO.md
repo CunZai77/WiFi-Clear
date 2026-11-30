@@ -1,12 +1,16 @@
-# WiFi Clear
+<p align="center"><img src="docs/wifi-clear-icon.svg" width="112" height="112" alt=""></p>
 
-채널을 바꾸면 간섭이 줄어들까요? 방을 옮길 때 연결이 끊겼을까요? 주변 AP를 비교하고 게이트웨이 응답 시간과 이동 중 신호 변화를 기록하세요.
+<h1 align="center">WiFi Clear</h1>
 
-**Android 8.0+** · **v1.1.5** · **[CunZai77](https://github.com/CunZai77)**
+<p align="center">Android에서 Wi-Fi 채널을 비교하고 각 Ping의 응답을 확인하며 평면도에 신호 세기를 기록하세요.</p>
 
-[English](README.md) · [简体中文](README_ZH.md) · [繁體中文](README_ZH-TW.md) · [日本語](README_JA.md) · 한국어 · [Türkçe](README_TR.md) · [Русский](README_RU.md) · [Deutsch](README_DE.md)
+<p align="center">Android 8.0+ · <a href="https://github.com/CunZai77/WiFi-Clear/releases/tag/v1.1.5">v1.1.5</a> · <a href="https://github.com/CunZai77">CunZai77</a></p>
 
-[다운로드](#download) · [빠른 시작](#start) · [주요 기능](#features) · [자주 묻는 질문](#faq) · [참고한 프로젝트](#credits) · [변경 기록](CHANGELOG.md)
+<p align="center"><a href="#download">다운로드</a> · <a href="#start">빠른 시작</a> · <a href="#features">주요 기능</a> · <a href="#faq">자주 묻는 질문</a> · <a href="#credits">참고한 프로젝트</a> · <a href="CHANGELOG.md">변경 기록</a></p>
+
+<p align="center"><a href="README.md">English</a> · <a href="README_ZH.md">简体中文</a> · <a href="README_ZH-TW.md">繁體中文</a> · <a href="README_JA.md">日本語</a> · 한국어 · <a href="README_TR.md">Türkçe</a> · <a href="README_RU.md">Русский</a> · <a href="README_DE.md">Deutsch</a></p>
+
+---
 
 ## 화면 미리보기
 
@@ -51,7 +55,6 @@ Wi-Fi에 연결한 뒤 **连接概览 → 刷新扫描**에서 스캔 권한을 
 
 - [analiti](https://analiti.com/) — 신호·채널·연결 정보의 구성을 참고했습니다.
 - [TP-LINK 网络百宝箱](https://security.tp-link.com.cn/m/service2/detail_article_4546.html) — 현장 측정 절차와 공학 계산 도구를 참고했습니다.
-- [CC Switch](https://github.com/farion1231/cc-switch) — 다국어 README 탐색 방식을 참고했습니다.
 - 커뮤니티에서 공유한 ZHISHENG WEATHER TERMINAL 화면을 주요 측정값의 배치에 참고했습니다.
 
 [ARCore · JSch · iPerf3 · Wireshark](app/src/main/assets/THIRD_PARTY_NOTICE.txt) · [빌드 안내](BUILD.md)

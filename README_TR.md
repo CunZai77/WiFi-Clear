@@ -1,12 +1,16 @@
-# WiFi Clear
+<p align="center"><img src="docs/wifi-clear-icon.svg" width="112" height="112" alt=""></p>
 
-Hangi kanalda daha az çakışma var? Odalar arasında yürürken bağlantı kesildi mi? Yakındaki erişim noktalarını karşılaştırın, ağ geçidine ping gönderin ve sinyal değişimlerini kaydedin.
+<h1 align="center">WiFi Clear</h1>
 
-**Android 8.0+** · **v1.1.5** · **[CunZai77](https://github.com/CunZai77)**
+<p align="center">Android’de Wi-Fi kanallarını karşılaştırın, her ping sonucunu izleyin ve sinyal gücünü kat planına işleyin.</p>
 
-[English](README.md) · [简体中文](README_ZH.md) · [繁體中文](README_ZH-TW.md) · [日本語](README_JA.md) · [한국어](README_KO.md) · Türkçe · [Русский](README_RU.md) · [Deutsch](README_DE.md)
+<p align="center">Android 8.0+ · <a href="https://github.com/CunZai77/WiFi-Clear/releases/tag/v1.1.5">v1.1.5</a> · <a href="https://github.com/CunZai77">CunZai77</a></p>
 
-[İndir](#download) · [Hızlı başlangıç](#start) · [Özellikler](#features) · [Sık sorulan sorular](#faq) · [Teşekkürler](#credits) · [Sürüm notları](CHANGELOG.md)
+<p align="center"><a href="#download">İndir</a> · <a href="#start">Hızlı başlangıç</a> · <a href="#features">Özellikler</a> · <a href="#faq">Sık sorulan sorular</a> · <a href="#credits">Teşekkürler</a> · <a href="CHANGELOG.md">Sürüm notları</a></p>
+
+<p align="center"><a href="README.md">English</a> · <a href="README_ZH.md">简体中文</a> · <a href="README_ZH-TW.md">繁體中文</a> · <a href="README_JA.md">日本語</a> · <a href="README_KO.md">한국어</a> · Türkçe · <a href="README_RU.md">Русский</a> · <a href="README_DE.md">Deutsch</a></p>
+
+---
 
 ## Ekran görüntüleri
 
@@ -51,7 +55,6 @@ Wi-Fi ağına bağlanıp **连接概览 → 刷新扫描** üzerinden tarama izi
 
 - [analiti](https://analiti.com/) — sinyal, kanal ve bağlantı bilgilerinin düzeni için.
 - [TP-LINK 网络百宝箱](https://security.tp-link.com.cn/m/service2/detail_article_4546.html) — saha ölçüm iş akışları ve mühendislik hesapları için.
-- [CC Switch](https://github.com/farion1231/cc-switch) — çok dilli README gezintisi için.
 - Topluluğun paylaştığı ZHISHENG WEATHER TERMINAL ekranları, önemli ölçümlerin sunumuna örnek oldu.
 
 [ARCore · JSch · iPerf3 · Wireshark](app/src/main/assets/THIRD_PARTY_NOTICE.txt) · [Derleme kılavuzu](BUILD.md)

@@ -1,12 +1,16 @@
-# WiFi Clear
+<p align="center"><img src="docs/wifi-clear-icon.svg" width="112" height="112" alt=""></p>
 
-Which channel would reduce overlap? Did a Wi-Fi handoff interrupt the connection? Inspect nearby access points, ping your gateway and record signal changes as you walk.
+<h1 align="center">WiFi Clear</h1>
 
-**Android 8.0+** · **v1.1.5** · **[CunZai77](https://github.com/CunZai77)**
+<p align="center">Compare Wi-Fi channels, watch every ping and map signal strength on Android.</p>
 
-English · [简体中文](README_ZH.md) · [繁體中文](README_ZH-TW.md) · [日本語](README_JA.md) · [한국어](README_KO.md) · [Türkçe](README_TR.md) · [Русский](README_RU.md) · [Deutsch](README_DE.md)
+<p align="center">Android 8.0+ · <a href="https://github.com/CunZai77/WiFi-Clear/releases/tag/v1.1.5">v1.1.5</a> · <a href="https://github.com/CunZai77">CunZai77</a></p>
 
-[Download](#download) · [Quick start](#start) · [Features](#features) · [FAQ](#faq) · [Credits](#credits) · [Changelog](CHANGELOG.md)
+<p align="center"><a href="#download">Download</a> · <a href="#start">Quick start</a> · <a href="#features">Features</a> · <a href="#faq">FAQ</a> · <a href="#credits">Credits</a> · <a href="CHANGELOG.md">Changelog</a></p>
+
+<p align="center">English · <a href="README_ZH.md">简体中文</a> · <a href="README_ZH-TW.md">繁體中文</a> · <a href="README_JA.md">日本語</a> · <a href="README_KO.md">한국어</a> · <a href="README_TR.md">Türkçe</a> · <a href="README_RU.md">Русский</a> · <a href="README_DE.md">Deutsch</a></p>
+
+---
 
 ## Screenshots
 
@@ -51,7 +55,6 @@ Connect to Wi-Fi and open **连接概览** to see the current link. Tap **刷新
 
 - [analiti](https://analiti.com/) — for the organization of signal, channel and connection details.
 - [TP-LINK 网络百宝箱](https://security.tp-link.com.cn/m/service2/detail_article_4546.html) — for field survey workflows and engineering calculators.
-- [CC Switch](https://github.com/farion1231/cc-switch) — for the multilingual README navigation.
 - The ZHISHENG WEATHER TERMINAL screenshots shared by the community informed the visual hierarchy of key readings.
 
 [ARCore · JSch · iPerf3 · Wireshark](app/src/main/assets/THIRD_PARTY_NOTICE.txt) · [Build guide](BUILD.md)

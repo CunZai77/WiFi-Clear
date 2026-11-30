@@ -1,12 +1,16 @@
-# WiFi Clear
+<p align="center"><img src="docs/wifi-clear-icon.svg" width="112" height="112" alt=""></p>
 
-チャンネルを変えると混雑は減るのか。部屋を移動したときに接続は途切れたのか。周辺のアクセスポイントを調べ、ゲートウェイへの Ping と電波強度を記録できます。
+<h1 align="center">WiFi Clear</h1>
 
-**Android 8.0+** · **v1.1.5** · **[CunZai77](https://github.com/CunZai77)**
+<p align="center">Android で Wi-Fi チャンネルを比較し、Ping の応答を追跡しながら、電波強度を平面図に記録できます。</p>
 
-[English](README.md) · [简体中文](README_ZH.md) · [繁體中文](README_ZH-TW.md) · 日本語 · [한국어](README_KO.md) · [Türkçe](README_TR.md) · [Русский](README_RU.md) · [Deutsch](README_DE.md)
+<p align="center">Android 8.0+ · <a href="https://github.com/CunZai77/WiFi-Clear/releases/tag/v1.1.5">v1.1.5</a> · <a href="https://github.com/CunZai77">CunZai77</a></p>
 
-[ダウンロード](#download) · [はじめに](#start) · [主な機能](#features) · [よくある質問](#faq) · [参考にしたプロジェクト](#credits) · [変更履歴](CHANGELOG.md)
+<p align="center"><a href="#download">ダウンロード</a> · <a href="#start">はじめに</a> · <a href="#features">主な機能</a> · <a href="#faq">よくある質問</a> · <a href="#credits">参考にしたプロジェクト</a> · <a href="CHANGELOG.md">変更履歴</a></p>
+
+<p align="center"><a href="README.md">English</a> · <a href="README_ZH.md">简体中文</a> · <a href="README_ZH-TW.md">繁體中文</a> · 日本語 · <a href="README_KO.md">한국어</a> · <a href="README_TR.md">Türkçe</a> · <a href="README_RU.md">Русский</a> · <a href="README_DE.md">Deutsch</a></p>
+
+---
 
 ## 画面例
 
@@ -51,7 +55,6 @@ Wi-Fi に接続して **连接概览 → 刷新扫描** を押し、スキャン
 
 - [analiti](https://analiti.com/) — 電波・チャンネル・接続情報の構成を参考にしました.
 - [TP-LINK 网络百宝箱](https://security.tp-link.com.cn/m/service2/detail_article_4546.html) — 現地調査の流れと計算ツールを参考にしました.
-- [CC Switch](https://github.com/farion1231/cc-switch) — 多言語 README のナビゲーションを参考にしました.
 - 主要な数値の見せ方には、コミュニティから寄せられた ZHISHENG WEATHER TERMINAL の画面を参考にしました。
 
 [ARCore · JSch · iPerf3 · Wireshark](app/src/main/assets/THIRD_PARTY_NOTICE.txt) · [ビルド手順](BUILD.md)

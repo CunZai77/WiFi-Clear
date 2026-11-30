@@ -1,12 +1,16 @@
-# WiFi 明白
+<p align="center"><img src="docs/wifi-clear-icon.svg" width="112" height="112" alt=""></p>
 
-想知道换哪个信道干扰可能更少，或走到另一个房间时网络有没有中断？查看附近热点，持续 Ping 网关，把信号变化记录在平面图上。
+<h1 align="center">WiFi 明白</h1>
 
-**Android 8.0+** · **v1.1.5** · **[CunZai77](https://github.com/CunZai77)**
+<p align="center">在 Android 上对比 Wi-Fi 信道，追踪每次 Ping，并在平面图上标记信号强度。</p>
 
-[English](README.md) · 简体中文 · [繁體中文](README_ZH-TW.md) · [日本語](README_JA.md) · [한국어](README_KO.md) · [Türkçe](README_TR.md) · [Русский](README_RU.md) · [Deutsch](README_DE.md)
+<p align="center">Android 8.0+ · <a href="https://github.com/CunZai77/WiFi-Clear/releases/tag/v1.1.5">v1.1.5</a> · <a href="https://github.com/CunZai77">CunZai77</a></p>
 
-[下载](#download) · [快速开始](#start) · [主要功能](#features) · [常见问题](#faq) · [参考与致谢](#credits) · [更新记录](CHANGELOG.md)
+<p align="center"><a href="#download">下载</a> · <a href="#start">快速开始</a> · <a href="#features">主要功能</a> · <a href="#faq">常见问题</a> · <a href="#credits">参考与致谢</a> · <a href="CHANGELOG.md">更新记录</a></p>
+
+<p align="center"><a href="README.md">English</a> · 简体中文 · <a href="README_ZH-TW.md">繁體中文</a> · <a href="README_JA.md">日本語</a> · <a href="README_KO.md">한국어</a> · <a href="README_TR.md">Türkçe</a> · <a href="README_RU.md">Русский</a> · <a href="README_DE.md">Deutsch</a></p>
+
+---
 
 ## 界面截图
 
@@ -51,7 +55,6 @@
 
 - [analiti](https://analiti.com/) — 参考了信号、信道和连接详情的组织方式.
 - [TP-LINK 网络百宝箱](https://security.tp-link.com.cn/m/service2/detail_article_4546.html) — 参考了现场勘测流程与工程计算工具.
-- [CC Switch](https://github.com/farion1231/cc-switch) — 参考了多语言 README 导航.
 - 感谢社区分享 ZHISHENG WEATHER TERMINAL 的界面截图，为重要读数的排版提供了参考。
 
 [ARCore · JSch · iPerf3 · Wireshark](app/src/main/assets/THIRD_PARTY_NOTICE.txt) · [构建指南](BUILD.md)

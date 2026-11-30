@@ -1,12 +1,16 @@
-# WiFi Clear
+<p align="center"><img src="docs/wifi-clear-icon.svg" width="112" height="112" alt=""></p>
 
-На каком канале меньше перекрытий? Прерывалась ли связь при переходе в другую комнату? Сравните соседние точки доступа и запишите задержку до шлюза и уровень сигнала во время ходьбы.
+<h1 align="center">WiFi Clear</h1>
 
-**Android 8.0+** · **v1.1.5** · **[CunZai77](https://github.com/CunZai77)**
+<p align="center">Сравнивайте каналы Wi-Fi, отслеживайте каждый ping и отмечайте уровень сигнала на плане помещения в Android.</p>
 
-[English](README.md) · [简体中文](README_ZH.md) · [繁體中文](README_ZH-TW.md) · [日本語](README_JA.md) · [한국어](README_KO.md) · [Türkçe](README_TR.md) · Русский · [Deutsch](README_DE.md)
+<p align="center">Android 8.0+ · <a href="https://github.com/CunZai77/WiFi-Clear/releases/tag/v1.1.5">v1.1.5</a> · <a href="https://github.com/CunZai77">CunZai77</a></p>
 
-[Скачать](#download) · [Начало работы](#start) · [Возможности](#features) · [Частые вопросы](#faq) · [Благодарности](#credits) · [История версий](CHANGELOG.md)
+<p align="center"><a href="#download">Скачать</a> · <a href="#start">Начало работы</a> · <a href="#features">Возможности</a> · <a href="#faq">Частые вопросы</a> · <a href="#credits">Благодарности</a> · <a href="CHANGELOG.md">История версий</a></p>
+
+<p align="center"><a href="README.md">English</a> · <a href="README_ZH.md">简体中文</a> · <a href="README_ZH-TW.md">繁體中文</a> · <a href="README_JA.md">日本語</a> · <a href="README_KO.md">한국어</a> · <a href="README_TR.md">Türkçe</a> · Русский · <a href="README_DE.md">Deutsch</a></p>
+
+---
 
 ## Снимки экрана
 
@@ -51,7 +55,6 @@
 
 - [analiti](https://analiti.com/) — пример организации сведений о сигнале, каналах и соединении.
 - [TP-LINK 网络百宝箱](https://security.tp-link.com.cn/m/service2/detail_article_4546.html) — пример полевых обследований и инженерных расчётов.
-- [CC Switch](https://github.com/farion1231/cc-switch) — пример навигации между переводами README.
 - Присланные сообществом снимки ZHISHENG WEATHER TERMINAL помогли выбрать, как выделять основные показания.
 
 [ARCore · JSch · iPerf3 · Wireshark](app/src/main/assets/THIRD_PARTY_NOTICE.txt) · [Сборка](BUILD.md)

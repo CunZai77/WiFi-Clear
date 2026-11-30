@@ -1,12 +1,16 @@
-# WiFi Clear
+<p align="center"><img src="docs/wifi-clear-icon.svg" width="112" height="112" alt=""></p>
 
-Auf welchem Kanal gibt es weniger Überlappungen? Ist die Verbindung beim Raumwechsel abgebrochen? Vergleiche benachbarte Zugangspunkte und zeichne die Antwortzeit des Gateways und die Signalstärke unterwegs auf.
+<h1 align="center">WiFi Clear</h1>
 
-**Android 8.0+** · **v1.1.5** · **[CunZai77](https://github.com/CunZai77)**
+<p align="center">WLAN-Kanäle vergleichen, jeden Ping verfolgen und die Signalstärke auf einem Grundriss erfassen – direkt auf Android.</p>
 
-[English](README.md) · [简体中文](README_ZH.md) · [繁體中文](README_ZH-TW.md) · [日本語](README_JA.md) · [한국어](README_KO.md) · [Türkçe](README_TR.md) · [Русский](README_RU.md) · Deutsch
+<p align="center">Android 8.0+ · <a href="https://github.com/CunZai77/WiFi-Clear/releases/tag/v1.1.5">v1.1.5</a> · <a href="https://github.com/CunZai77">CunZai77</a></p>
 
-[Download](#download) · [Erste Schritte](#start) · [Funktionen](#features) · [Häufige Fragen](#faq) · [Danksagung](#credits) · [Änderungen](CHANGELOG.md)
+<p align="center"><a href="#download">Download</a> · <a href="#start">Erste Schritte</a> · <a href="#features">Funktionen</a> · <a href="#faq">Häufige Fragen</a> · <a href="#credits">Danksagung</a> · <a href="CHANGELOG.md">Änderungen</a></p>
+
+<p align="center"><a href="README.md">English</a> · <a href="README_ZH.md">简体中文</a> · <a href="README_ZH-TW.md">繁體中文</a> · <a href="README_JA.md">日本語</a> · <a href="README_KO.md">한국어</a> · <a href="README_TR.md">Türkçe</a> · <a href="README_RU.md">Русский</a> · Deutsch</p>
+
+---
 
 ## Bildschirmansichten
 
@@ -51,7 +55,6 @@ Verbinde dich mit dem WLAN und erteile unter **连接概览 → 刷新扫描** d
 
 - [analiti](https://analiti.com/) — für die Gliederung der Signal-, Kanal- und Verbindungsdaten.
 - [TP-LINK 网络百宝箱](https://security.tp-link.com.cn/m/service2/detail_article_4546.html) — für die Abläufe bei Messungen vor Ort und die technischen Rechner.
-- [CC Switch](https://github.com/farion1231/cc-switch) — für die Sprachnavigation der README.
 - Von der Community geteilte Ansichten von ZHISHENG WEATHER TERMINAL dienten als Anregung für die Darstellung wichtiger Messwerte.
 
 [ARCore · JSch · iPerf3 · Wireshark](app/src/main/assets/THIRD_PARTY_NOTICE.txt) · [Bauanleitung](BUILD.md)
