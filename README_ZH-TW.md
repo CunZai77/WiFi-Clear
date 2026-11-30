@@ -1,0 +1,49 @@
+# WiFi 明白
+
+想知道哪個頻道的重疊較少，或走到另一個房間時連線有沒有中斷？查看附近基地台、持續 Ping 閘道，並在平面圖上記錄訊號變化。
+
+**Android 8.0+** · **v1.1.5** · **[CunZai77](https://github.com/CunZai77)**
+
+[English](README.md) · [简体中文](README_ZH.md) · 繁體中文 · [日本語](README_JA.md) · [한국어](README_KO.md) · [Türkçe](README_TR.md) · [Русский](README_RU.md) · [Deutsch](README_DE.md)
+
+[下載](#download) · [快速入門](#start) · [主要功能](#features) · [常見問題](#faq) · [參考與致謝](#credits) · [更新紀錄](CHANGELOG.md)
+
+<a id="download"></a>
+
+## 下載
+
+[**下載 · WiFi-Clear-1.1.5.apk**](https://github.com/CunZai77/WiFi-Clear/releases/download/v1.1.5/WiFi-Clear-1.1.5.apk)
+
+下載已簽署的 APK，支援 Android 8.0 以上版本。應用程式介面為簡體中文。AR 勘測需要相容的手機及 Google Play Services for AR。
+
+<a id="start"></a>
+
+## 快速入門
+
+連上 Wi-Fi，在 **连接概览** 點選 **刷新扫描** 並依提示授予權限。開啟 **信道分析** 比較建議頻道的重疊基地台數與訊號強度。要觀察延遲，開啟 **专业工具 → Ping 测试**，目標留白即可測試閘道，並可選擇在前景持續記錄。
+
+<a id="features"></a>
+
+## 主要功能
+
+- **訊號與頻道。** 查看 RSSI、頻率及連線速率。依頻段與頻寬比較最多兩個建議頻道，重疊程度由附近基地台估算。
+- **延遲與傳輸速率。** 查看每筆 ICMP 回應與逾時，記錄漫遊時的封包遺失，並用區域網路內的 iPerf3 伺服器測量上下載。
+- **現場勘測。** 匯入平面圖、放置量測點並匯出報表。相容手機可用 ARCore 記錄行走軌跡。
+- **工具箱。** 檢查 DNS 與連線、使用 SSH 和 Telnet、計算子網路及 PoE 供電預算，或查看區域網路裝置。
+
+<a id="faq"></a>
+
+## 常見問題
+
+**能辨識每一台攝影機嗎？** 裝置回應 Ping 時可能沒有提供類型資訊。應用程式會依本機 DNS 名稱、裝置廣播及開放連接埠列出線索，仍需核實。掃描紀錄保存在手機，啟動網頁或公用 IP 檢查時會連線到對應服務。
+
+<a id="credits"></a>
+
+## 參考與致謝
+
+- [analiti](https://analiti.com/) — 參考其訊號、頻道及連線資訊的編排.
+- [TP-LINK 网络百宝箱](https://security.tp-link.com.cn/m/service2/detail_article_4546.html) — 參考其現場勘測流程及工程計算工具.
+- [CC Switch](https://github.com/farion1231/cc-switch) — 參考其多語言 README 導覽.
+- 社群分享的 ZHISHENG WEATHER TERMINAL 畫面為主要讀數的視覺層次提供了參考。
+
+[ARCore · JSch · iPerf3 · Wireshark](app/src/main/assets/THIRD_PARTY_NOTICE.txt) · [建置指南](BUILD.md)

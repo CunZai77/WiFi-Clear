@@ -1,0 +1,49 @@
+# WiFi Clear
+
+チャンネルを変えると混雑は減るのか。部屋を移動したときに接続は途切れたのか。周辺のアクセスポイントを調べ、ゲートウェイへの Ping と電波強度を記録できます。
+
+**Android 8.0+** · **v1.1.5** · **[CunZai77](https://github.com/CunZai77)**
+
+[English](README.md) · [简体中文](README_ZH.md) · [繁體中文](README_ZH-TW.md) · 日本語 · [한국어](README_KO.md) · [Türkçe](README_TR.md) · [Русский](README_RU.md) · [Deutsch](README_DE.md)
+
+[ダウンロード](#download) · [はじめに](#start) · [主な機能](#features) · [よくある質問](#faq) · [参考にしたプロジェクト](#credits) · [変更履歴](CHANGELOG.md)
+
+<a id="download"></a>
+
+## ダウンロード
+
+[**ダウンロード · WiFi-Clear-1.1.5.apk**](https://github.com/CunZai77/WiFi-Clear/releases/download/v1.1.5/WiFi-Clear-1.1.5.apk)
+
+Android 8.0 以降に署名済み APK をインストールできます。アプリの表示言語は簡体字中国語です。AR 調査には対応端末と Google Play Services for AR が必要です。
+
+<a id="start"></a>
+
+## はじめに
+
+Wi-Fi に接続して **连接概览 → 刷新扫描** を押し、スキャンの権限を許可します。**信道分析** で候補ごとの AP 数と電波強度を比較します。**专业工具 → Ping 测试** で宛先を空欄にするとゲートウェイを測定できます。回数無制限を選ぶと画面を開いている間は記録が続きます。
+
+<a id="features"></a>
+
+## 主な機能
+
+- **電波とチャンネル。** RSSI、周波数、リンク速度を表示。周辺 AP の重なりを推定し、帯域と幅に応じて最大二つの候補を示します。
+- **遅延と速度。** ICMP 応答とタイムアウトを個別に表示し、ローミング中の損失を記録。LAN 上の iPerf3 サーバーで送受信速度を測定できます。
+- **現地調査。** 間取り図に測定点を置き、結果を書き出せます。対応端末では ARCore で歩行経路も記録できます。
+- **ツール。** 疎通と DNS の確認、SSH、Telnet、サブネットや PoE 電力の計算、LAN 内の端末の確認に対応します。
+
+<a id="faq"></a>
+
+## よくある質問
+
+**すべてのカメラを識別できますか？** Ping に応答しても機種が判明するとは限りません。ローカル DNS 名、広告されたサービス、開放ポートから候補を示します。結果は現場で確認してください。履歴は端末に保存され、ウェブや公開 IP の検査時は該当サービスに接続します。
+
+<a id="credits"></a>
+
+## 参考にしたプロジェクト
+
+- [analiti](https://analiti.com/) — 電波・チャンネル・接続情報の構成を参考にしました.
+- [TP-LINK 网络百宝箱](https://security.tp-link.com.cn/m/service2/detail_article_4546.html) — 現地調査の流れと計算ツールを参考にしました.
+- [CC Switch](https://github.com/farion1231/cc-switch) — 多言語 README のナビゲーションを参考にしました.
+- 主要な数値の見せ方には、コミュニティから寄せられた ZHISHENG WEATHER TERMINAL の画面を参考にしました。
+
+[ARCore · JSch · iPerf3 · Wireshark](app/src/main/assets/THIRD_PARTY_NOTICE.txt) · [ビルド手順](BUILD.md)

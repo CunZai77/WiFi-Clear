@@ -1,0 +1,42 @@
+# Building WiFi Clear
+
+The Android app combines a native Java activity with a local HTML interface. The source for the interface lives in `app/src/main/assets`. The build transpiles it for older Android WebViews and packages the generated files together with the Java classes and native libraries.
+
+## Build an APK
+
+Install Python 3.9+, Node.js 22+ with npm, a JDK (tested with JDK 21), Android SDK Platform 36 and Android SDK Build-Tools 36.0.0. Set `ANDROID_HOME` to the SDK directory and make `javac`, `node` and `python` available in your shell.
+
+From the root of a fresh checkout, run
+
+```sh
+npm ci
+npm test
+python build.py
+```
+
+The output is `output/WiFi-Clear-unsigned.apk`. Sign it with your own Android signing key using the SDK's `apksigner` before installation. Android requires the same signing identity to update an existing installation. The signed package published by the maintainer is available on the [release page](https://github.com/CunZai77/WiFi-Clear/releases/tag/v1.1.5).
+
+For a split SDK installation, use `python build.py --help` to set the build-tools directory, platform JAR and D8 JAR individually.
+
+## Source and dependencies
+
+| Directory | Contents |
+| --- | --- |
+| `app/src/main/java` | Android Wi-Fi APIs, network diagnostics, camera and survey activities |
+| `app/src/main/assets` | UI, charts, Chinese glossary, report generation and manufacturer lookup data |
+| `app/src/main/cpp` | Native traceroute and Wi-Fi-bound iPerf3 bridge |
+| `app/src/main/jniLibs` | Prebuilt project libraries for arm64-v8a, armeabi-v7a and x86_64 used by the default build |
+| `libs` | ARCore 1.53.0, Android-compatible JSch 2.28.7, iPerf3 source and upstream notices |
+| `third_party/wireshark` | Original manufacturer registry used to produce the offline lookup table |
+| `tests` | JavaScript regression checks and a Java DNS packet test |
+
+ARCore's classes, Android resources and native libraries are extracted from its AAR during the build. The project-specific native libraries are taken from the release build. The default build therefore needs no NDK. To rebuild those two libraries from source, set `ANDROID_NDK_HOME` and run `python build_native.py` before `python build.py`.
+
+## DNS packet regression test
+
+With a JDK available, create a temporary output directory and run
+
+```sh
+javac --release 8 -d build/dns-tests app/src/main/java/cn/wificlear/app/DeviceNameDns.java tests/DeviceNameDnsTest.java
+java -cp build/dns-tests cn.wificlear.app.DeviceNameDnsTest
+```

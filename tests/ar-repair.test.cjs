@@ -1,0 +1,25 @@
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const r=path.join(__dirname,'../app/src/main'),read=n=>fs.readFileSync(path.join(r,n),'utf8');
+const s=read('java/cn/wificlear/app/SurveyActivity.java'),m=read('java/cn/wificlear/app/MainActivity.java'),c=read('java/cn/wificlear/app/CameraReviewActivity.java');
+let count=0;function t(name,fn){fn();count++;}
+t('camera viewport separated from controls',()=>{assert(s.includes('root.addView(gl,new FrameLayout.LayoutParams(-1,-1))'));assert(s.includes('root.addView(bottom,bp)'));assert(s.includes('camera.getProjectionMatrix(projection'));assert(s.includes('frame.hitTest(nx*width,ny*height)'));assert(s.includes('nx*gl.getWidth()'));assert(s.includes('ny*gl.getHeight()'));});
+t('localized install and transient compatibility checks',()=>{for(const x of ['checkAvailability(this)','a.isTransient()','main.postDelayed(availabilityRetry,500)','requestInstall(this,!installRequested)','SurveyTrack.startupHint(code)'])assert(s.includes(x));});
+t('duplicate resumes guarded',()=>assert(s.includes('||sessionResumed)return;')));
+t('renderer joined before session pause',()=>{const p=s.slice(s.indexOf('private void pauseAR'),s.indexOf('private void disposeSession'));assert(p.indexOf('gl.onPause()')<p.indexOf('session.pause()'));});
+t('anchor access confined to renderer or after join',()=>{const p=s.slice(s.indexOf('private void start()'),s.indexOf('private void finishSurvey'));assert(!p.includes('anchor.get'));assert(s.includes('Anchor next=candidate.createAnchor()'));});
+t('existing points never recalibrate mixed origin',()=>assert(s.includes('if(!running&&pointCount()==0&&tracking&&candidate!=null)')));
+t('zero timestamp not rendered',()=>assert(/frameReady=f.getTimestamp\(\)>0;\s*if\(frameReady\)/.test(s)));
+t('unique frame and defensive JSON point copy',()=>{assert(s.includes('track.sample(now,f.getTimestamp()'));assert(s.includes('JSONObject point=new JSONObject(c.toString())'));});
+t('atomic report and failed finish remains open',()=>{assert(s.includes('file.startWrite()'));assert(s.includes('file.finishWrite(out)'));assert(s.includes('if(!save()){note('));});
+t('empty projects create no files',()=>{assert(!s.includes('folder.mkdirs();wifi='));assert(s.includes('if(pointCount()==0)return true;'));});
+t('photo uses camera viewport and stable point index',()=>{assert(s.includes('Bitmap.createBitmap(gl.getWidth(),gl.getHeight()'));assert(s.includes('final int index=pointCount()-1;'));assert(s.includes('.put("pointIndex",index)'));});
+t('photo callback survives UI cleanup with own handler',()=>{assert(s.includes('},photoHandler)'));assert(s.includes('out.getFD().sync()'));});
+t('single points visible and unknown speed gray',()=>{assert(s.includes('canvas.drawCircle(x,z,dp(3),paint)'));assert(s.includes('!p.has("speed")?Color.GRAY'));});
+t('physical WiFi only and scan time validation',()=>{assert(s.includes('!c.hasTransport(NetworkCapabilities.TRANSPORT_VPN)'));assert(s.includes('now-r.timestamp<0'));assert(s.includes('SurveyMath.overlap('));});
+t('bridge excludes suite from survey and picker',()=>{for(const method of ['pickPlanImage','openSurvey']){const p=m.slice(m.indexOf('void '+method),m.indexOf('@JavascriptInterface',m.indexOf('void '+method)+10));assert(p.includes('suite.isRunning()'));}});
+t('optical camera prevents double capture and background reopen',()=>{assert(c.includes('if(capturing){status.setText('));assert(c.includes('if(!foreground||destroyed||camera!=null'));assert(c.includes('c!=camera||bytes==null||bytes.length<w*h'));assert(c.includes('android.util.AtomicFile'));});
+t('release and exact author retained',()=>{assert(read('AndroidManifest.xml').includes('versionCode="18"'));assert(read('AndroidManifest.xml').includes('BIND_INSTALL_SERVICE'));assert(read('assets/app.js').includes('WiFi 明白 v1.1.5'));assert(read('assets/index.html').includes('v1.1.5'));assert(read('assets/app.js').includes('酷安：存在元老'));});
+t('terminal teardown closes the owning generation and tolerates send-close races',()=>{const p=read('java/cn/wificlear/app/ProfessionalTools.java'),term=read('java/cn/wificlear/app/TerminalClient.java');assert(p.includes('TerminalClient client=new TerminalClient()'));assert(p.includes('if(terminal==client)terminal=null'));assert(term.includes('catch(RejectedExecutionException ignored)'));});
+t('browser survey rejects future scan timestamps',()=>{const S=require('../app/src/main/assets/survey.js');assert.equal(S.interference([{bssid:'other',rssi:-50,frequency:5180,ageMs:-1}],{bssid:'self',frequency:5180},{count:1,floor:-90,top:5,same:true,adjacent:true}).same.length,0);});
+t('calibration keeps waiting for actual plane and accepts camera tap',()=>{assert(s.includes('gl.setOnTouchListener'));assert(s.includes('calibrationUntil=SystemClock.elapsedRealtime()+15000'));assert(s.includes('SurveyMath.calibrationOpen(now,calibrationUntil)'));assert(s.includes('candidate.createAnchor()'));assert(s.includes('current.getAllTrackables(Plane.class)'));assert(s.includes('groundHit=candidate!=null'));});
+console.log(`AR_REPAIR_TESTS_OK ${count}/${count}`);

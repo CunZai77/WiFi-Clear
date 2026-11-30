@@ -1,0 +1,11 @@
+build/
+output/
+node_modules/
+app/src/main/compatAssets/
+*.keystore
+*.jks
+*.apk
+*.idsig
+.env*
+local.properties
+__pycache__/

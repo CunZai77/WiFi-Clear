@@ -1,0 +1,6 @@
+
+ARCore SDK 1.53.0
+Google LLC; official dependency from Google Maven: https://dl.google.com/dl/android/maven2/com/google/ar/core/1.53.0/core-1.53.0.aar
+ARCore Additional Terms: https://developers.google.com/ar/develop/terms
+Enable AR / device requirements: https://developers.google.com/ar/develop/java/enable-arcore
+AAR SHA256: a1eae2d21dfc03862e1ed08a12bf4d522836ca9c4b55efbf6d3266230e406095

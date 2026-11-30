@@ -1,0 +1,13 @@
+{
+  "dependencies": {
+    "@babel/core": "^7.29.13",
+    "@babel/preset-env": "^7.29.7",
+    "acorn": "^8.19.0"
+  },
+  "name": "wifi-clear-android",
+  "private": true,
+  "scripts": {
+    "assets": "node build_compat.cjs",
+    "test": "node --test tests/*.test.cjs"
+  }
+}

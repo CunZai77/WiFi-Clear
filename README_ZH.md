@@ -1,0 +1,49 @@
+# WiFi 明白
+
+想知道换哪个信道干扰可能更少，或走到另一个房间时网络有没有中断？查看附近热点，持续 Ping 网关，把信号变化记录在平面图上。
+
+**Android 8.0+** · **v1.1.5** · **[CunZai77](https://github.com/CunZai77)**
+
+[English](README.md) · 简体中文 · [繁體中文](README_ZH-TW.md) · [日本語](README_JA.md) · [한국어](README_KO.md) · [Türkçe](README_TR.md) · [Русский](README_RU.md) · [Deutsch](README_DE.md)
+
+[下载](#download) · [快速开始](#start) · [主要功能](#features) · [常见问题](#faq) · [参考与致谢](#credits) · [更新记录](CHANGELOG.md)
+
+<a id="download"></a>
+
+## 下载
+
+[**下载 · WiFi-Clear-1.1.5.apk**](https://github.com/CunZai77/WiFi-Clear/releases/download/v1.1.5/WiFi-Clear-1.1.5.apk)
+
+下载签名 APK，支持 Android 8.0 及以上，应用界面为简体中文。AR 勘测需要兼容手机并安装 Google Play Services for AR。
+
+<a id="start"></a>
+
+## 快速开始
+
+连接 Wi-Fi 后打开 **连接概览**。点 **刷新扫描**，按 Android 提示授予扫描权限。在 **信道分析** 比较推荐信道的重叠热点数和信号强度。要看延迟波动，打开 **专业工具 → Ping 测试**，目标留空即可测网关，选择「不限次数」可持续在前台记录。
+
+<a id="features"></a>
+
+## 主要功能
+
+- **信号与信道。** 查看 RSSI、频率和协商速率。按频段和带宽比较最多两个建议，用附近热点估算信道重叠。
+- **延迟与吞吐。** 逐包查看 ICMP 延迟和超时，记录漫游时的丢包，也可用同一局域网的 iPerf3 服务测上下行速率。
+- **现场勘测。** 导入图纸，添加采样点并导出报告。兼容设备可以通过 ARCore 记录步行轨迹。
+- **专业工具。** 检查连通性和 DNS，使用 SSH、Telnet，计算子网和 PoE 预算，查看局域网设备及摄像头线索。
+
+<a id="faq"></a>
+
+## 常见问题
+
+**能认出所有摄像头吗？** 普通设备也会响应 Ping。应用根据本地 DNS 主机名、设备广播和开放端口提示线索，设备身份仍需核实。扫描历史保存在本机，主动发起网页或公网 IP 检查时会访问相应服务。
+
+<a id="credits"></a>
+
+## 参考与致谢
+
+- [analiti](https://analiti.com/) — 参考了信号、信道和连接详情的组织方式.
+- [TP-LINK 网络百宝箱](https://security.tp-link.com.cn/m/service2/detail_article_4546.html) — 参考了现场勘测流程与工程计算工具.
+- [CC Switch](https://github.com/farion1231/cc-switch) — 参考了多语言 README 导航.
+- 感谢社区分享 ZHISHENG WEATHER TERMINAL 的界面截图，为重要读数的排版提供了参考。
+
+[ARCore · JSch · iPerf3 · Wireshark](app/src/main/assets/THIRD_PARTY_NOTICE.txt) · [构建指南](BUILD.md)
