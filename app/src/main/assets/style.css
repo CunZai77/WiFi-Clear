@@ -976,3 +976,23 @@ button svg{flex-shrink:0}
 .network-curve:focus{outline:none}
 .network-curve:focus-visible path{stroke:var(--focus)}
 [data-theme="dark"] .segmented button.active,[data-theme="dark"] .detail-tabs button.active{background:#403E3C}
+
+/* ---------- 改版细节：占位符、卡片间距、其他页面 ---------- */
+/* 没有读数时用细短的中性色横线，避免 Barlow 的长破折号在大字号下像遮挡条。 */
+.hero-rssi.is-empty{font-weight:500;font-size:44px;line-height:56px;letter-spacing:0;color:var(--hero-sub);opacity:.7}
+.params-card .value-empty{font-weight:500;font-size:24px;color:var(--muted)}
+/* 卡片去掉描边后，同级卡片之间需要明确间距。 */
+#content>.card+.card,#content>.card+details.card,#content>.pro-detail+.card{margin-top:12px}
+.tool-history h2{display:flex;align-items:baseline;gap:6px;font-size:15px;font-weight:700;margin-bottom:4px}
+.tool-history h2 small{font-size:13px;font-weight:400;color:var(--muted)}
+.tool-history details summary{padding:10px 0;font-size:14px;color:var(--ink)}
+.tool-history p{font-size:13px;line-height:1.6;color:var(--ink-2)}
+#content>details.card>summary{cursor:pointer;font-size:14px;min-height:24px}
+.toolbar-wrap{display:flex;gap:8px;flex:1 1 280px}
+.toolbar-wrap .search{min-width:0}
+.setting-row .secondary{white-space:nowrap;flex-shrink:0}
+@media(max-width:850px){
+  /* 顶栏已显示「专业工具箱」，卡片里不再重复标题，只保留工具数量。 */
+  .pro-intro>.card-title{justify-content:flex-start;margin-bottom:12px}
+  .pro-intro>.card-title h2{display:none}
+}
