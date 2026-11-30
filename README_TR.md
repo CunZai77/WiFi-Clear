@@ -8,6 +8,14 @@ Hangi kanalda daha az çakışma var? Odalar arasında yürürken bağlantı kes
 
 [İndir](#download) · [Hızlı başlangıç](#start) · [Özellikler](#features) · [Sık sorulan sorular](#faq) · [Teşekkürler](#credits) · [Sürüm notları](CHANGELOG.md)
 
+## Ekran görüntüleri
+
+| Bağlantı özeti | Kanal önerileri | Sürekli ping |
+| :---: | :---: | :---: |
+| [![Bağlantı özeti](docs/screenshots/connection-overview.png)](docs/screenshots/connection-overview.png) | [![Kanal önerileri](docs/screenshots/channel-recommendations.png)](docs/screenshots/channel-recommendations.png) | [![Sürekli ping](docs/screenshots/continuous-ping.png)](docs/screenshots/continuous-ping.png) |
+
+Örnek ölçümler gösterilmiştir. Ağ adları ve adresler maskelenmiştir.
+
 <a id="download"></a>
 
 ## İndir

@@ -8,6 +8,14 @@
 
 [다운로드](#download) · [빠른 시작](#start) · [주요 기능](#features) · [자주 묻는 질문](#faq) · [참고한 프로젝트](#credits) · [변경 기록](CHANGELOG.md)
 
+## 화면 미리보기
+
+| 연결 개요 | 추천 채널 | 연속 Ping |
+| :---: | :---: | :---: |
+| [![연결 개요](docs/screenshots/connection-overview.png)](docs/screenshots/connection-overview.png) | [![추천 채널](docs/screenshots/channel-recommendations.png)](docs/screenshots/channel-recommendations.png) | [![연속 Ping](docs/screenshots/continuous-ping.png)](docs/screenshots/continuous-ping.png) |
+
+예시 측정값을 사용했으며 네트워크 이름과 주소는 가렸습니다.
+
 <a id="download"></a>
 
 ## 다운로드

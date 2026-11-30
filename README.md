@@ -8,6 +8,14 @@ English · [简体中文](README_ZH.md) · [繁體中文](README_ZH-TW.md) · [�
 
 [Download](#download) · [Quick start](#start) · [Features](#features) · [FAQ](#faq) · [Credits](#credits) · [Changelog](CHANGELOG.md)
 
+## Screenshots
+
+| Connection overview | Channel recommendations | Continuous ping |
+| :---: | :---: | :---: |
+| [![Connection overview](docs/screenshots/connection-overview.png)](docs/screenshots/connection-overview.png) | [![Channel recommendations](docs/screenshots/channel-recommendations.png)](docs/screenshots/channel-recommendations.png) | [![Continuous ping](docs/screenshots/continuous-ping.png)](docs/screenshots/continuous-ping.png) |
+
+Preview data. Network names and addresses are masked.
+
 <a id="download"></a>
 
 ## Download

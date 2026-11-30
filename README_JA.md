@@ -8,6 +8,14 @@
 
 [ダウンロード](#download) · [はじめに](#start) · [主な機能](#features) · [よくある質問](#faq) · [参考にしたプロジェクト](#credits) · [変更履歴](CHANGELOG.md)
 
+## 画面例
+
+| 接続の概要 | 推奨チャンネル | 連続 Ping |
+| :---: | :---: | :---: |
+| [![接続の概要](docs/screenshots/connection-overview.png)](docs/screenshots/connection-overview.png) | [![推奨チャンネル](docs/screenshots/channel-recommendations.png)](docs/screenshots/channel-recommendations.png) | [![連続 Ping](docs/screenshots/continuous-ping.png)](docs/screenshots/continuous-ping.png) |
+
+測定値は表示例です。ネットワーク名とアドレスは伏せています。
+
 <a id="download"></a>
 
 ## ダウンロード

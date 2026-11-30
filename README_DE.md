@@ -8,6 +8,14 @@ Auf welchem Kanal gibt es weniger Überlappungen? Ist die Verbindung beim Raumwe
 
 [Download](#download) · [Erste Schritte](#start) · [Funktionen](#features) · [Häufige Fragen](#faq) · [Danksagung](#credits) · [Änderungen](CHANGELOG.md)
 
+## Bildschirmansichten
+
+| Verbindungsübersicht | Kanalempfehlungen | Dauer-Ping |
+| :---: | :---: | :---: |
+| [![Verbindungsübersicht](docs/screenshots/connection-overview.png)](docs/screenshots/connection-overview.png) | [![Kanalempfehlungen](docs/screenshots/channel-recommendations.png)](docs/screenshots/channel-recommendations.png) | [![Dauer-Ping](docs/screenshots/continuous-ping.png)](docs/screenshots/continuous-ping.png) |
+
+Die Ansichten zeigen Beispielmessungen. Netzwerknamen und Adressen sind unkenntlich gemacht.
+
 <a id="download"></a>
 
 ## Download

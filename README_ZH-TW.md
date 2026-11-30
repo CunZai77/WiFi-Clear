@@ -8,6 +8,14 @@
 
 [下載](#download) · [快速入門](#start) · [主要功能](#features) · [常見問題](#faq) · [參考與致謝](#credits) · [更新紀錄](CHANGELOG.md)
 
+## 介面截圖
+
+| 連線概覽 | 頻道建議 | 持續 Ping |
+| :---: | :---: | :---: |
+| [![連線概覽](docs/screenshots/connection-overview.png)](docs/screenshots/connection-overview.png) | [![頻道建議](docs/screenshots/channel-recommendations.png)](docs/screenshots/channel-recommendations.png) | [![持續 Ping](docs/screenshots/continuous-ping.png)](docs/screenshots/continuous-ping.png) |
+
+畫面使用範例數據，網路名稱與位址均已遮蔽。
+
 <a id="download"></a>
 
 ## 下載

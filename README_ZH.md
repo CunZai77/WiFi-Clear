@@ -8,6 +8,14 @@
 
 [下载](#download) · [快速开始](#start) · [主要功能](#features) · [常见问题](#faq) · [参考与致谢](#credits) · [更新记录](CHANGELOG.md)
 
+## 界面截图
+
+| 连接概览 | 信道推荐 | 持续 Ping |
+| :---: | :---: | :---: |
+| [![连接概览](docs/screenshots/connection-overview.png)](docs/screenshots/connection-overview.png) | [![信道推荐](docs/screenshots/channel-recommendations.png)](docs/screenshots/channel-recommendations.png) | [![持续 Ping](docs/screenshots/continuous-ping.png)](docs/screenshots/continuous-ping.png) |
+
+图中为示例读数，网络名称和地址已打码。
+
 <a id="download"></a>
 
 ## 下载
