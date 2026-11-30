@@ -1,6 +1,6 @@
 'use strict';
 const C=WifiCore, $=s=>document.querySelector(s), esc=C.escape;
-const icons={roam:'M4 6h11l-3-3M20 18H9l3 3M17 8a4 4 0 0 1 0 8M7 16a4 4 0 0 1 0-8',wifi:'M2 8.5a16 16 0 0 1 20 0M5 12a11 11 0 0 1 14 0M8.5 15.5a5.5 5.5 0 0 1 7 0M12 19h.01',grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',chart:'M3 20V4M3 20h18M5 17c3 0 3-10 6-10s3 10 6 10M13 17c2 0 3-6 5-6s2 6 4 6',radar:'M20 12a8 8 0 1 1-8-8M12 8a4 4 0 1 0 4 4M12 12l8-8M17 3l4 0 0 4',book:'M12 5v15M12 5C8 2 3 3 3 3v15s5-1 9 2c4-3 9-2 9-2V3s-5-1-9 2',shield:'M12 3l8 3v6c0 5-8 9-8 9s-8-4-8-9V6zM8 12l3 3 5-6',settings:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M9 3h6l1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1z',refresh:'M20 7v5h-5M4 17v-5h5M6 7a7 7 0 0 1 12-1l2 3M4 15l2 3a7 7 0 0 0 12-1',share:'M12 15V3M8 7l4-4 4 4M5 13v7h14v-7',arrow:'M5 12h14M14 7l5 5-5 5',info:'M12 11v6M12 7h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18',check:'M5 12l4 4L19 6',bolt:'M13 2L4 14h7l-1 8 10-13h-7z',location:'M12 21s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12M12 6a3 3 0 1 0 0 6 3 3 0 0 0 0-6'};
+const icons={roam:'M4 6h11l-3-3M20 18H9l3 3M17 8a4 4 0 0 1 0 8M7 16a4 4 0 0 1 0-8',wifi:'M2 8.5a16 16 0 0 1 20 0M5 12a11 11 0 0 1 14 0M8.5 15.5a5.5 5.5 0 0 1 7 0M12 19h.01',grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',chart:'M3 20V4M3 20h18M5 17c3 0 3-10 6-10s3 10 6 10M13 17c2 0 3-6 5-6s2 6 4 6',radar:'M20 12a8 8 0 1 1-8-8M12 8a4 4 0 1 0 4 4M12 12l8-8M17 3l4 0 0 4',book:'M12 5v15M12 5C8 2 3 3 3 3v15s5-1 9 2c4-3 9-2 9-2V3s-5-1-9 2',shield:'M12 3l8 3v6c0 5-8 9-8 9s-8-4-8-9V6zM8 12l3 3 5-6',settings:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M9 3h6l1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1z',refresh:'M20 7v5h-5M4 17v-5h5M6 7a7 7 0 0 1 12-1l2 3M4 15l2 3a7 7 0 0 0 12-1',share:'M12 15V3M8 7l4-4 4 4M5 13v7h14v-7',arrow:'M5 12h14M14 7l5 5-5 5',info:'M12 11v6M12 7h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18',check:'M5 12l4 4L19 6',bolt:'M13 2L4 14h7l-1 8 10-13h-7z',location:'M12 21s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12M12 6a3 3 0 1 0 0 6 3 3 0 0 0 0-6',chevron:'M9 6l6 6-6 6'};
 function icon(name){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[name]||icons.info}"/></svg>`;}
 function hydrate(){document.querySelectorAll('[data-icon]').forEach(e=>e.innerHTML=icon(e.dataset.icon));}
 const native=!!window.Android;
@@ -69,7 +69,7 @@ function renderBanner(){
  else if(['throttled','failed','timeout'].includes(data.scanState))html='<div class="notice"><span data-icon="info"></span><span>'+esc(data.message||'本次扫描未更新，暂时展示已有记录。稍后再刷新。')+'</span></div>';
  $('#status-banner').innerHTML=html;
  $('#scan-label').textContent=data.scanState==='scanning'&&!demo?'正在扫描…':'刷新扫描';
- $('[data-action="scan"]').disabled=data.scanState==='scanning'&&!demo;
+ $('#scan-button').disabled=data.scanState==='scanning'&&!demo;
  $('#update-time').textContent=demo?'示例数据 · 仅用于界面体验':data.sampleTime?'连接状态更新于 '+new Date(data.sampleTime).toLocaleTimeString('zh-CN',{hour12:false}):'等待读取网络';
 }
 const compactNavigation=window.matchMedia('(max-width:850px)');
@@ -80,6 +80,8 @@ function updateNavigation(){
   button.classList.toggle('active',selected);
   button.setAttribute('aria-current',selected?'page':'false');
  });
+ // On phones the page heading is hidden and the top-bar title carries the page name.
+ const crumb=$('#crumb');if(compactNavigation.matches){crumb.setAttribute('role','heading');crumb.setAttribute('aria-level','1');}else{crumb.removeAttribute('role');crumb.removeAttribute('aria-level');}
 }
 compactNavigation.addListener(updateNavigation);
 function render(preserve=false){
@@ -98,67 +100,116 @@ function render(preserve=false){
  if(channelOpen&&document.querySelector('.channel-selector'))document.querySelector('.channel-selector').open=true;
  if(preserve&&focusSelector){const next=document.querySelector(focusSelector);if(next&&!next.disabled){next.focus({preventScroll:true});if(caret?.start!==null&&typeof next.setSelectionRange==='function')try{next.setSelectionRange(caret.start,caret.end);}catch(ignored){}}}
 }
-function trend(){
- const samples=history.slice(-30), w=530,h=125,left=37,top=12,bottom=99;
- let out=[-20,-50,-80].map(r=>{const y=top+(-10-r)/90*(bottom-top);return `<line x1="${left}" x2="520" y1="${y}" y2="${y}" stroke="var(--line)" stroke-dasharray="3 4"/><text x="0" y="${y+4}" font-size="9" fill="var(--muted)">${r}</text>`;}).join('');
- if(samples.length>1){const start=samples[0].t,end=samples[samples.length-1].t;const pts=samples.map((p,i)=>[(left+(p.t-start)/Math.max(1,end-start)*480).toFixed(1),(top+(-10-Math.max(-100,Math.min(-10,p.r)))/90*(bottom-top)).toFixed(1)]);out+=`<path d="M${pts.map(p=>p.join(',')).join(' L')} L${pts.at(-1)[0]},${bottom} L${left},${bottom} Z" fill="var(--green)" opacity=".055"/><path d="M${pts.map(p=>p.join(',')).join(' L')}" stroke="var(--green)" stroke-width="2.3" fill="none" stroke-linejoin="round"/><circle cx="${pts.at(-1)[0]}" cy="${pts.at(-1)[1]}" r="4" fill="var(--green)" stroke="var(--card)" stroke-width="2"/>`;
- out+=`<text x="${left}" y="120" fill="var(--muted)" font-size="9">${Math.round((end-start)/1000)} 秒前</text><text x="499" y="120" fill="var(--muted)" font-size="9">现在</text>`;
- }else out+='<text x="270" y="61" text-anchor="middle" font-size="12" fill="var(--muted)">保持连接，等待采集信号变化</text>';
- return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="最近信号强度变化曲线；数字越接近零信号越强">${out}</svg>`;
+const tiers=['很弱','偏弱','一般','良好','很强'];
+function minus(v){return String(v).replace(/^-/,'−');}
+function chevron(){return `<span class="chevron">${icon('chevron')}</span>`;}
+function signalScale(rssi,q,valid){
+ const active=valid?tiers.indexOf(q.label):-1,pos=valid?(Math.max(-90,Math.min(-30,rssi))+90)/60*100:null;
+ const ticks=[[-90,0],[-80,16.67],[-70,33.33],[-60,50],[-50,66.67],[-30,100]];
+ return `<div class="signal-scale" role="img" aria-label="${valid?`信号刻度：${minus(rssi)} dBm，处于“${q.label}”档（共五档：很弱、偏弱、一般、良好、很强）`:'信号刻度：连接后显示所在档位'}"><div class="scale-labels" aria-hidden="true">${tiers.map((t,i)=>`<span class="${i===active?'active':''}">${t}</span>`).join('')}</div><div class="scale-bar" aria-hidden="true"><div class="scale-track">${tiers.map((t,i)=>`<span class="${i===active?'active':''}"></span>`).join('')}</div>${pos===null?'':`<i class="scale-marker" style="left:${pos.toFixed(1)}%"></i>`}</div><div class="scale-ticks" aria-hidden="true">${ticks.map(([v,p],i)=>`<span${i&&i<ticks.length-1?` style="left:${p}%"`:''}>${minus(v)}</span>`).join('')}</div></div>`;
+}
+function sparkline(){
+ const last=history.length?history[history.length-1].t:0,win=history.filter(p=>p.t>=last-60000);
+ if(win.length<2)return '<div class="hero-trend"><span class="hero-trend-empty">保持连接，正在记录最近 60 秒的信号变化…</span></div>';
+ const rs=win.map(p=>p.r),lo=Math.min(...rs),hi=Math.max(...rs),span=Math.max(1,last-win[0].t),secs=Math.max(1,Math.round(span/1000));
+ const W=236,H=36,mid=(lo+hi)/2,range=Math.max(8,hi-lo);
+ const pts=win.map(p=>[(4+(p.t-win[0].t)/span*(W-10)).toFixed(1),(H/2-(p.r-mid)/range*(H-10)).toFixed(1)]),end=pts[pts.length-1];
+ return `<div class="hero-trend"><div class="hero-trend-text"><small>最近 ${secs} 秒</small><b>波动 ${hi-lo} dB</b></div><svg class="sparkline" viewBox="0 0 ${W} ${H}" role="img" aria-label="最近 ${secs} 秒信号强度曲线，在 ${minus(lo)} 到 ${minus(hi)} dBm 之间"><path d="M${pts.map(p=>p.join(',')).join(' L')}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${end[0]}" cy="${end[1]}" r="4" fill="currentColor" stroke="var(--hero-bg)" stroke-width="2"/></svg></div>`;
 }
 function overview(){
- const n=data.connection||{},scan=getConnectedScan(),q=C.quality(n.rssi),connected=n.connected;
+ const n=data.connection||{},scan=getConnectedScan(),connected=!!n.connected,valid=connected&&C.validRssi(n.rssi),q=C.quality(valid?n.rssi:NaN);
  const ch=C.channel(n.frequency),b=C.band(n.frequency),width=scan?.width;
  const sec=scan?C.security(scan.capabilities):'待扫描确认';
- const count=onlineNetworks().length;
- const netState=connected?(n.validated?'系统已确认可上网':'系统尚未确认可上网'):'当前未连接 Wi-Fi';
- return `<div class="grid-overview">
- <section class="card connection-card"><div class="card-title"><span class="small-label">当前连接</span><span class="pill connection-pill"><i class="dot"></i>${connected?(n.validated?'已连接 · 可上网':'已连接 · 待确认'):'待连接'}</span></div><div class="network-head"><div class="wifi-tile">${icon('wifi')}</div><div><div class="network-name">${esc(connected?(n.ssid||'网络名称待授权'):'连接你的 Wi-Fi')}</div><div class="network-meta">${connected?[b?b+' GHz':'频段待获取',C.standard(n.standard),sec].map(esc).join(' &nbsp; / &nbsp; '):'打开系统 Wi-Fi 设置，选择一个网络'}</div></div></div><div class="connection-body"><div class="connection-summary"><h3>${connected?'信号'+q.label:'等待连接'}</h3><p>${connected?q.hint:'真实扫描和连接参数会在授权后显示。'}</p><button class="text-link" data-action="connection">查看 Wi-Fi 信息 ${icon('arrow')}</button></div><div class="signal-gauge tone-${q.tone}"><svg viewBox="0 0 140 140" aria-hidden="true"><circle cx="70" cy="70" r="60" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="70" cy="70" r="60" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-dasharray="${q.percent/100*377} 377"/></svg><div class="gauge-number"><strong>${C.validRssi(n.rssi)?n.rssi:'—'}</strong><small>dBm · 信号强度</small><span>${connected?q.label:'等待读取'}</span></div></div></div></section>
- <section class="card key-params"><div class="card-title"><h2>关键参数</h2><span class="small-label">先看速率与信道</span></div><div class="param-grid"><div class="param-item param-primary"><div class="param-label">连接速率 ${tooltip('speed')}</div><div class="param-value">${val(n.linkSpeed)}<small>Mbps</small></div><div class="param-note">协商速率，不是实际网速</div></div><div class="param-item param-primary"><div class="param-label">当前信道 ${tooltip('channel')}</div><div class="param-value">${val(ch)}<small>信道</small></div><div class="param-note">${b?b+' GHz 频段':'连接后显示'}</div></div><div class="param-item"><div class="param-label">信道宽度 ${tooltip('width')}</div><div class="param-value">${width===8080?'80+80':val(width)}<small>MHz</small></div><div class="param-note">${width?'路由器占用的频率范围':'等待扫描当前热点'}</div></div><div class="param-item"><div class="param-label">加密方式 ${tooltip('security')}</div><div class="param-value param-security">${esc(sec)}</div><div class="param-note">${sec==='开放网络'?'此热点未使用 Wi-Fi 加密':'无线连接的保护方式'}</div></div></div><div class="param-foot"><span class="connection-state ${n.validated?'is-good':'is-pending'}"><i class="dot"></i>${netState}</span><button class="text-link" data-action="wifi-settings">Wi-Fi 设置 ↗</button></div></section>
- <section class="card signal-trend"><div class="card-title"><h2>信号稳不稳？</h2><div class="trend-top"><span class="mini-key"><i class="dot"></i>信号强度</span><span class="small-label">最近 ${history.length>1?Math.round((history.at(-1).t-history[0].t)/1000):0} 秒</span></div></div><div class="chart-frame">${trend()}</div><div class="chart-caption"><span data-icon="info"></span>曲线越平，信号越稳。可拿着手机走动，观察不同位置的变化。</div></section>
- <section class="card insights"><div class="card-title"><h2>给你的小建议</h2></div><div class="advice"><div class="advice-icon">${icon('location')}</div><div><h3>${C.validRssi(n.rssi)?n.rssi>=-60?'这个位置，信号不错':'试着离路由器近一点':'先连接，再观察'}</h3><p>${C.validRssi(n.rssi)?q.hint+'。信号评价只反映无线接收强度。':'连接 Wi-Fi 后，这里会根据真实信号给出提示。'}</p></div></div><div class="advice"><div class="advice-icon">${icon('chart')}</div><div><h3>${count?'发现 '+count+' 个附近热点':'看看周围的无线环境'}</h3><p>信道图帮你看清信号是否重叠，不把网络数量直接当作实际拥堵。</p></div></div><div class="advice"><div class="advice-icon">${icon('bolt')}</div><div><h3>连接快，不等于下载快</h3><p>连接速率是手机和路由器之间的协商值，实际网速还取决于宽带和网络环境。</p></div></div></section>
- </div><section class="card nearby-summary"><div class="card-title"><h2>附近的 Wi-Fi <span class="small-label"> / ${count} 个近期热点</span></h2><button class="text-link" data-page="networks">查看全部 →</button></div>${networkRows(onlineNetworks().slice().sort((a,b)=>b.rssi-a.rssi).slice(0,3))}</section>`;
+ const online=onlineNetworks(),count=online.length;
+ const name=n.ssid||'网络名称待授权',meta=[b?b+' GHz':'频段待获取',C.standard(n.standard),sec].join(' · ');
+ const head=connected?`<button class="hero-ssid" data-action="connection" aria-label="查看 ${esc(name)} 的 Wi-Fi 信息"><span class="hero-title"><span>${esc(name)}</span>${icon('chevron')}</span><span class="hero-meta">${esc(meta)}</span></button>`:'<div class="hero-ssid"><span class="hero-title"><span>连接你的 Wi-Fi</span></span><span class="hero-meta">打开系统 Wi-Fi 设置，选择一个网络</span></div>';
+ const verdict=valid?['信号'+q.label,q.hint]:connected?['信号待获取','正在读取信号强度']:['等待连接','连接 Wi-Fi 后查看信号'];
+ const cell=(cls,key,label,value,unit,note)=>`<button class="${cls}" data-help="${key}" aria-label="${label}：${value==='—'?'待获取':value+(unit?' '+unit:'')}，查看说明"><span class="param-label">${label}</span><span class="param-value">${value}${unit?`<small>${unit}</small>`:''}</span><span class="param-note">${note}</span></button>`;
+ const top=online.slice().sort((a,b)=>b.rssi-a.rssi).slice(0,3);
+ return `<div class="overview">
+ <section class="hero tone-${connected?q.tone:'muted'}" aria-label="当前连接"><div class="hero-head">${head}<span class="connection-state ${connected?(n.validated?'is-good':'is-pending'):'is-idle'}"><i class="dot"></i>${connected?(n.validated?'已连接 · 可上网':'已连接 · 待确认'):'待连接'}</span></div><div class="hero-reading"><span class="hero-rssi">${valid?minus(n.rssi):'—'}</span><span class="hero-unit">dBm</span><div class="hero-verdict"><strong>${verdict[0]}</strong><span>${verdict[1].split('，').join('，<br>')}</span></div></div>${signalScale(n.rssi,q,valid)}${connected?sparkline():`<button class="primary hero-action" data-action="wifi-settings">${icon('wifi')}打开 Wi-Fi 设置</button>`}</section>
+ <section class="params-card" aria-label="关键参数">${cell('param-item param-primary','speed','连接速率',val(n.linkSpeed),'Mbps','协商值，非网速')}${cell('param-item param-primary','channel','当前信道',val(ch),'',b?b+' GHz 频段':'连接后显示')}${cell('param-item','width','信道宽度',width===8080?'80+80':val(width),'MHz',width?'占用频率范围':'等待扫描')}</section>
+ ${overviewSuggestion(n,b,count)}
+ <section class="nearby-card" aria-label="附近的 Wi-Fi"><div class="nearby-head"><h2>附近的 Wi-Fi <span>· ${count} 个</span></h2><button class="see-all" data-page="networks">查看全部</button></div>${miniRows(top)}</section>
+ </div>`;
+}
+function overviewSuggestion(n,b,count){
+ const s=n.connected&&b?channelSummary(C.recommendations(onlineNetworks(),b,n.bssid,n.frequency),b,n.frequency):null;
+ const text=s&&s.keep?[`当前信道 ${s.current.channel} 的估算重叠最低`,'建议保持']:s&&s.current?[`信道 ${s.current.channel} 上有 ${s.current.neighborCount} 个重叠热点`,`换到信道 ${s.best.channel}，估算重叠低 ${s.pct}%`]:['看看周围的无线环境',count?`附近有 ${count} 个热点，查看信道分布`:'刷新扫描后查看信道分布'];
+ return `<button class="suggest-row" data-page="channels"${b&&n.connected?` data-channel-band="${b}"`:''}><span class="suggest-icon">${icon('chart')}</span><span class="suggest-text"><strong>${text[0]}</strong><small>${text[1]}</small></span>${chevron()}</button>`;
+}
+function miniRows(list){
+ if(!list.length)return `<div class="nearby-empty"><span>${data.permission===false?'开启扫描权限后，这里显示附近网络':'还没有近期的扫描结果'}</span>${native&&data.permission===false?'<button class="secondary" data-action="permission">开启权限</button>':''}</div>`;
+ return list.map(n=>{const q=C.quality(n.rssi),lit=Math.max(1,tiers.indexOf(q.label)),ssid=n.ssid||'隐藏名称的网络',current=n.bssid===data.connection?.bssid;
+  return `<button class="mini-network" data-network="${esc(n.bssid)}" aria-label="查看 ${esc(ssid)} · ${esc(n.bssid)} 的 INFO、OPER、MLO"><span class="mini-bars" role="img" aria-label="信号${q.label}">${[0,1,2,3].map(i=>`<i class="${i<lit?'on':''}"></i>`).join('')}</span><span class="mini-main"><span class="mini-name"><span>${esc(ssid)}</span>${current?'<span class="tag-current">当前</span>':''}</span><span class="mini-meta">信道 ${val(C.channel(n.frequency))} · ${val(C.band(n.frequency))} GHz · ${esc(C.security(n.capabilities))}</span></span><span class="mini-rssi"><b>${C.validRssi(n.rssi)?minus(n.rssi):'—'}</b><small>dBm</small></span></button>`;}).join('');
 }
 function networkRows(list){
  if(!list.length)return `<div class="empty"><span data-icon="radar"></span><h3>${data.permission===false?'等你开启扫描权限':'暂时没有符合条件的网络'}</h3>扫描附近网络，或试试其他频段和关键词。${!demo&&data.permission===false?'<button class="primary" data-action="permission">开启权限</button>':''}</div>`;
  return '<div class="network-row labels"><span>网络名称</span><span>信号强度</span><span>信道</span><span class="band-col">频段</span><span class="security-col">加密方式</span><span></span></div>'+list.map(n=>`<button class="network-row" data-network="${esc(n.bssid)}" aria-label="查看 ${esc(n.ssid||'隐藏名称的网络')} · ${esc(n.bssid)} 的 INFO、OPER、MLO"><span class="name">${bars(n.rssi)}<span><strong>${esc(n.ssid||'隐藏名称的网络')}</strong><small>${n.bssid===data.connection?.bssid?'当前连接 · ':''}${C.quality(n.rssi).label}${n.ageMs>=120000?' · 较早记录':' · '+Math.round(n.ageMs/1000)+' 秒前'}</small><small class="network-bssid">${esc(n.bssid)} · 查看详情</small></span></span><span class="signal-value">${val(n.rssi)} <small>dBm</small></span><span>${val(C.channel(n.frequency))}</span><span class="band-col">${val(C.band(n.frequency))} GHz</span><span class="security-col"><span class="pill ${C.security(n.capabilities)==='开放网络'?'amber':''}">${esc(C.security(n.capabilities))}</span></span><span class="muted">›</span></button>`).join('');
 }
 let hiddenChannels=new Set(),channelGroup='all';
-const colors=['#368a70','#90a85e','#be9b57','#808eb6','#bb8b83','#6a9f9d','#a78bb4'];
+// 5 GHz 低 / 中段为信道 36–144，高频段为信道 149 起。
+function inChannelGroup(n){return band!=='5'||channelGroup==='all'||(channelGroup==='low'?n.frequency<5730:n.frequency>=5730);}
 function channelChart(list,recommended=[]){
- const limits=band==='2.4'?[2397,2497]:band==='5'?[5140,5900]:[5925,7125];
- const width=band==='2.4'?640:band==='5'?1450:1900,left=48,right=24,top=34,bottom=258;
- const x=f=>left+(f-limits[0])/(limits[1]-limits[0])*(width-left-right),y=r=>top+(-10-Math.max(-100,Math.min(-10,r)))/90*(bottom-top);
- let svg='<defs><clipPath id="plot"><rect x="48" y="25" width="'+(width-72)+'" height="233"/></clipPath></defs>';
- for(let r=-20;r>=-80;r-=20)svg+=`<line x1="${left}" x2="${width-right}" y1="${y(r)}" y2="${y(r)}" stroke="var(--line)" stroke-dasharray="4 5"/><text x="10" y="${y(r)+4}" fill="var(--muted)" font-size="11">${r}</text>`;
- svg+='<text x="10" y="16" fill="var(--muted)" font-size="10">dBm</text>';
- recommended.slice(0,2).forEach((item,i)=>{const center=x(C.freq(item.channel,band)),half=10/(limits[1]-limits[0])*(width-left-right),rx=Math.max(left,center-half),rw=Math.max(0,Math.min(width-right,center+half)-rx);svg+=`<rect x="${rx}" y="25" width="${rw}" height="233" rx="5" fill="var(--green)" fill-opacity="${i===0?'.085':'.045'}"/><text x="${rx+rw/2}" y="21" text-anchor="middle" fill="var(--green)" font-size="10" font-weight="700">${i===0?'首选':'备选'} ${item.channel}</text>`;});
- const ticks=band==='2.4'?[1,2,3,4,5,6,7,8,9,10,11,12,13,14]:band==='5'?[36,44,52,60,100,108,116,124,132,140,149,157,165,173]:[1,17,33,49,65,81,97,113,129,145,161,177,193,209,225];
- ticks.forEach(ch=>{const picked=recommended.some(item=>item.channel===ch);svg+=`<text x="${x(C.freq(ch,band))}" y="281" text-anchor="middle" fill="${picked?'var(--green)':'var(--muted)'}" font-size="11" font-weight="${picked?'700':'400'}">${ch}</text>`;});
- svg+=`<line x1="${left}" x2="${width-right}" y1="${bottom}" y2="${bottom}" stroke="var(--line)"/>`;
- list.slice().sort((a,b)=>a.rssi-b.rssi).forEach(n=>{const i=list.indexOf(n),color=colors[i%colors.length];C.spans(n).forEach(([lo,hi])=>{const a=x(lo),b=x(hi),mid=(a+b)/2,peak=y(n.rssi),span=b-a;svg+=`<g clip-path="url(#plot)" class="network-curve" data-network="${esc(n.bssid)}" role="button" tabindex="0" aria-label="查看 ${esc(n.ssid||'隐藏网络')} · ${esc(n.bssid)} 的详情"><path d="M${a},${bottom} C${a+span*.2},${bottom} ${a+span*.19},${peak} ${mid},${peak} C${b-span*.19},${peak} ${b-span*.2},${bottom} ${b},${bottom}Z" fill="${color}" fill-opacity=".1" stroke="${color}" stroke-width="2"/><text x="${mid}" y="${Math.max(29,peak-8)}" text-anchor="middle" font-size="11" fill="${color}">${esc((n.ssid||'隐藏网络').slice(0,15))}</text></g>`;});});
- if(!list.length)svg+=`<text x="${width/2}" y="140" text-anchor="middle" fill="var(--muted)" font-size="15">该频段暂无近期扫描记录</text>`;
- return `<svg viewBox="0 0 ${width} 298" style="min-width:${band==='2.4'?640:width}px" role="group" aria-label="${band} GHz 信道信号分布图，横轴为信道，纵轴为信号强度。曲线表示近似频谱范围而非频谱仪测量。">${svg}</svg>`;
+ const conn=data.connection||{},group=band==='5'?channelGroup:'all';
+ const limits=band==='2.4'?[2397,2497]:band==='6'?[5925,7125]:group==='low'?[5150,5730]:group==='high'?[5730,5900]:[5150,5900];
+ // 2.4 GHz、全 5 GHz 与 5 GHz 高频段按卡片宽度绘制（1 单位 = 1 像素）；低 / 中段与 6 GHz 保持横向滚动。
+ const avail=Math.max(300,Math.min(960,Math.round((document.querySelector('#content')?.clientWidth||358)-24)));
+ const W=band==='6'?1900:group==='low'?Math.max(avail,720):avail,fit=W===avail,H=176,left=30,right=8,top=16,bottom=150;
+ const x=f=>left+(f-limits[0])/(limits[1]-limits[0])*(W-left-right),y=r=>bottom-(Math.max(-87,Math.min(-30,r))+90)/60*(bottom-top);
+ const textWidth=s=>Array.from(String(s)).reduce((w,c)=>w+(c.charCodeAt(0)>255?12:6.6),4);
+ const boxes=[],free=b=>b.x0>=0&&b.x1<=W&&!boxes.some(o=>b.x0<o.x1+4&&b.x1>o.x0-4&&b.y0<o.y1+2&&b.y1>o.y0-2);
+ let svg='<defs><clipPath id="plot"><rect x="'+left+'" y="'+top+'" width="'+(W-left-right)+'" height="'+(bottom-top)+'"/></clipPath></defs>';
+ for(const r of [-40,-60,-80])svg+=`<line x1="${left}" x2="${W-right}" y1="${y(r).toFixed(1)}" y2="${y(r).toFixed(1)}" stroke="var(--line)"/><text x="0" y="${(y(r)+4).toFixed(1)}" fill="var(--muted)" font-size="12">${minus(r)}</text>`;
+ const pick=recommended[0],current=band===C.band(conn.frequency)?C.channel(conn.frequency):null;
+ if(pick){const center=x(C.freq(pick.channel,band)),half=Math.max(4,10/(limits[1]-limits[0])*(W-left-right)),rx=Math.max(left,center-half),rw=Math.max(0,Math.min(W-right,center+half)-rx);
+  if(rw>0){const label='首选 '+pick.channel,lw=textWidth(label),lx=Math.max(left+lw/2,Math.min(W-right-lw/2,rx+rw/2));boxes.push({x0:lx-lw/2,x1:lx+lw/2,y0:0,y1:top});
+   svg+=`<rect x="${rx.toFixed(1)}" y="${top}" width="${rw.toFixed(1)}" height="${bottom-top}" rx="3" fill="var(--accent)" fill-opacity=".22"/><text class="cjk" x="${lx.toFixed(1)}" y="11" text-anchor="middle" fill="var(--ink)" font-size="11" font-weight="700">${label}</text>`;}}
+ const tickSets={'2.4':[1,2,3,4,5,6,7,8,9,10,11,12,13,14],'6':[1,17,33,49,65,81,97,113,129,145,161,177,193,209,225],all:[36,52,100,116,132,149,165],low:[36,44,52,60,100,108,116,124,132,140],high:[149,153,157,161,165,169,173,177]};
+ const strong=[pick?.channel,current].filter(c=>Number.isFinite(c)),ticks=band==='5'?tickSets[group]:tickSets[band];
+ const placed=strong.slice();ticks.forEach(ch=>{const px=x(C.freq(ch,band));if(px>=left-6&&px<=W-right+6&&!placed.some(o=>Math.abs(x(C.freq(o,band))-px)<(fit&&band!=='2.4'?26:14)))placed.push(ch);});
+ placed.forEach(ch=>{const px=x(C.freq(ch,band));if(px<left-6||px>W-right+6)return;const b=strong.includes(ch);svg+=`<text x="${px.toFixed(1)}" y="167" text-anchor="middle" fill="${b?'var(--ink)':'var(--muted)'}" font-size="${b?13:12}" font-weight="${b?600:500}">${ch}</text>`;});
+ svg+=`<line x1="${left}" x2="${W-right}" y1="${bottom}" y2="${bottom}" stroke="var(--faint)"/>`;
+ const curves=[],labels=[];
+ list.slice().sort((a,b)=>Number(a.bssid===conn.bssid)-Number(b.bssid===conn.bssid)||a.rssi-b.rssi).forEach(n=>{const mine=n.bssid===conn.bssid,color=mine?'var(--chart-current)':'var(--chart-neighbor)';
+  C.spans(n).forEach(([lo,hi],k)=>{const a=x(lo),b=x(hi),mid=(a+b)/2,peak=y(n.rssi),span=b-a;
+   curves.push(`<g clip-path="url(#plot)" class="network-curve" data-network="${esc(n.bssid)}" role="button" tabindex="0" aria-label="查看 ${esc(n.ssid||'隐藏网络')} · ${esc(n.bssid)} 的详情"><path d="M${a.toFixed(1)},${bottom} C${(a+span*.2).toFixed(1)},${bottom} ${(a+span*.19).toFixed(1)},${peak.toFixed(1)} ${mid.toFixed(1)},${peak.toFixed(1)} C${(b-span*.19).toFixed(1)},${peak.toFixed(1)} ${(b-span*.2).toFixed(1)},${bottom} ${b.toFixed(1)},${bottom}Z" fill="${color}" fill-opacity="${mine?'.16':'.12'}" stroke="${color}" stroke-width="2"/></g>`);
+   if(k===0)labels.push({n,mine,a,b,mid,peak});if(mine)boxes.push({x0:a,x1:b,y0:peak,y1:bottom});});});
+ svg+=curves.join('');
+ // 直接标注：当前连接一定标注；全频段视图最多再标注一个邻居，其余视图标注不重叠的邻居。
+ labels.sort((p,q)=>Number(q.mine)-Number(p.mine)||q.n.rssi-p.n.rssi);let neighbours=0;
+ labels.forEach(l=>{const name=(l.n.ssid||'隐藏网络').slice(0,16);
+  if(l.mine){const detail=`${minus(l.n.rssi)} dBm${l.n.width?' · '+(l.n.width===8080?'80+80':l.n.width)+' MHz':''}`,w=Math.max(textWidth(name)+8,textWidth(detail)),ty=Math.max(top+12,l.peak-2);
+   let tx=l.b+6,anchor='start';if(tx+w>W-right){tx=l.a-6;anchor='end';}if(anchor==='end'&&tx-w<left){tx=Math.max(left+w/2,Math.min(W-right-w/2,l.mid));anchor='middle';}
+   const x0=anchor==='start'?tx:anchor==='end'?tx-w:tx-w/2;boxes.push({x0,x1:x0+w,y0:ty-12,y1:ty+17});
+   svg+=`<text class="cjk" x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${anchor}" font-size="12" font-weight="700" fill="var(--ink)">${esc(name)}</text><text x="${tx.toFixed(1)}" y="${(ty+15).toFixed(1)}" text-anchor="${anchor}" font-size="13" fill="var(--muted)">${detail}</text>`;return;}
+  if(fit&&neighbours>=1)return;const w=textWidth(name),ty=Math.max(top+10,l.peak-6),box={x0:l.mid-w/2,x1:l.mid+w/2,y0:ty-11,y1:ty+3};
+  if(!free(box))return;boxes.push(box);neighbours++;svg+=`<text class="cjk" x="${l.mid.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" font-size="11" fill="var(--muted)">${esc(name)}</text>`;});
+ if(!list.length)svg+=`<text class="cjk" x="${W/2}" y="86" text-anchor="middle" fill="var(--muted)" font-size="14">该频段暂无近期扫描记录</text>`;
+ const mine=list.find(n=>n.bssid===conn.bssid);
+ return `<svg class="channel-svg${fit?' fit':''}" viewBox="0 0 ${W} ${H}"${fit?'':` style="min-width:${W}px;width:${W}px"`} role="group" aria-label="${band} GHz 信道信号分布图，横轴为信道，纵轴为信号强度（dBm）。${mine?esc(mine.ssid||'当前网络')+' 在信道 '+C.channel(mine.frequency)+'，信号 '+minus(mine.rssi)+' dBm。':''}${pick?'橙色区域是首选信道 '+pick.channel+'。':''}曲线表示近似频谱范围而非频谱仪测量。">${svg}</svg>`;
 }
 function channelRecommendationCards(rank){
- if(!rank.length)return `<section class="channel-recommendations empty-recommendations"><div><h2>等待 ${band} GHz 扫描数据</h2><p>获得近期有效的热点记录后，这里会显示推荐信道。</p></div><button class="secondary" data-action="scan">刷新扫描</button></section>`;
- const frequency=data.connection?.frequency;
- const current=C.band(frequency)===band?rank.find(n=>n.channel===C.channel(frequency)):null;
- const best=rank[0], picks=rank.slice(0,2);
- const summary=current===best?`当前信道 ${best.channel} 的估算重叠最低，建议保持。`:
-   current?`建议尝试信道 ${best.channel}，估算重叠较当前 ${current.channel} 低 ${Math.round((1-best.score/current.score)*100)}%。`:
-   `本次扫描中，信道 ${best.channel} 的估算重叠最低。`;
- const row=(label,format)=>`<tr><th scope="row">${label}</th>${picks.map(n=>`<td>${format(n)}</td>`).join('')}</tr>`;
- return `<section class="channel-recommendations" aria-label="信道推荐">
-  <div class="recommend-heading"><div><h2>推荐信道</h2><p>${summary}</p></div><span class="pill">${band} GHz · 20 MHz</span></div>
-  <table class="channel-comparison" aria-label="推荐信道与扫描依据"><thead><tr><td>扫描指标</td>${picks.map((n,i)=>`<th scope="col"><span>${i?'备选方案':'首选推荐'}</span><strong>${n.channel}</strong></th>`).join('')}</tr></thead>
-  <tbody>${row('重叠热点',n=>n.neighborCount+' 个')}${row('较强热点',n=>n.strongCount+' 个')}${row('最强邻居',n=>n.strongestRssi===null?'未观察到':n.strongestRssi+' dBm')}${row('重叠指数',n=>n.score===0?'0':n.score<0.01?'&lt;0.01':n.score.toFixed(2))}</tbody></table>
+ if(!rank.length)return `<section class="empty-recommendations" aria-label="信道推荐"><div><h2>等待 ${band} GHz 扫描数据</h2><p>获得近期有效的热点记录后，这里会显示推荐信道。</p></div><button class="secondary" data-action="scan">刷新扫描</button></section>`;
+ const s=channelSummary(rank,band,data.connection?.frequency),best=s.best,current=s.current,picks=rank.slice(0,2);
+ const verdict=s.keep?['建议保持',`当前信道 ${best.channel} 的估算重叠最低`]:current?[`建议换到 ${best.channel}`,`估算重叠较当前 ${current.channel} 低 ${s.pct}%`]:[`信道 ${best.channel} 的估算重叠最低`,'本次扫描 · 未连接此频段'];
+ const cols=(current&&!picks.includes(current)?[{n:current,label:'当前',pick:false}]:[]).concat(picks.map((n,i)=>({n,label:i?'备选方案':'首选推荐',pick:i===0})));
+ const row=(label,format,numeric)=>`<tr><th scope="row">${label}</th>${cols.map(c=>`<td class="${[numeric?'num-cell':'',c.pick?'is-pick':''].join(' ').trim()}">${format(c.n)}</td>`).join('')}</tr>`;
+ return `<section class="reco-hero${s.keep?' is-keep':''}" aria-label="信道推荐"><div class="reco-top"><span>推荐信道</span><span class="reco-chip">${band} GHz · 20 MHz</span></div><div class="reco-main"><span class="reco-number">${best.channel}</span><div class="reco-verdict"><strong>${verdict[0]}</strong><span>${verdict[1]}</span></div></div></section>
+  <section class="comparison-card"><table class="channel-comparison" aria-label="推荐信道与扫描依据"><thead><tr><td>扫描指标</td>${cols.map(c=>`<th scope="col" class="${c.pick?'is-pick':''}"><span>${c.label}</span><strong>${c.n.channel}</strong></th>`).join('')}</tr></thead>
+  <tbody>${row('重叠热点',n=>n.neighborCount+' 个')}${row('较强热点',n=>n.strongCount+' 个')}${row('最强邻居',n=>n.strongestRssi===null?'未观察到':String(n.strongestRssi).replace(/^-/,'−')+' dBm',true)}${row('重叠指数',n=>n.score===0?'0':n.score<0.01?'&lt;0.01':n.score.toFixed(2),true)}</tbody></table>
   <p class="recommend-note"><span data-icon="info"></span><span>指数越低，估算重叠越少。较强热点指信号 ≥ −67 dBm。${band==='2.4'?'候选信道为 1、6、11。':'仅比较近期扫描到的主信道。'}实际可用信道以路由器设置为准。</span></p></section>`;
-
+}
+// 首页建议与信道页共用同一套计算，保证两处结论一致。
+function channelSummary(rank,b,frequency){
+ if(!rank.length)return null;
+ const best=rank[0],current=C.band(frequency)===b?rank.find(n=>n.channel===C.channel(frequency))||null:null;
+ return {best,current,keep:current===best,pct:current&&current!==best?Math.round((1-best.score/current.score)*100):null};
 }
 function channels(){
- const all=onlineNetworks().filter(n=>C.band(n.frequency)===band&&(band!=='5'||channelGroup==='all'||(channelGroup==='low'?n.frequency<5700:n.frequency>=5700))),list=all.filter(n=>!hiddenChannels.has(n.bssid)),rank=C.recommendations(onlineNetworks(),band,data.connection?.bssid,data.connection?.frequency),max=Math.max(0.000001,...rank.map(n=>n.score));
- return `<div class="toolbar"><div class="segmented" aria-label="分析频段">${['2.4','5','6'].map(b=>`<button data-band="${b}" class="${b===band?'active':''}" aria-pressed="${b===band}">${b} GHz</button>`).join('')}</div><span class="small-label">${list.length} 个近期热点 · 仅本机可见范围</span></div>${channelRecommendationCards(rank)}<section class="card channel-chart-card"><div class="card-title"><h2>信道里的邻居</h2><button class="text-link" data-help="channel">这张图怎么看？ ${icon('info')}</button></div>${band==='5'?`<div class="segmented">${[['all','全 5 GHz'],['low','低 / 中段'],['high','高频段']].map(([k,t])=>`<button data-channel-group="${k}" class="${channelGroup===k?'active':''}">${t}</button>`).join('')}</div>`:''}<details class="channel-selector"><summary>显示信号 · ${list.length} / ${all.length}</summary><div class="pro-actions"><button class="secondary" data-channel-all="show">全选</button><button class="secondary" data-channel-all="hide">全部隐藏</button></div>${all.map(n=>`<label><input type="checkbox" data-channel-visible="${esc(n.bssid)}" ${hiddenChannels.has(n.bssid)?'':'checked'}> ${esc(n.ssid||'隐藏网络')} · ${esc(n.bssid)}</label>`).join('')}</details><div class="chart-frame">${channelChart(list,rank.slice(0,2))}</div><div class="chart-caption"><span data-icon="info"></span>浅绿色区域是推荐信道；曲线越高信号越强，宽度表示占用范围。左右滑动可查看完整图表，点击曲线或 SSID 查看详情。</div><div class="channel-legend">${list.map((n,i)=>`<button class="legend-network" data-network="${esc(n.bssid)}" aria-label="查看 ${esc(n.ssid||'隐藏网络')} · ${esc(n.bssid)} 的详情"><i class="legend-dot" style="background:${colors[i%colors.length]}"></i><span>${esc(n.ssid||'隐藏网络')}<small>${esc(n.bssid)}${n.bssid===data.connection?.bssid?' · 当前连接':''}</small></span><span>›</span></button>`).join('')}</div></section><div class="channel-bottom"><section class="card"><div class="card-title"><h2>相对重叠对比</h2><span class="small-label">条形越短，估算重叠越少</span></div>${rank.length?rank.slice(0,6).map((n,i)=>`<div class="rank-row"><span class="rank-number">0${i+1}</span><span>信道 ${n.channel}</span><div class="rank-track"><span style="width:${n.score/max*100}%"></span></div><small>${n.score===0?'未观察到重叠':(n.score<0.01?'<0.01':n.score.toFixed(2))+' 相对值'}</small></div>`).join(''):'<div class="empty">扫描数据更新后显示对比</div>'}</section><section class="card"><div class="card-title"><h2>选信道，不用靠猜</h2><span data-icon="book"></span></div><ol class="explain-list"><li>先观察曲线有没有相互重叠。</li><li>注意较强的邻居信号，弱信号的影响通常更小。</li><li>2.4 GHz 可先对比 1、6、11；不是所有地区都支持所有信道。</li><li>修改路由器信道后，再到常用位置观察。</li></ol><div class="chart-caption">本应用只分析网络，不自动更改路由器设置。</div></section></div>`;
+ const conn=data.connection||{},all=onlineNetworks().filter(n=>C.band(n.frequency)===band&&inChannelGroup(n)),list=all.filter(n=>!hiddenChannels.has(n.bssid)),rank=C.recommendations(onlineNetworks(),band,conn.bssid,conn.frequency),max=Math.max(0.000001,...rank.map(n=>n.score));
+ const neighbours=list.filter(n=>n.bssid!==conn.bssid).length,hint=band==='6'||(band==='5'&&channelGroup==='low')?'左右滑动查看完整图表':band==='5'&&channelGroup==='all'?'选择分段可放大':'';
+ return `<div class="segmented band-switch" role="group" aria-label="分析频段">${['2.4','5','6'].map(b=>`<button data-band="${b}" class="${b===band?'active':''}" aria-pressed="${b===band}">${b} GHz</button>`).join('')}</div>${channelRecommendationCards(rank)}<section class="card channel-chart-card"><div class="chart-head"><div><h2>信道里的邻居</h2><small>${list.length} 个近期热点 · 仅本机可见范围</small></div><button class="text-link" data-help="channel">怎么看这张图？</button></div>${band==='5'?`<div class="segmented zoom-switch" role="group" aria-label="5 GHz 显示范围">${[['all','全 5 GHz'],['low','低 / 中段'],['high','高频段']].map(([k,t])=>`<button data-channel-group="${k}" class="${channelGroup===k?'active':''}" aria-pressed="${channelGroup===k}">${t}</button>`).join('')}</div>`:''}<details class="channel-selector"><summary>显示信号 · ${list.length} / ${all.length}</summary><div class="pro-actions"><button class="secondary" data-channel-all="show">全选</button><button class="secondary" data-channel-all="hide">全部隐藏</button></div>${all.map(n=>`<label><input type="checkbox" data-channel-visible="${esc(n.bssid)}" ${hiddenChannels.has(n.bssid)?'':'checked'}> ${esc(n.ssid||'隐藏网络')} · ${esc(n.bssid)}</label>`).join('')}</details><div class="chart-frame">${channelChart(list,rank.slice(0,2))}</div><div class="chart-key"><span><i class="key-current"></i>当前连接</span><span><i class="key-neighbor"></i>附近热点 · ${neighbours} 个</span>${rank.length?'<span><i class="key-reco"></i>推荐信道</span>':''}${hint?`<span class="key-hint">${hint}</span>`:''}</div><div class="chart-caption"><span data-icon="info"></span>曲线越高信号越强，宽度表示占用范围。点击曲线或下方名称查看详情。</div><div class="channel-legend">${list.map(n=>`<button class="legend-network" data-network="${esc(n.bssid)}" aria-label="查看 ${esc(n.ssid||'隐藏网络')} · ${esc(n.bssid)} 的详情"><i class="legend-dot${n.bssid===conn.bssid?' is-current':''}"></i><span>${esc(n.ssid||'隐藏网络')}<small>${esc(n.bssid)}${n.bssid===conn.bssid?' · 当前连接':''}</small></span><span>›</span></button>`).join('')}</div></section><div class="channel-bottom"><section class="card"><div class="card-title"><h2>相对重叠对比</h2><span class="small-label">条形越短，估算重叠越少</span></div>${rank.length?rank.slice(0,6).map((n,i)=>`<div class="rank-row${i===0?' is-best':''}"><span class="rank-number">0${i+1}</span><span>信道 ${n.channel}</span><div class="rank-track"><span style="width:${n.score/max*100}%"></span></div><small>${n.score===0?'未观察到重叠':(n.score<0.01?'<0.01':n.score.toFixed(2))+' 相对值'}</small></div>`).join(''):'<div class="empty">扫描数据更新后显示对比</div>'}</section><section class="card"><div class="card-title"><h2>选信道，不用靠猜</h2><span data-icon="book"></span></div><ol class="explain-list"><li>先观察曲线有没有相互重叠。</li><li>注意较强的邻居信号，弱信号的影响通常更小。</li><li>2.4 GHz 可先对比 1、6、11；不是所有地区都支持所有信道。</li><li>修改路由器信道后，再到常用位置观察。</li></ol><div class="chart-caption">本应用只分析网络，不自动更改路由器设置。</div></section></div>`;
 }
 function networks(){
  return `<div class="toolbar"><div class="segmented" aria-label="附近网络频段">${['all','2.4','5','6'].map(b=>`<button data-filter="${b}" class="${b===networkBand?'active':''}">${b==='all'?'全部':b+' GHz'}</button>`).join('')}</div><div class="toolbar-wrap"><input id="search" class="search" aria-label="搜索网络名称或热点标识" placeholder="搜索网络名称、热点标识…" value="${esc(search)}"><select id="sort" class="sort" aria-label="网络排序"><option value="signal" ${sort==='signal'?'selected':''}>信号从强到弱</option><option value="name" ${sort==='name'?'selected':''}>按网络名称</option><option value="channel" ${sort==='channel'?'selected':''}>按信道排序</option></select></div></div><section class="card"><div class="card-title"><h2>附近的无线网络</h2><span class="small-label">点击任意 SSID 查看三类信息</span><span class="small-label" id="network-count"></span></div><div id="network-list">${filteredNetworks()}</div></section><div class="chart-caption"><span data-icon="info"></span>一个路由器可能广播多个热点。每个 SSID 都可点击查看 INFO / OPER / MLO，无需连接。同名网络通过 BSSID 区分。超过 2 分钟的缓存会标注为较早记录。</div>`;
@@ -223,7 +274,7 @@ document.addEventListener('click',e=>{
  const step=e.target.closest('[data-detail-step]');if(step&&detailContext){const list=detailChoices(),i=list.findIndex(n=>S.key(n.bssid)===detailContext.bssid);if(list.length){changeDetail(list[(i+Number(step.dataset.detailStep)+list.length)%list.length].bssid);$('[data-detail-step="'+step.dataset.detailStep+'"]').focus();}return;}
  const dt=e.target.closest('[data-detail-tab]');if(dt){detailTab=dt.dataset.detailTab;renderDetails(false,true);dt.focus();return;}
  const link=e.target.closest('[data-linked-bssid]');if(link){const bssid=link.dataset.linkedBssid;if(!bssid){toast('系统尚未提供这条链路的热点标识');return;}const item=(data.networks||[]).find(n=>n.bssid===bssid);if(item){details(item);return;}const {n}=selectedDetail(),l=WifiDetails.model(n,false).links.find(l=>l.bssid===bssid);details({ssid:'附属链路 '+link.dataset.linkId,bssid,frequency:l?.band&&l.channel?C.freq(l.channel,l.band):null,iesStatus:'missing'});toast('这条链路尚未出现在扫描结果中，详细字段等待下次扫描。');return;}
- const p=e.target.closest('[data-page]');if(p){Field.leave();e.preventDefault();page=p.dataset.page;render();window.scrollTo(0,0);return;}
+ const p=e.target.closest('[data-page]');if(p){Field.leave();e.preventDefault();page=p.dataset.page;if(p.dataset.channelBand)band=p.dataset.channelBand;render();window.scrollTo(0,0);return;}
  const b=e.target.closest('[data-band]');if(b){band=b.dataset.band;render();return;}
  const f=e.target.closest('[data-filter]');if(f){networkBand=f.dataset.filter;render();return;}
  const h=e.target.closest('[data-help]');if(h){const g=glossary[h.dataset.help];showSheet(`<h2>${g[0]}</h2><span class="pill">${g[2]}</span><p>${g[1]}</p><div class="hint-card"><p>${g[3]}</p></div>`);return;}
