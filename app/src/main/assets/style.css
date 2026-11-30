@@ -1274,6 +1274,11 @@ dialog>#sheet-body>p,dialog .hint-card p{font-size:13px;line-height:1.7}
 .empty h3{font-size:15px;color:var(--ink);margin-bottom:4px}
 .startup-error{border-radius:var(--radius)}
 .startup-error h2{font-size:17px}
+.terminal-rows>div{grid-template-columns:56px minmax(0,1fr);gap:8px}
+.terminal-rows dd{text-align:left}
+.roam-live{color:var(--ink-2)}
+/* 深色下 #878580 在 #282726 上不足 4.5:1，这两处改用更亮的次级文字色。 */
+[data-theme="dark"] .seg-count,[data-theme="dark"] .disclosure-group .pro-kv dt{color:var(--ink-2)}
 .net-filter{grid-template-columns:repeat(4,minmax(0,1fr))}
 .tool-history-button svg{width:21px;height:21px}
 @media(max-width:850px){body.in-tool.tool-has-history .tool-history-button{display:inline-flex}}
@@ -1316,8 +1321,3 @@ dialog>#sheet-body>p,dialog .hint-card p{font-size:13px;line-height:1.7}
 .tool-switch .pro-categories button,.tool-switch .pro-toolgrid button{background:var(--raised)}
 .pro-landing .pro-caption{margin:14px 2px 0}
 @media(min-width:851px){.pro-landing{max-width:900px}.pro-toolgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.terminal-rows>div{grid-template-columns:56px minmax(0,1fr);gap:8px}
-.terminal-rows dd{text-align:left}
-.roam-live{color:var(--ink-2)}
-/* 深色下 #878580 在 #282726 上不足 4.5:1，这两处改用更亮的次级文字色。 */
-[data-theme="dark"] .seg-count,[data-theme="dark"] .disclosure-group .pro-kv dt{color:var(--ink-2)}
