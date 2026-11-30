@@ -1,10 +1,25 @@
 /* Dev-only mock of the Android bridge for the browser preview. Never packaged into the APK.
-   Query parameters: signal=good|fair|weak|none  theme=light|dark  page=overview|channels|networks|professional  band=2.4|5|6 */
+   Query parameters: signal=good|fair|weak|none  theme=light|dark  page=overview|channels|networks|professional|roaming|learn
+   band=2.4|5|6 (channels)  filter=all|2.4|5|6 and q=<search> (networks)  history=1 (seed tool history)
+   tool=<tool id> and run=1 (open a tool and simulate a result)  sheet=details|settings */
 (function(){
  'use strict';
  var q=new URLSearchParams(location.search);
  var signal=q.get('signal')||'good',theme=q.get('theme'),page=q.get('page'),band=q.get('band');
  if(theme==='light'||theme==='dark'){try{localStorage.setItem('theme',theme);}catch(e){}}
+ var tool=q.get('tool'),run=q.get('run')==='1',filter=q.get('filter'),search=q.get('q'),sheet=q.get('sheet');
+ // Tool history lives in localStorage; reset it per frame so each view is deterministic.
+ try{
+  ['tool-history-v1','tool-recent-v1','suite-v1','professional-v1'].forEach(function(k){localStorage.removeItem(k);});
+  if(q.get('history')==='1'){
+   var t0=Date.now()-3600e3;
+   localStorage.setItem('tool-recent-v1',JSON.stringify([{tool:'ping',time:t0+3000e3},{tool:'subnet',time:t0+2000e3},{tool:'health',time:t0+1000e3}]));
+   localStorage.setItem('tool-history-v1',JSON.stringify([
+    {id:'h1',tool:'health',time:t0+1000e3,payload:{tool:'health',parameters:{target:'192.168.1.1'}}},
+    {id:'h2',tool:'subnet',time:t0+2000e3,payload:{tool:'subnet',parameters:{ip:'192.168.1.100',mask:'24'}}},
+    {id:'h3',tool:'ping',time:t0+3000e3,payload:{tool:'ping',parameters:{target:'192.168.1.1'}}}]));
+  }
+ }catch(e){}
  // Advance a private clock so the overview sparkline has a full minute of history on first paint.
  var realNow=Date.now.bind(Date),offset=0;Date.now=function(){return realNow()+offset;};
  var rssi={good:-54,fair:-66,weak:-84}[signal];
@@ -50,8 +65,24 @@
  window.Android=typeof Proxy==='function'?new Proxy(api,{get:function(t,k){return k in t?t[k]:function(){console.log('[preview] Android.'+String(k)+' is not available in the browser preview');};}}):api;
  document.addEventListener('DOMContentLoaded',function(){
   setTimeout(function(){
-   if(page&&page!=='overview'){var b=document.querySelector('.sidebar nav [data-page="'+page+'"]');if(b)b.click();}
+   if(page&&page!=='overview'){var b=document.querySelector('.sidebar nav [data-page="'+page+'"]');if(!b){var p=document.querySelector('.sidebar nav [data-page="professional"]');if(p)p.click();b=document.querySelector('#content [data-page="'+page+'"]');}if(b)b.click();}
    if(band){var x=document.querySelector('[data-band="'+band+'"]');if(x)x.click();}
+   if(filter){var f=document.querySelector('[data-filter="'+filter+'"]');if(f)f.click();}
+   if(search){var s=document.querySelector('#search');if(s){s.value=search;s.dispatchEvent(new Event('input',{bubbles:true}));}}
+   if(tool){var b=document.querySelector('[data-pro-tool="'+tool+'"]');if(b)b.click();if(run)setTimeout(function(){simulate(tool);},50);}
+   if(sheet==='details'){var n=document.querySelector('#content [data-network]');if(n)n.click();}
+   if(sheet==='settings'){var g=document.querySelector('.mobile-settings');if(g)g.click();}
   },0);
  });
+
+ // Simulated tool results for the preview, using the same events the native side sends.
+ function simulate(id){
+  var gw='192.168.1.1',suite=function(e){window.onSuiteEvent&&window.onSuiteEvent(e);},pro=function(e){window.onProEvent&&window.onProEvent(e);},click=function(sel){var el=document.querySelector(sel);if(el)el.click();};
+  if(id==='ping'){suite({type:'start',id:'p',kind:'ping',target:gw,total:10});[3.1,2.8,null,4.2,3,2.7].forEach(function(ms,i){suite(ms===null?{type:'row',id:'p',index:i+1,sent:true,status:'timeout',ip:gw,bytes:32}:{type:'row',id:'p',index:i+1,sent:true,status:'ok',ms:ms,ip:gw,bytes:32});});}
+  else if(id==='health'){suite({type:'start',id:'h',kind:'health',target:gw});[3.2,2.9,4.1,3.5,3.0].forEach(function(ms,i){suite({type:'row',id:'h',stage:'gateway',index:i+1,sent:true,status:'ok',ms:ms,ip:gw});});suite({type:'row',id:'h',stage:'dns',status:'ok',ms:18});suite({type:'row',id:'h',stage:'web',status:'ok',ms:142});suite({type:'done',id:'h',completed:true,reason:'体检完成'});}
+  else if(id==='subnet')click('[data-pro-action="calculate"]');
+  else if(id==='poe'){click('[data-suite-action="add-device"]');setTimeout(function(){click('[data-suite-action="run"]');},30);}
+  else if(id==='trace'){pro({type:'start',id:'t',kind:'trace',target:'223.5.5.5',total:30});[[1,gw,'hop',2.1],[2,'100.64.0.1','hop',6.4],[3,null,'timeout',null],[4,'202.97.12.5','hop',11.8],[5,'223.5.5.5','reached',12.3]].forEach(function(r){pro({type:'row',id:'t',ttl:r[0],ip:r[1],status:r[2],ms:r[3]});});pro({type:'done',id:'t',reason:'已到达目标'});}
+  else if(id==='ssh'){pro({type:'start',id:'s',kind:'ssh',target:gw,total:1});['Welcome to OpenWrt 23.05\r\n','root@OpenWrt:~# uptime\r\n',' 21:04:11 up 12 days,  3:41,  load average: 0.08, 0.05, 0.01\r\n','root@OpenWrt:~# '].forEach(function(t){pro({type:'row',id:'s',text:t});});}
+ }
 })();
