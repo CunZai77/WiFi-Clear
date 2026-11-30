@@ -1316,3 +1316,6 @@ dialog>#sheet-body>p,dialog .hint-card p{font-size:13px;line-height:1.7}
 .tool-switch .pro-categories button,.tool-switch .pro-toolgrid button{background:var(--raised)}
 .pro-landing .pro-caption{margin:14px 2px 0}
 @media(min-width:851px){.pro-landing{max-width:900px}.pro-toolgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.terminal-rows>div{grid-template-columns:56px minmax(0,1fr);gap:8px}
+.terminal-rows dd{text-align:left}
+.roam-live{color:var(--ink-2)}
