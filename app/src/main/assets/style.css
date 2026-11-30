@@ -74,7 +74,7 @@
   --line-soft:#282726;
   --light:#282726;
   --accent:#DA702C;      /* orange-400 */
-  --accent-text:#DA702C;
+  --accent-text:#EC8B49; /* orange-300：深色橙底上的文字达到 4.5:1 */
   --accent-strong:#9D4310;
   --accent-soft:#40200D;
   --accent-soft-2:#59290D;
@@ -1319,3 +1319,5 @@ dialog>#sheet-body>p,dialog .hint-card p{font-size:13px;line-height:1.7}
 .terminal-rows>div{grid-template-columns:56px minmax(0,1fr);gap:8px}
 .terminal-rows dd{text-align:left}
 .roam-live{color:var(--ink-2)}
+/* 深色下 #878580 在 #282726 上不足 4.5:1，这两处改用更亮的次级文字色。 */
+[data-theme="dark"] .seg-count,[data-theme="dark"] .disclosure-group .pro-kv dt{color:var(--ink-2)}
