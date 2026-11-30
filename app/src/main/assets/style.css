@@ -1279,6 +1279,9 @@ dialog>#sheet-body>p,dialog .hint-card p{font-size:13px;line-height:1.7}
 .roam-live{color:var(--ink-2)}
 /* 深色下 #878580 在 #282726 上不足 4.5:1，这两处改用更亮的次级文字色。 */
 [data-theme="dark"] .seg-count,[data-theme="dark"] .disclosure-group .pro-kv dt{color:var(--ink-2)}
+/* 工具卡片说明最多两行；同一行的卡片等高（网格默认拉伸）。选择器更具体，以覆盖工具箱首页样式块。 */
+.pro-landing .pro-toolgrid small,.tool-switch .pro-toolgrid small{white-space:normal;text-overflow:clip;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.pro-landing .pro-toolgrid,.tool-switch .pro-toolgrid{align-items:stretch}
 /* 键值行：标签与数值对齐到同一基线 */
 .pro-rows>div,.health-section .health-stage,.advanced-row{align-items:baseline}
 .pro-rows dt,.pro-rows dd{line-height:1.5}
@@ -1322,9 +1325,7 @@ dialog>#sheet-body>p,dialog .hint-card p{font-size:13px;line-height:1.7}
 .pro-toolgrid [data-icon]{flex-shrink:0}
 .tool-text{display:flex;flex-direction:column;min-width:0}
 .pro-toolgrid strong{font-size:14px;font-weight:600;line-height:1.35}
-.pro-toolgrid small{font-size:11px;line-height:1.4;color:var(--muted);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
-.pro-toolgrid{align-items:stretch}
-.pro-toolgrid button{height:100%}
+.pro-toolgrid small{font-size:11px;line-height:1.4;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tool-switch .pro-categories button,.tool-switch .pro-toolgrid button{background:var(--raised)}
 .pro-landing .pro-caption{margin:14px 2px 0}
 @media(min-width:851px){.pro-landing{max-width:900px}.pro-toolgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
