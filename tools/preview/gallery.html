@@ -13,7 +13,8 @@ iframe{width:390px;height:844px;border:1px solid var(--line);border-radius:28px;
 </style></head><body>
 <header><h1>WiFi 明白 · Flexoki 改版预览</h1>
 <p>这里运行的是真实的界面代码，数据来自浏览器里的模拟网络（12 个热点，手机连接 5 GHz 的 Home_5G）。不是 APK，系统状态栏和手势不在预览范围内。</p>
-<p>每个画面都可单独打开：<code>app/index.html?signal=good|fair|weak|none&amp;theme=light|dark&amp;page=overview|channels|networks|professional&amp;band=2.4|5|6</code></p></header>
+<p>每个画面都可单独打开：<code>app/index.html?signal=good|fair|weak|none&amp;theme=light|dark&amp;page=overview|channels|networks|professional|roaming|learn&amp;band=2.4|5|6</code>；附近网络可加 <code>filter=5&amp;q=home</code>；工具可加 <code>tool=ping|subnet|poe|health|ssh|trace&amp;run=1</code>；<code>history=1</code> 预置工具历史；<code>sheet=details|settings</code> 打开弹窗。</p>
+<p><a href="#compare">跳到改版前后对比</a></p></header>
 <div class="grid" id="grid"></div>
 <script>
 var views=[
@@ -26,11 +27,35 @@ var views=[
  ['信道分析 · 5 GHz · 深色','signal=good&theme=dark&page=channels&band=5'],
  ['信道分析 · 2.4 GHz','signal=good&theme=light&page=channels&band=2.4'],
  ['附近网络','signal=good&theme=light&page=networks'],
- ['专业工具','signal=good&theme=light&page=professional']
+ ['附近网络 · 搜索 home','signal=good&theme=light&page=networks&q=home'],
+ ['附近网络 · 5 GHz · 深色','signal=good&theme=dark&page=networks&filter=5'],
+ ['工具箱 · 无历史','signal=good&theme=light&page=professional'],
+ ['工具箱 · 有历史 · 深色','signal=good&theme=dark&page=professional&history=1'],
+ ['Ping 测试 · 进行中','signal=good&theme=light&page=professional&tool=ping&run=1'],
+ ['子网掩码计算器','signal=good&theme=light&page=professional&tool=subnet&run=1'],
+ ['PoE 计算器 · 深色','signal=good&theme=dark&page=professional&tool=poe&run=1'],
+ ['网络体检 · 已完成','signal=good&theme=light&page=professional&tool=health&run=1'],
+ ['SSH 终端 · 深色','signal=good&theme=dark&page=professional&tool=ssh&run=1'],
+ ['Tracert','signal=good&theme=light&page=professional&tool=trace&run=1'],
+ ['漫游测试','signal=good&theme=light&page=roaming'],
+ ['看懂参数 · 深色','signal=good&theme=dark&page=learn'],
+ ['详情弹窗','signal=good&theme=light&sheet=details'],
+ ['设置 · 深色','signal=good&theme=dark&sheet=settings']
 ];
 var grid=document.getElementById('grid');
 views.forEach(function(v){var f=document.createElement('figure'),c=document.createElement('figcaption'),a=document.createElement('a'),i=document.createElement('iframe');
  c.textContent=v[0];a.href='app/index.html?'+v[1];a.textContent='单独打开';a.target='_blank';c.appendChild(a);
  i.src='app/index.html?'+v[1];i.title=v[0];i.loading='lazy';f.appendChild(c);f.appendChild(i);grid.appendChild(f);});
+</script>
+<section id="compare" class="compare">
+<header><h1>改版前后对比</h1><p>左：改版前（main，合并 #1 之后、本轮修改之前）· 右：改版后。截图为 390×844 手机画面；“整页”为隐藏底部导航后的完整页面。</p></header>
+<div id="pairs"></div></section>
+<style>.compare{max-width:1700px;margin:24px auto 48px;padding:0 16px}.compare header{padding:0}.pair{margin:0 0 28px}.pair h2{font-size:16px;margin:0 0 8px}.pair div{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start}.pair figure{margin:0}.pair figcaption{font-size:12px;color:var(--muted);margin-bottom:4px}.pair img{width:360px;max-width:calc(50vw - 24px);border:1px solid var(--line);border-radius:18px;display:block}</style>
+<script>
+var pairs=[['附近网络','networks'],['附近网络 · 搜索','networks-search'],['附近网络 · 5 GHz','networks-5ghz'],['工具箱首页','toolbox'],['工具箱 · 有历史','toolbox-history'],['Ping 测试 · 进行中','tool-ping'],['子网掩码计算器','tool-subnet'],['PoE 计算器','tool-poe'],['网络体检','tool-health'],['SSH 终端','tool-ssh'],['Tracert','tool-trace'],['漫游测试','roaming'],['看懂参数','learn'],['详情弹窗','details-sheet'],['设置','settings']];
+var box=document.getElementById('pairs');
+pairs.forEach(function(p){['light','dark'].forEach(function(t){var name=p[1]+'-'+t,sec=document.createElement('section'),h=document.createElement('h2'),row=document.createElement('div');sec.className='pair';h.textContent=p[0]+(t==='dark'?' · 深色':' · 浅色');sec.appendChild(h);
+ [['改版前','shots/before/'+name+'.png'],['改版后','shots/'+name+'.png']].forEach(function(x){var f=document.createElement('figure'),c=document.createElement('figcaption'),i=document.createElement('img'),a=document.createElement('a');c.textContent=x[0];i.src=x[1];i.alt=p[0]+' '+x[0];i.loading='lazy';a.href=/networks-search|networks-5ghz|details-sheet|settings/.test(name)?x[1]:x[1].replace('.png','-full.png');a.target='_blank';a.appendChild(i);f.appendChild(c);f.appendChild(a);row.appendChild(f);});
+ sec.appendChild(row);box.appendChild(sec);});});
 </script>
 </body></html>
