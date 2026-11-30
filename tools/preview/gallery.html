@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WiFi 明白 · 改版预览</title>
+<style>
+:root{--bg:#FFFCF0;--card:#F2F0E5;--ink:#100F0F;--muted:#575653;--line:#DAD8CE;--link:#205EA6}
+@media(prefers-color-scheme:dark){:root{--bg:#100F0F;--card:#1C1B1A;--ink:#CECDC3;--muted:#878580;--line:#343331;--link:#66A0C8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
+header{max-width:1200px;margin:0 auto;padding:24px 16px 8px}h1{font-size:22px;margin:0 0 6px}p{margin:0 0 8px;color:var(--muted);font-size:14px}a{color:var(--link)}
+.grid{display:flex;flex-wrap:wrap;gap:28px;max-width:1700px;margin:0 auto;padding:16px}
+figure{margin:0}figcaption{font-size:14px;font-weight:600;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px}figcaption a{font-weight:400;font-size:13px}
+iframe{width:390px;height:844px;border:1px solid var(--line);border-radius:28px;background:#fff;display:block}
+@media(max-width:430px){iframe{width:calc(100vw - 32px)}}
+</style></head><body>
+<header><h1>WiFi 明白 · Flexoki 改版预览</h1>
+<p>这里运行的是真实的界面代码，数据来自浏览器里的模拟网络（12 个热点，手机连接 5 GHz 的 Home_5G）。不是 APK，系统状态栏和手势不在预览范围内。</p>
+<p>每个画面都可单独打开：<code>app/index.html?signal=good|fair|weak|none&amp;theme=light|dark&amp;page=overview|channels|networks|professional&amp;band=2.4|5|6</code></p></header>
+<div class="grid" id="grid"></div>
+<script>
+var views=[
+ ['连接概览 · 信号良好 · 浅色','signal=good&theme=light'],
+ ['连接概览 · 信号良好 · 深色','signal=good&theme=dark'],
+ ['连接概览 · 信号一般','signal=fair&theme=light'],
+ ['连接概览 · 信号很弱','signal=weak&theme=light'],
+ ['连接概览 · 未连接','signal=none&theme=light'],
+ ['信道分析 · 5 GHz · 浅色','signal=good&theme=light&page=channels&band=5'],
+ ['信道分析 · 5 GHz · 深色','signal=good&theme=dark&page=channels&band=5'],
+ ['信道分析 · 2.4 GHz','signal=good&theme=light&page=channels&band=2.4'],
+ ['附近网络','signal=good&theme=light&page=networks'],
+ ['专业工具','signal=good&theme=light&page=professional']
+];
+var grid=document.getElementById('grid');
+views.forEach(function(v){var f=document.createElement('figure'),c=document.createElement('figcaption'),a=document.createElement('a'),i=document.createElement('iframe');
+ c.textContent=v[0];a.href='app/index.html?'+v[1];a.textContent='单独打开';a.target='_blank';c.appendChild(a);
+ i.src='app/index.html?'+v[1];i.title=v[0];i.loading='lazy';f.appendChild(c);f.appendChild(i);grid.appendChild(f);});
+</script>
+</body></html>
