@@ -281,7 +281,7 @@ function exportReport(){exportText(makeReport());}
 function exportText(report){if(native){Android.share(report);return;}const blob=new Blob([report],{type:'text/plain;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='WiFi明白-示例网络报告.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('示例网络报告已导出');}
 function resetHistory(){history=[];lastSample=0;selectedId=null;}
 document.addEventListener('click',e=>{
- if(e.target.closest('[data-pro-tool]')&&!Pro.busy())Field.leave();
+ if(e.target.closest('[data-pro-tool],[data-pro-recent]')&&!Pro.busy())Field.leave();
  if(ReportsDesk.click(e)||Suite.click(e)||Field.click(e)||Extra.click(e)||Pro.click(e))return;
  const cg=e.target.closest('[data-channel-group]');if(cg){channelGroup=cg.dataset.channelGroup;render(true);return;}
  const ca=e.target.closest('[data-channel-all]');if(ca){const ns=onlineNetworks().filter(n=>C.band(n.frequency)===band);if(ca.dataset.channelAll==='show')ns.forEach(n=>hiddenChannels.delete(n.bssid));else ns.forEach(n=>hiddenChannels.add(n.bssid));render(true);return;}
