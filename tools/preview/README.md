@@ -19,7 +19,7 @@ Only the calls Overview and Channels need are mocked (`refresh`, `scan`, appeara
 
 ## Screenshots
 
-`screenshot.cjs` captures the main states at 390×844 with Playwright's Chromium. Playwright is not a project dependency; install it elsewhere and point `PLAYWRIGHT_MODULE` at it:
+`screenshot.cjs` captures every page at 390×844 in light and dark with Playwright's Chromium: the overview states, channels (plus close-ups of the 5 GHz and 2.4 GHz chart cards), networks, roaming, the toolbox, a mocked running Ping, the details sheet and settings. `<name>.png` is the phone viewport with the bottom navigation; `<name>-full.png` is the whole page with the fixed navigation hidden so it does not cover content. An optional third argument filters views by name. Playwright is not a project dependency; install it elsewhere and point `PLAYWRIGHT_MODULE` at it:
 
 ```sh
 PLAYWRIGHT_MODULE=/path/to/node_modules/playwright node tools/preview/screenshot.cjs build/preview build/preview/shots
