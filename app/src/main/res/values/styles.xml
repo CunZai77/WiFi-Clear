@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The app theme: Flexoki colours instead of the stock Material teal, for every native screen, dialog and control.
+<!-- The app theme: the colours of the web interface (style.css) instead of the stock Material teal, for every native screen, dialog and control.
      values/ is light, values-night/ dark; activities other than MainActivity pick the in-app appearance choice
      through L10n.wrap. MainActivity draws its own bars. -->
 <resources>

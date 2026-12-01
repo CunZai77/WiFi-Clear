@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="wc_bg">#100F0F</color>
-    <color name="wc_card">#1C1B1A</color>
-    <color name="wc_raised">#282726</color>
-    <color name="wc_track">#282726</color>
-    <color name="wc_line">#343331</color>
-    <color name="wc_ink">#CECDC3</color>
-    <color name="wc_muted">#878580</color>
-    <color name="wc_accent">#DA702C</color>
-    <color name="wc_accent_text">#EC8B49</color>
-    <color name="wc_on_accent">#100F0F</color>
-    <color name="wc_highlight">#33CECDC3</color>
+    <color name="wc_bg">#0C100E</color>
+    <color name="wc_card">#161B18</color>
+    <color name="wc_raised">#1E2521</color>
+    <color name="wc_track">#1E2521</color>
+    <color name="wc_line">#2A322D</color>
+    <color name="wc_ink">#EEF3EF</color>
+    <color name="wc_muted">#84918A</color>
+    <color name="wc_accent">#49B866</color>
+    <color name="wc_accent_text">#74D28D</color>
+    <color name="wc_on_accent">#08130B</color>
+    <color name="wc_highlight">#33EEF3EF</color>
 </resources>
