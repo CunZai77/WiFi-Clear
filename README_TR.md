@@ -18,7 +18,7 @@
 | :---: | :---: | :---: |
 | [![Bağlantı özeti](docs/screenshots/connection-overview.png)](docs/screenshots/connection-overview.png) | [![Kanal önerileri](docs/screenshots/channel-recommendations.png)](docs/screenshots/channel-recommendations.png) | [![Sürekli ping](docs/screenshots/continuous-ping.png)](docs/screenshots/continuous-ping.png) |
 
-Örnek ölçümler gösterilmiştir. Ağ adları ve adresler maskelenmiştir.
+Ekran görüntüleri örnek verilerle hazırlanmıştır. Ağ adları, adresler ve ölçümler gerçek değildir.
 
 <a id="download"></a>
 

@@ -18,7 +18,7 @@
 | :---: | :---: | :---: |
 | [![連線概覽](docs/screenshots/connection-overview.png)](docs/screenshots/connection-overview.png) | [![頻道建議](docs/screenshots/channel-recommendations.png)](docs/screenshots/channel-recommendations.png) | [![持續 Ping](docs/screenshots/continuous-ping.png)](docs/screenshots/continuous-ping.png) |
 
-畫面使用範例數據，網路名稱與位址均已遮蔽。
+截圖使用範例資料，網路名稱、位址與讀數皆為虛構。
 
 <a id="download"></a>
 
