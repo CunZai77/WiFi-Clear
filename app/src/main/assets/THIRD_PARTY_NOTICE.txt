@@ -1,9 +1,11 @@
-Offline manufacturer registry data derived from Wireshark manuf.
-Source: https://www.wireshark.org/download/automated/data/manuf
-Retrieved 2026-09-30. 40033 prefix records.
-Raw source SHA256: e82929463f54d776a9686d2be37d62fb1d6e89e9d1359608cf0af51194066e85
-Names identify registered organizations, not product models. Local-admin MACs are not assigned a vendor.
-Original dataset header and source are included in the source archive.
+Offline manufacturer registry data derived from Wireshark manuf, which Wireshark generates weekly from the IEEE
+registries MA-L, MA-M, MA-S and IAB (https://standards.ieee.org/products-programs/regauth/).
+Source: https://www.wireshark.org/download/automated/data/manuf.gz (TShark 5.1.0rc0-4525-g0477827c)
+Retrieved 2026-12-02. 58930 prefix records: 40347 MA-L (24-bit), 6704 MA-M (28-bit), 11879 MA-S/IAB (36-bit); 34157 names.
+Raw source SHA256: 9e6ae09b79909f9620878ec930e5b186b2eb95439ad7a3e3e1ecdbee6d3eb01c
+Names identify the registered holder of an address block (usually the maker of the radio, module or board), not product
+models. Locally administered MACs are never in the registry and are not assigned a vendor.
+The table (oui.tsv) is built by tools/oui/build-oui.cjs; the original dataset and its header are in the source archive.
 
 SSH library: com.github.mwiede:jsch 2.28.7, BSD-3-Clause. Source https://github.com/mwiede/jsch . Pin fetched from Maven Central; original SHA256 4819f453e5d3dc277be2b91d49a0f87b7c4db36dc35c72c0d4bfeba56d2f94bd. Android packaging uses Java 8 base classes, omitting multi-release variants.
 

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Flexoki colours of the web interface (style.css :root), for the native screens and dialogs. Dark values: values-night. -->
+<resources>
+    <color name="wc_bg">#FFFCF0</color>
+    <color name="wc_card">#F2F0E5</color>
+    <color name="wc_raised">#FFFCF0</color>
+    <color name="wc_track">#E6E4D9</color>
+    <color name="wc_line">#DAD8CE</color>
+    <color name="wc_ink">#100F0F</color>
+    <color name="wc_muted">#575653</color>
+    <color name="wc_accent">#BC5215</color>
+    <color name="wc_accent_text">#9D4310</color>
+    <color name="wc_on_accent">#FFFCF0</color>
+    <color name="wc_highlight">#1F100F0F</color>
+</resources>

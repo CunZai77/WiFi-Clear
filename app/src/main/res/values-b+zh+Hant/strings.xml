@@ -81,8 +81,6 @@
     <string name="session_stopped">工作階段已停止</string>
     <string name="hostkey_mismatch">伺服器主機指紋不符，請核對裝置身分後重新確認</string>
     <string name="terminal_connected">[%1$s 已連線 %2$s:%3$d]</string>
-    <string name="local_admin_vendor">本機管理位址，未判定廠商</string>
-    <string name="not_in_oui">離線廠商資料庫未收錄</string>
     <string name="mlo_active">使用中</string>
     <string name="mlo_idle">已關聯·閒置</string>
     <string name="mlo_unassociated">未關聯</string>
@@ -90,8 +88,7 @@
     <string name="source_connection">系統連線介面</string>
     <string name="source_scan">系統掃描介面</string>
     <string name="subnet_24_30">此處僅探測 /24～/30，最多 254 個位址</string>
-    <string name="scan_timeout">本次掃描等候逾時，已保留現有紀錄並標示存在時間。請稍後再試。</string>
-    <string name="scan_no_new">系統未回傳新的掃描結果；目前顯示快取紀錄。</string>
+    <string name="scan_no_new">系統這次沒有回傳新的掃描結果，繼續顯示上次結果並標示存在時間。</string>
     <string name="startup_title">介面無法啟動</string>
     <string name="startup_body">目前的 WebView 無法執行應用程式腳本。請更新 Android System WebView 與瀏覽器，然後完全關閉應用程式再重試。</string>
     <string name="startup_help">若仍無法開啟，請提供手機型號與 WebView 版本，以便持續相容。</string>
@@ -118,8 +115,6 @@
     <string name="project_empty">工程為空</string>
     <string name="project_missing">工程已不存在</string>
     <string name="file_path_bad">檔案路徑異常</string>
-    <string name="scan_cooldown">掃描冷卻中，請於 %1$d 秒後重試。舊紀錄已標示存在時間。</string>
-    <string name="scan_not_accepted">系統暫未接受掃描要求；目前顯示現有紀錄，請稍後再試。</string>
     <string name="location_settings">請在系統設定中開啟精確位置資訊權限，然後重新掃描。</string>
     <string name="location_needed">尚未開啟精確位置資訊權限。可在應用程式設定中開啟後重試。</string>
     <string name="read_incomplete">讀取尚未完成，請重新整理後重試。</string>

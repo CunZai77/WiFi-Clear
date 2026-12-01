@@ -37,7 +37,6 @@ public final class MainActivity extends Activity {
     private android.media.ToneGenerator signalTone;
     private long lastTone;
     private boolean visible, pageReady, receiverRegistered, scanning;
-    private long lastScanRequest = -32000;
     private String scanState = "idle";
     /** The scan status line, resolved on every publish so a language change applies to it too. */
     private java.util.function.Supplier<String> message = () -> "";
@@ -50,15 +49,15 @@ public final class MainActivity extends Activity {
         @Override public void run() { if (visible) { publish(); handler.postDelayed(this, 3000); } }
     };
     private final Runnable scanTimeout = () -> {
-        if (scanning) { scanning=false; scanState="timeout"; message=()->L10n.s(R.string.scan_timeout); publish(); }
+        if (scanning) { scanning=false; scanState="ready"; message=()->""; publish(); error(L10n.s(R.string.scan_no_new)); }
     };
     private final BroadcastReceiver receiver = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent intent) {
             if (WifiManager.SCAN_RESULTS_AVAILABLE_ACTION.equals(intent.getAction())) {
-                scanning=false; handler.removeCallbacks(scanTimeout);
-                if(intent.getBooleanExtra(WifiManager.EXTRA_RESULTS_UPDATED,false)) {
-                    scanState="ready"; message=()->"";
-                } else { scanState="failed"; message=()->L10n.s(R.string.scan_no_new); }
+                // Android also delivers this broadcast for scans other apps or the system asked for; only the app's own request gets a note.
+                boolean ours=scanning; scanning=false; handler.removeCallbacks(scanTimeout);
+                scanState="ready"; message=()->"";
+                if(ours&&!intent.getBooleanExtra(WifiManager.EXTRA_RESULTS_UPDATED,false))error(L10n.s(R.string.scan_no_new));
             }
             publish();
         }
@@ -109,7 +108,7 @@ public final class MainActivity extends Activity {
                 String p=u.getPath();
                 if ("https".equals(u.getScheme()) && HOST.equals(u.getHost()) && p!=null) {
                     if(p.equals("/"))p="/index.html";
-                    if(Arrays.asList("/index.html","/style.css","/compat.js","/i18n.js","/i18n/zh-CN.js","/i18n/zh-TW.js","/i18n/en.js","/i18n/ja.js","/i18n/ko.js","/i18n/tr.js","/i18n/ru.js","/i18n/de.js","/appearance.js","/core.js","/advanced.js","/details.js","/selection.js","/roaming.js","/roaming-view.js","/professional.js","/professional-ui.js","/survey.js","/video-tools.js","/fieldwork.js","/fieldwork-ui.js","/suite.js","/suite-ui.js","/reports.js","/tool-history.js","/app.js","/fonts/barlow-semi-condensed-500.woff2","/fonts/barlow-semi-condensed-600.woff2").contains(p)) {
+                    if(Arrays.asList("/index.html","/style.css","/compat.js","/i18n.js","/i18n/zh-CN.js","/i18n/zh-TW.js","/i18n/en.js","/i18n/ja.js","/i18n/ko.js","/i18n/tr.js","/i18n/ru.js","/i18n/de.js","/appearance.js","/ui-controls.js","/core.js","/advanced.js","/vendors.js","/details.js","/selection.js","/roaming.js","/roaming-view.js","/professional.js","/professional-ui.js","/survey.js","/video-tools.js","/fieldwork.js","/fieldwork-ui.js","/suite.js","/suite-ui.js","/reports.js","/tool-history.js","/app.js","/fonts/barlow-semi-condensed-500.woff2","/fonts/barlow-semi-condensed-600.woff2").contains(p)) {
                         boolean font=p.endsWith(".woff2");
                         try {String mime=p.endsWith(".css")?"text/css":p.endsWith(".js")?"text/javascript":font?"font/woff2":"text/html";
                             return new WebResourceResponse(mime,font?null:"UTF-8",getAssets().open(p.substring(1)));
@@ -232,16 +231,16 @@ public final class MainActivity extends Activity {
     private void scan(){
         if(!finePermission()){publish();requestScanPermissions();return;}
         if(!wifi.isWifiEnabled()||!locationEnabled()){publish();return;}
-        long elapsed=SystemClock.elapsedRealtime()-lastScanRequest;
-        if(elapsed<32000){scanState="throttled";message=()->L10n.s(R.string.scan_cooldown,(int)((32000-elapsed+999)/1000));publish();return;}
-        lastScanRequest=SystemClock.elapsedRealtime();
+        // No cooldown of the app's own: every press asks Android at once. Android may still refuse (its own limit is
+        // four scans in two minutes in the foreground); the last results stay on screen with their age and a short note says so.
+        boolean refused=false;
         try{
-            scanning=wifi.startScan();
-            scanState=scanning?"scanning":"throttled";
-            message=scanning?()->"":()->L10n.s(R.string.scan_not_accepted);
+            scanning=wifi.startScan();refused=!scanning;
+            scanState=scanning?"scanning":"ready";message=()->"";
             if(scanning){handler.removeCallbacks(scanTimeout);handler.postDelayed(scanTimeout,18000);}
         }catch(SecurityException e){scanState="failed";message=()->L10n.s(R.string.location_settings);}
         publish();
+        if(refused)error(L10n.s(R.string.scan_no_new));
     }
     private void requestScanPermissions(){
         ArrayList<String> permissions=new ArrayList<>();

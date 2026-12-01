@@ -81,8 +81,6 @@
     <string name="session_stopped">Сеанс остановлен</string>
     <string name="hostkey_mismatch">Отпечаток ключа хоста сервера не совпадает; проверьте устройство и подтвердите снова</string>
     <string name="terminal_connected">[%1$s подключён к %2$s:%3$d]</string>
-    <string name="local_admin_vendor">Локально администрируемый адрес; производитель не определяется</string>
-    <string name="not_in_oui">Нет в офлайн-базе производителей</string>
     <string name="mlo_active">Активна</string>
     <string name="mlo_idle">Связана · простой</string>
     <string name="mlo_unassociated">Не связана</string>
@@ -90,8 +88,7 @@
     <string name="source_connection">Системный API подключения</string>
     <string name="source_scan">Системный API сканирования</string>
     <string name="subnet_24_30">Здесь проверяются только /24–/30, не более 254 адресов</string>
-    <string name="scan_timeout">Время ожидания сканирования истекло; прежние записи сохранены с отметкой возраста. Повторите позже.</string>
-    <string name="scan_no_new">Android не вернул новых результатов сканирования; показаны записи из кеша.</string>
+    <string name="scan_no_new">Android на этот раз не вернул новых результатов сканирования; последние результаты остаются на экране с отметкой возраста.</string>
     <string name="startup_title">Не удалось запустить интерфейс</string>
     <string name="startup_body">Этот WebView не смог выполнить скрипты приложения. Обновите Android System WebView и браузер, затем полностью закройте приложение и повторите попытку.</string>
     <string name="startup_help">Если приложение всё ещё не открывается, сообщите модель телефона и версию WebView, чтобы мы добавили поддержку.</string>
@@ -118,8 +115,6 @@
     <string name="project_empty">Проект пуст</string>
     <string name="project_missing">Проект больше не существует</string>
     <string name="file_path_bad">Необычный путь к файлу</string>
-    <string name="scan_cooldown">Сканирование временно ограничено; повторите через %1$d с. Старые записи отмечены возрастом.</string>
-    <string name="scan_not_accepted">Android пока не принял запрос на сканирование; показаны имеющиеся записи. Повторите позже.</string>
     <string name="location_settings">Включите доступ к точному местоположению в настройках системы, затем повторите сканирование.</string>
     <string name="location_needed">Доступ к точному местоположению выключен. Включите его в настройках приложения и повторите.</string>
     <string name="read_incomplete">Чтение не завершено; обновите и повторите.</string>

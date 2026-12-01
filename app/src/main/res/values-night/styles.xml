@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The app theme: Flexoki colours instead of the stock Material teal, for every native screen, dialog and control.
+     values/ is light, values-night/ dark; activities other than MainActivity pick the in-app appearance choice
+     through L10n.wrap. MainActivity draws its own bars. -->
+<resources>
+    <style name="WifiTheme" parent="android:Theme.Material.NoActionBar">
+        <item name="android:colorPrimary">@color/wc_bg</item>
+        <item name="android:colorPrimaryDark">@color/wc_bg</item>
+        <item name="android:colorAccent">@color/wc_accent</item>
+        <item name="android:colorControlNormal">@color/wc_muted</item>
+        <item name="android:colorControlActivated">@color/wc_accent</item>
+        <item name="android:colorControlHighlight">@color/wc_highlight</item>
+        <item name="android:colorButtonNormal">@color/wc_track</item>
+        <item name="android:colorBackground">@color/wc_bg</item>
+        <item name="android:windowBackground">@color/wc_bg</item>
+        <item name="android:textColorPrimary">@color/wc_ink</item>
+        <item name="android:textColorSecondary">@color/wc_muted</item>
+        <item name="android:textColorHighlight">@color/wc_highlight</item>
+        <item name="android:textColorLink">@color/wc_accent_text</item>
+        <item name="android:statusBarColor">@color/wc_bg</item>
+        <item name="android:navigationBarColor">@color/wc_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:buttonStyle">@style/WifiButton</item>
+        <item name="android:alertDialogTheme">@style/WifiDialog</item>
+        <item name="android:dialogTheme">@style/WifiDialog</item>
+    </style>
+    <style name="WifiDialog" parent="android:Theme.Material.Dialog.Alert">
+        <item name="android:colorAccent">@color/wc_accent</item>
+        <item name="android:colorControlNormal">@color/wc_muted</item>
+        <item name="android:colorControlActivated">@color/wc_accent</item>
+        <item name="android:colorControlHighlight">@color/wc_highlight</item>
+        <item name="android:colorBackground">@color/wc_card</item>
+        <item name="android:windowBackground">@drawable/wc_dialog_bg</item>
+        <item name="android:textColorPrimary">@color/wc_ink</item>
+        <item name="android:textColorSecondary">@color/wc_muted</item>
+        <item name="android:textColorAlertDialogListItem">@color/wc_ink</item>
+        <item name="android:buttonBarButtonStyle">@style/WifiDialogButton</item>
+    </style>
+    <style name="WifiDialogButton" parent="android:Widget.Material.Button.Borderless.Colored">
+        <item name="android:textColor">@color/wc_accent_text</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
+    <style name="WifiButton" parent="android:Widget.Material.Button">
+        <item name="android:background">@drawable/wc_button_bg</item>
+        <item name="android:textColor">@color/wc_ink</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:minHeight">48dp</item>
+    </style>
+</resources>

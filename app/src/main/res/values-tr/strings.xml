@@ -81,8 +81,6 @@
     <string name="session_stopped">Oturum durduruldu</string>
     <string name="hostkey_mismatch">Sunucunun ana makine anahtarı parmak izi eşleşmiyor; cihazın kimliğini kontrol edip yeniden onaylayın</string>
     <string name="terminal_connected">[%1$s, %2$s:%3$d adresine bağlandı]</string>
-    <string name="local_admin_vendor">Yerel olarak yönetilen adres; üretici aranmaz</string>
-    <string name="not_in_oui">Çevrimdışı üretici veritabanında yok</string>
     <string name="mlo_active">Etkin</string>
     <string name="mlo_idle">İlişkili · boşta</string>
     <string name="mlo_unassociated">İlişkili değil</string>
@@ -90,8 +88,7 @@
     <string name="source_connection">Sistem bağlantı API\'si</string>
     <string name="source_scan">Sistem tarama API\'si</string>
     <string name="subnet_24_30">Burada yalnızca /24 ile /30 arası, en fazla 254 adres yoklanır</string>
-    <string name="scan_timeout">Bu tarama zaman aşımına uğradı; önceki kayıtlar yaşlarıyla işaretlenerek korundu. Daha sonra tekrar deneyin.</string>
-    <string name="scan_no_new">Android yeni tarama sonucu döndürmedi; önbellekteki kayıtlar gösteriliyor.</string>
+    <string name="scan_no_new">Android bu kez yeni tarama sonucu döndürmedi; son sonuçlar yaşlarıyla birlikte gösterilmeye devam ediyor.</string>
     <string name="startup_title">Arayüz başlatılamadı</string>
     <string name="startup_body">Bu WebView uygulamanın betiklerini çalıştıramadı. Android System WebView\'u ve tarayıcınızı güncelleyin, ardından uygulamayı tamamen kapatıp tekrar deneyin.</string>
     <string name="startup_help">Yine açılmazsa, destek eklenebilmesi için telefon modelinizi ve WebView sürümünüzü paylaşın.</string>
@@ -118,8 +115,6 @@
     <string name="project_empty">Proje boş</string>
     <string name="project_missing">Proje artık yok</string>
     <string name="file_path_bad">Alışılmadık dosya yolu</string>
-    <string name="scan_cooldown">Tarama bekleme süresinde; %1$d sn sonra tekrar deneyin. Eski kayıtlar yaşlarıyla işaretlendi.</string>
-    <string name="scan_not_accepted">Android tarama isteğini henüz kabul etmedi; mevcut kayıtlar gösteriliyor. Daha sonra tekrar deneyin.</string>
     <string name="location_settings">Sistem ayarlarında hassas konum iznini açın, ardından yeniden tarayın.</string>
     <string name="location_needed">Hassas konum izni kapalı. Uygulama ayarlarından açıp tekrar deneyin.</string>
     <string name="read_incomplete">Okuma tamamlanmadı; yenileyip tekrar deneyin.</string>

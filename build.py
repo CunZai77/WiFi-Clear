@@ -45,7 +45,8 @@ def label_overlay(suffixes):
             general = item
     labels = {}
     for folder in sorted((SRC / "res").glob("values*")):
-        name = re.search(r'<string name="app_name">([^<]*)</string>', (folder / "strings.xml").read_text("utf-8"))
+        strings = folder / "strings.xml"  # values-night and values-v27 hold only styles and colours
+        name = strings.is_file() and re.search(r'<string name="app_name">([^<]*)</string>', strings.read_text("utf-8"))
         if not name:
             continue
         qualifier = folder.name[len("values-"):] if folder.name != "values" else "default"

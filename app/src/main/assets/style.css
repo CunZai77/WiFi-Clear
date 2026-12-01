@@ -1358,3 +1358,90 @@ html[lang="ja"] body{word-break:auto-phrase}
 .scan-button{position:relative}
 .topbar.scan-compact .scan-button{width:44px;padding:0;justify-content:center}
 .topbar.scan-compact #scan-label{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* ---------- Device fixes: dialogs, pickers and controls the system would otherwise draw ---------- */
+/* The reset at the top (*{margin:0}) also removed the browser's margin:auto that centres a modal dialog, so every
+   sheet sat in the top-left corner. Centre all of them in the WebView, which Android already insets by the system
+   bars; tall content scrolls inside the dialog. */
+dialog{
+  --sheet-pad:20px;
+  position:fixed;top:0;right:0;bottom:0;left:0;margin:auto;padding:var(--sheet-pad);
+  width:calc(100% - 32px);max-width:560px;height:-webkit-fit-content;height:fit-content;max-height:calc(100% - 32px);
+  overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
+}
+dialog.wifi-detail-sheet{--sheet-pad:26px;max-width:790px;padding:var(--sheet-pad)}
+@media(max-width:600px){dialog.wifi-detail-sheet{--sheet-pad:20px}}
+/* The details tab bar sticks 12px below the sheet's top edge. While it is stuck (app.js sets .stuck), a ring and a band
+   in the sheet's colour cover the corners and everything between it and the edge, so no half-hidden line shows. */
+.detail-tabs{top:calc(12px - var(--sheet-pad))}
+.detail-tabs.stuck{box-shadow:0 0 0 8px var(--card),0 calc(-1 * var(--sheet-pad)) 0 8px var(--card)}
+.setting-row .setting-tip{margin-top:6px}
+/* Toasts stay centred and above the bottom navigation, also on 360 px wide screens. */
+#toast{width:-webkit-max-content;width:max-content;max-width:calc(100% - 32px)}
+
+/* In-app picker (ui-controls.js). The <select> stays in the DOM for its value; the button and the list replace the
+   popup the system would draw. */
+.native-select{display:none!important}
+.picker-button{
+  display:flex;align-items:center;gap:8px;width:100%;height:48px;min-height:48px;margin:0;padding:0 12px;
+  border:1px solid var(--line);border-radius:12px;background:var(--raised);color:var(--ink);
+  font-size:15px;font-weight:400;line-height:1.3;text-align:start;cursor:pointer;
+}
+.picker-value{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.picker-chevron{flex:none;width:8px;height:8px;margin:0 4px 4px 2px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);color:var(--muted)}
+.picker-button:disabled{opacity:.5;cursor:default}
+.picker-button:focus-visible{outline:2px solid var(--focus);outline-offset:1px;border-color:var(--focus)}
+.search-row .picker-button.sort{flex:0 0 auto;width:auto;max-width:48%;height:44px;min-height:44px;padding:0 10px 0 12px;border:0;background:var(--card);font-size:13px}
+.toolbar .picker-button.sort{width:auto;background:var(--card);font-size:13px}
+.picker-button.language-select{width:auto;flex-shrink:0;max-width:52%;height:auto;min-height:44px;padding:0 10px;font-size:14px}
+.detail-picker-row .picker-button{flex:1;min-width:0;height:44px;min-height:44px;padding:0 10px;font-size:14px}
+.device-filters .picker-button{width:auto;height:auto;min-height:40px;padding:9px 12px;border-radius:11px;background:var(--card);font-size:13px}
+.survey-history .picker-button{margin-top:8px}
+@media(max-width:600px){.pro-form .picker-button{font-size:14px}}
+
+.ui-dialog{max-width:480px}
+.ui-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-6px -6px 8px 0}
+.ui-dialog-head h2{font-size:17px;font-weight:700;line-height:1.35;min-width:0;overflow-wrap:anywhere}
+.ui-dialog-close{flex:none;width:44px;height:44px;border:0;background:var(--track);color:var(--ink);border-radius:50%;font-size:15px}
+.ui-options{list-style:none;margin:0 calc(-1 * var(--sheet-pad)) calc(-8px);padding:0 0 8px}
+.ui-options [role=option]{display:flex;align-items:center;gap:12px;min-height:52px;padding:12px var(--sheet-pad);font-size:15px;line-height:1.4;color:var(--ink);cursor:pointer;border-top:1px solid var(--line-soft)}
+.ui-options [role=option]:first-child{border-top:0}
+.ui-options [role=option]:focus{outline:none;background:var(--track)}
+.ui-options [role=option]:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.ui-options [role=option][aria-selected=true]{font-weight:650;color:var(--accent-text)}
+.ui-options [role=option][aria-disabled=true]{opacity:.45;cursor:default}
+.ui-option-text{flex:1;min-width:0;overflow-wrap:anywhere}
+.ui-option-mark{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);position:relative}
+[aria-selected=true]>.ui-option-mark{border-color:var(--accent);background:var(--accent)}
+[aria-selected=true]>.ui-option-mark:after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;border-right:2px solid var(--on-accent);border-bottom:2px solid var(--on-accent);transform:rotate(45deg)}
+.ui-optgroup{padding:14px var(--sheet-pad) 4px;font-size:12px;color:var(--muted)}
+.ui-confirm-text{font-size:15px!important;line-height:1.6!important;color:var(--ink)!important;margin:4px 0 0}
+.ui-confirm-actions{justify-content:flex-end;margin-bottom:0}
+.danger{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:12px 20px;border-radius:12px;font-size:14px;font-weight:600;background:var(--red);color:#FFFCF0}
+html[data-theme="dark"] .danger{color:#100F0F}
+
+/* Checkboxes, radios and range sliders in the app's colours instead of the system's. */
+input[type=checkbox],input[type=radio]{
+  -webkit-appearance:none;appearance:none;flex:none;display:inline-grid;place-content:center;
+  width:20px;height:20px;min-height:0;margin:0;padding:0;border:2px solid var(--muted);background:var(--raised);vertical-align:middle;cursor:pointer;
+}
+input[type=checkbox]{border-radius:6px}
+input[type=radio]{border-radius:50%}
+input[type=checkbox]:checked,input[type=radio]:checked{border-color:var(--accent);background:var(--accent)}
+input[type=checkbox]:checked:after{content:"";width:5px;height:10px;margin-top:-2px;border-right:2px solid var(--on-accent);border-bottom:2px solid var(--on-accent);transform:rotate(45deg)}
+input[type=radio]:checked:after{content:"";width:8px;height:8px;border-radius:50%;background:var(--on-accent)}
+input[type=checkbox]:disabled,input[type=radio]:disabled{opacity:.45;cursor:default}
+.pro-form input[type=checkbox],.field-detail input[type=checkbox]{display:inline-grid;width:20px;height:20px;min-height:0;padding:0;border-radius:6px}
+input[type=range]{accent-color:var(--accent)}
+input,textarea,[contenteditable]{caret-color:var(--accent)}
+input[type=number]{-moz-appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
+/* Autofill would tint fields pale yellow or blue; keep the field's own colours. */
+input:-webkit-autofill,input:-webkit-autofill:focus{-webkit-text-fill-color:var(--ink);-webkit-box-shadow:0 0 0 40px var(--raised) inset;caret-color:var(--accent)}
+::selection{background:var(--accent-soft);color:var(--ink)}
+/* Thin scrollbars in the app's colours (the WebView shows them while scrolling inside a sheet or a table). */
+*{scrollbar-color:var(--line) transparent}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}

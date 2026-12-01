@@ -81,8 +81,6 @@
     <string name="session_stopped">セッションを停止しました</string>
     <string name="hostkey_mismatch">サーバーのホスト鍵フィンガープリントが一致しません。機器を確かめてから、もう一度確認してください</string>
     <string name="terminal_connected">[%1$s が %2$s:%3$d に接続しました]</string>
-    <string name="local_admin_vendor">ローカル管理アドレスのため、メーカーは判定しません</string>
-    <string name="not_in_oui">オフラインのメーカー一覧にありません</string>
     <string name="mlo_active">アクティブ</string>
     <string name="mlo_idle">接続済み·アイドル</string>
     <string name="mlo_unassociated">未接続</string>
@@ -90,8 +88,7 @@
     <string name="source_connection">システムの接続 API</string>
     <string name="source_scan">システムのスキャン API</string>
     <string name="subnet_24_30">ここで調べるのは /24〜/30 のみ、最大 254 アドレスです</string>
-    <string name="scan_timeout">今回のスキャンはタイムアウトしました。既存の記録は経過時間を付けて残しています。しばらくしてからお試しください。</string>
-    <string name="scan_no_new">Android から新しいスキャン結果が返されませんでした。キャッシュされた記録を表示しています。</string>
+    <string name="scan_no_new">今回は Android から新しいスキャン結果が返されませんでした。前回の結果を経過時間付きで表示しています。</string>
     <string name="startup_title">画面を起動できませんでした</string>
     <string name="startup_body">この WebView ではアプリのスクリプトを実行できませんでした。Android System WebView とブラウザを更新し、アプリを完全に終了してからもう一度お試しください。</string>
     <string name="startup_help">それでも開けない場合は、対応のために端末の機種名と WebView のバージョンをお知らせください。</string>
@@ -118,8 +115,6 @@
     <string name="project_empty">プロジェクトが空です</string>
     <string name="project_missing">プロジェクトが見つかりません</string>
     <string name="file_path_bad">ファイルパスが正しくありません</string>
-    <string name="scan_cooldown">スキャンの待機時間中です。%1$d 秒後にもう一度お試しください。古い記録には経過時間を表示しています。</string>
-    <string name="scan_not_accepted">Android がまだスキャン要求を受け付けていません。既存の記録を表示しています。しばらくしてからお試しください。</string>
     <string name="location_settings">システム設定で正確な位置情報の権限をオンにしてから、もう一度スキャンしてください。</string>
     <string name="location_needed">正確な位置情報の権限がオフです。アプリの設定でオンにしてから、もう一度お試しください。</string>
     <string name="read_incomplete">読み込みが完了しませんでした。更新してもう一度お試しください。</string>

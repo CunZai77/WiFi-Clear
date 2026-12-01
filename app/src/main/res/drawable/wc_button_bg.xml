@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Secondary button of the web interface: track colour, 12dp corners, ink ripple. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/wc_highlight">
+    <item android:drawable="@drawable/wc_button_shape"/>
+</ripple>

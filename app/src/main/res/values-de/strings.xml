@@ -81,8 +81,6 @@
     <string name="session_stopped">Sitzung beendet</string>
     <string name="hostkey_mismatch">Der Fingerabdruck des Host-Schlüssels stimmt nicht überein; prüfe die Identität des Geräts und bestätige erneut</string>
     <string name="terminal_connected">[%1$s mit %2$s:%3$d verbunden]</string>
-    <string name="local_admin_vendor">Lokal verwaltete Adresse; keine Herstellersuche</string>
-    <string name="not_in_oui">Nicht in der Offline-Herstellerdatenbank</string>
     <string name="mlo_active">Aktiv</string>
     <string name="mlo_idle">Verbunden · inaktiv</string>
     <string name="mlo_unassociated">Nicht verbunden</string>
@@ -90,8 +88,7 @@
     <string name="source_connection">System-API für die Verbindung</string>
     <string name="source_scan">System-API für den Scan</string>
     <string name="subnet_24_30">Hier werden nur /24 bis /30 geprüft, höchstens 254 Adressen</string>
-    <string name="scan_timeout">Dieser Scan ist abgelaufen; frühere Einträge bleiben mit ihrem Alter erhalten. Versuch es später erneut.</string>
-    <string name="scan_no_new">Android hat keine neuen Scanergebnisse geliefert; zwischengespeicherte Einträge werden angezeigt.</string>
+    <string name="scan_no_new">Android hat diesmal keine neuen Scanergebnisse geliefert; die letzten Ergebnisse bleiben mit ihrem Alter sichtbar.</string>
     <string name="startup_title">Die Oberfläche konnte nicht starten</string>
     <string name="startup_body">Diese WebView konnte die Skripte der App nicht ausführen. Aktualisiere Android System WebView und deinen Browser, schließe die App dann vollständig und versuch es erneut.</string>
     <string name="startup_help">Wenn sie sich weiterhin nicht öffnet, teile bitte dein Handymodell und die WebView-Version mit, damit Unterstützung hinzugefügt werden kann.</string>
@@ -118,8 +115,6 @@
     <string name="project_empty">Das Projekt ist leer</string>
     <string name="project_missing">Das Projekt existiert nicht mehr</string>
     <string name="file_path_bad">Ungewöhnlicher Dateipfad</string>
-    <string name="scan_cooldown">Scannen pausiert gerade; versuch es in %1$d s erneut. Ältere Einträge sind mit ihrem Alter markiert.</string>
-    <string name="scan_not_accepted">Android hat die Scananfrage noch nicht angenommen; vorhandene Einträge werden angezeigt. Versuch es später erneut.</string>
     <string name="location_settings">Aktiviere die genaue Standortberechtigung in den Systemeinstellungen und scanne erneut.</string>
     <string name="location_needed">Die genaue Standortberechtigung ist aus. Aktiviere sie in den App-Einstellungen und versuch es erneut.</string>
     <string name="read_incomplete">Lesen nicht abgeschlossen; aktualisiere und versuch es erneut.</string>
