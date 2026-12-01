@@ -879,6 +879,7 @@
  "networks.searchLabel":"네트워크 이름이나 BSSID로 검색",
  "networks.searchPlaceholder":"이름 또는 BSSID 검색",
  "networks.showingCount":"{length}개 표시{value}{value2}",
+ "networks.sortCurrent":"{label}: {value}",
  "networks.sortLabel":"네트워크 정렬",
  "networks.sortSignal":"신호 세기",
  "networks.tryOther":"다시 스캔하거나 다른 대역이나 검색어를 써 보세요.",

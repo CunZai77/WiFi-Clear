@@ -879,6 +879,7 @@
  "networks.searchLabel":"Nach Netzwerkname oder BSSID suchen",
  "networks.searchPlaceholder":"Name oder BSSID suchen",
  "networks.showingCount":"{length} angezeigt{value}{value2}",
+ "networks.sortCurrent":"{label}: {value}",
  "networks.sortLabel":"Netzwerke sortieren",
  "networks.sortSignal":"Signal",
  "networks.tryOther":"Erneut scannen oder ein anderes Band oder Suchwort probieren.",

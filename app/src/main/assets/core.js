@@ -100,9 +100,11 @@
   function escape(s) {return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
   // The dark console every tool page opens with: its main result, a status tag and up to three figures.
   // tone: 'good' (default), 'warn', 'bad' or 'idle' (nothing to show yet). Values arrive escaped.
+  // A console lead split at " · " into segments that wrap as wholes (style.css .seg).
+  function segments(s) {return String(s).split(' · ').map(x=>`<span class="seg">${x}</span>`).join(' · ');}
   function consoleHtml(o) {
     const figs=(o.figs||[]).filter(Boolean).slice(0,3),has=o.value!==undefined&&o.value!==null&&o.value!=='';
-    return `<section class="dark-console tool-console${o.tone&&o.tone!=='good'?' is-'+o.tone:''}"${o.aria?` aria-label="${o.aria}"`:''}><div class="console-head${has?'':' is-top'}"><div class="console-read"><span class="console-label">${o.label||''}</span>${has?`<div class="console-value"><b class="${o.text?'is-text':''}">${o.value}</b>${o.unit?`<span>${o.unit}</span>`:''}</div>`:''}</div>${o.tag?`<span class="tag console-tag">${o.tag}</span>`:''}</div>${figs.length?`<div class="console-figs n${figs.length}${figs.some(f=>String(f[0]).replace(/<[^>]*>/g,'').length>9)?' is-long':''}">${figs.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>`:''}${o.note?`<p class="console-note">${o.note}</p>`:''}</section>`;
+    return `<section class="dark-console tool-console${o.tone&&o.tone!=='good'?' is-'+o.tone:''}"${o.aria?` aria-label="${o.aria}"`:''}><div class="console-head${has?'':' is-top'}"><div class="console-read"><span class="console-label">${segments(o.label||'')}</span>${has?`<div class="console-value"><b class="${o.text?'is-text':''}">${o.value}</b>${o.unit?`<span>${o.unit}</span>`:''}</div>`:''}</div>${o.tag?`<span class="tag console-tag">${o.tag}</span>`:''}</div>${figs.length?`<div class="console-figs n${figs.length}${figs.some(f=>String(f[0]).replace(/<[^>]*>/g,'').length>9)?' is-long':''}">${figs.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>`:''}${o.note?`<p class="console-note">${o.note}</p>`:''}</section>`;
   }
-  return {validRssi,validMac,geometry,quality,band,channel,freq,security,spans,overlapScore,recommendations,standard,escape,console:consoleHtml};
+  return {validRssi,validMac,geometry,quality,band,channel,freq,security,spans,overlapScore,recommendations,standard,escape,console:consoleHtml,segments};
 });

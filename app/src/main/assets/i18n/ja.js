@@ -879,6 +879,7 @@
  "networks.searchLabel":"ネットワーク名または BSSID で検索",
  "networks.searchPlaceholder":"名前または BSSID を検索",
  "networks.showingCount":"{length}件を表示{value}{value2}",
+ "networks.sortCurrent":"{label}：{value}",
  "networks.sortLabel":"ネットワークの並べ替え",
  "networks.sortSignal":"信号の強さ",
  "networks.tryOther":"再スキャンするか、ほかの帯域やキーワードを試してください。",

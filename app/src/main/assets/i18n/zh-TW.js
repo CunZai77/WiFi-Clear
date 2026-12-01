@@ -879,6 +879,7 @@
  "networks.searchLabel":"搜尋網路名稱或基地台識別碼",
  "networks.searchPlaceholder":"搜尋名稱或 BSSID",
  "networks.showingCount":"顯示 {length} 個{value}{value2}",
+ "networks.sortCurrent":"{label}：{value}",
  "networks.sortLabel":"網路排序",
  "networks.sortSignal":"訊號強弱",
  "networks.tryOther":"重新掃描，或試試其他頻段與關鍵字。",

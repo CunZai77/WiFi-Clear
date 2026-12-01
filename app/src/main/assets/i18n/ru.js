@@ -879,6 +879,7 @@
  "networks.searchLabel":"Поиск по имени сети или BSSID",
  "networks.searchPlaceholder":"Имя или BSSID",
  "networks.showingCount":"Показано {length}{value}{value2}",
+ "networks.sortCurrent":"{label}: {value}",
  "networks.sortLabel":"Сортировка сетей",
  "networks.sortSignal":"По сигналу",
  "networks.tryOther":"Обновите сканирование или выберите другой диапазон или запрос.",

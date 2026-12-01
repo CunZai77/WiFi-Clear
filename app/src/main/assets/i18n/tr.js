@@ -879,6 +879,7 @@
  "networks.searchLabel":"Ağ adına veya BSSID'ye göre ara",
  "networks.searchPlaceholder":"Ad veya BSSID ara",
  "networks.showingCount":"{length} ağ gösteriliyor{value}{value2}",
+ "networks.sortCurrent":"{label}: {value}",
  "networks.sortLabel":"Ağları sırala",
  "networks.sortSignal":"Sinyal",
  "networks.tryOther":"Yeniden tarayın veya başka bir bant ya da anahtar sözcük deneyin.",

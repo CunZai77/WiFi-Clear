@@ -879,6 +879,7 @@
  "networks.searchLabel":"搜索网络名称或热点标识",
  "networks.searchPlaceholder":"搜索名称或 BSSID",
  "networks.showingCount":"显示 {length} 个{value}{value2}",
+ "networks.sortCurrent":"{label}：{value}",
  "networks.sortLabel":"网络排序",
  "networks.sortSignal":"信号强弱",
  "networks.tryOther":"刷新扫描，或试试其他频段和关键词。",
