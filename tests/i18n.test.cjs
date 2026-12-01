@@ -112,4 +112,39 @@ t('i18n loads before every other page script; the WebView allowlist serves it an
  A(!/<html[^>]*lang=/.test(html),'lang is set from the active language at runtime');
  for(const f of ['/i18n.js',...LANGS.map(l=>'/i18n/'+l+'.js')])A(java.includes('"'+f+'"'),f);
 });
+// Native (Java) text: Android string resources, resolved with the same stored choice.
+const NS=require('./native-strings.cjs'),JAVA=path.join(ROOT,'app/src/main/java/cn/wificlear/app');
+const FOLDERS=['values','values-b+zh+Hant','values-de','values-ja','values-ko','values-ru','values-tr','values-zh'];
+t('Android values folders all have the same string names',()=>{
+ A.deepEqual(NS.folders(),FOLDERS);
+ const names=Object.keys(NS.en()).sort();A(names.length>300);
+ for(const f of FOLDERS){const r=NS.read(f);A.deepEqual(Object.keys(r).sort(),names,f);for(const k of names)A(r[k].trim(),f+' '+k+' is empty');}
+});
+t('native format arguments match the 简体 resources in every language',()=>{
+ const zh=NS.zh(),args=v=>[...v.matchAll(/%(\d+)\$[sd]/g)].map(m=>m[0]).sort().join();
+ for(const f of FOLDERS){const r=NS.read(f);for(const k of Object.keys(zh))A.equal(args(r[k]),args(zh[k]),f+' '+k);}
+});
+t('every R.string id used in Java exists, and no Chinese text is left in Java source',()=>{
+ const en=NS.en();
+ for(const file of fs.readdirSync(JAVA).filter(f=>f.endsWith('.java'))){
+  const src=fs.readFileSync(path.join(JAVA,file),'utf8');
+  for(const m of src.matchAll(/R\.string\.(\w+)/g))A(m[1] in en,file+': '+m[1]);
+  const code=src.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\/\/.*$/gm,'');
+  A(!/[㐀-鿿！-～]/.test(code),file+' has Chinese text outside resources');
+ }
+});
+t('app label: WiFi 明白 in Chinese, WiFi Clear elsewhere; the manifest uses the resource',()=>{
+ for(const f of FOLDERS)A.equal(NS.read(f).app_name,f==='values-zh'||f==='values-b+zh+Hant'?'WiFi 明白':'WiFi Clear',f);
+ A(fs.readFileSync(path.join(ROOT,'app/src/main/AndroidManifest.xml'),'utf8').includes('android:label="@string/app_name"'));
+});
+t('native stores the same choice values as the page and follows the system for "system"',()=>{
+ const j=fs.readFileSync(path.join(JAVA,'L10n.java'),'utf8');
+ A(j.includes('{"system","zh-CN","zh-TW","en","ja","ko","tr","ru","de"}'));A(j.includes('putString(KEY,value)'));A(j.includes('case "system": return null;'));
+ const m=fs.readFileSync(path.join(JAVA,'MainActivity.java'),'utf8');A(m.includes('L10n.setChoice('));A(m.includes('L10n.systemLanguages()'));
+});
+t('a health check error is flagged by the native runner, not recognised from translated text',()=>{
+ const j=fs.readFileSync(path.join(JAVA,'SuiteRunner.java'),'utf8'),ui=fs.readFileSync(D+'/suite-ui.js','utf8');
+ A(j.includes('fail(L10n.s(R.string.test_error'));A(j.includes('.put("error",error)'));
+ A(ui.includes('job.error=evt.error===true'));A(!ui.includes("startsWith(T('health.testError'))"));
+});
 console.log(`I18N_TESTS_OK ${n}/${n}`);

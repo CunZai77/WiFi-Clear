@@ -3,7 +3,7 @@ package cn.wificlear.app;
 final class SurveyMath {
  static float[] local(float x,float z,float ox,float oz,float yaw){float dx=x-ox,dz=z-oz;return new float[]{(float)(Math.cos(yaw)*dx-Math.sin(yaw)*dz),(float)(Math.sin(yaw)*dx+Math.cos(yaw)*dz)};}
  static boolean valid(float x,float z,int rssi){return Float.isFinite(x)&&Float.isFinite(z)&&Math.abs(x)<10000&&Math.abs(z)<10000&&rssi>=-110&&rssi<=-10;}
- static String[] hosts(String ip,int prefix){if(prefix<24||prefix>30)throw new IllegalArgumentException("此处仅探测 /24～/30，最多 254 个地址");byte[] b=RoamPacket.address(ip);if(b==null)throw new IllegalArgumentException("IPv4 格式有误");long value=0;for(byte v:b)value=(value<<8)|(v&255);int size=1<<(32-prefix);long net=value/size*size;String[] out=new String[size-2];for(int i=1;i<size-1;i++){long v=net+i;out[i-1]=((v>>24)&255)+"."+((v>>16)&255)+"."+((v>>8)&255)+"."+(v&255);}return out;}
+ static String[] hosts(String ip,int prefix){if(prefix<24||prefix>30)throw new IllegalArgumentException(L10n.s(R.string.subnet_24_30));byte[] b=RoamPacket.address(ip);if(b==null)throw new IllegalArgumentException(L10n.s(R.string.ipv4_format));long value=0;for(byte v:b)value=(value<<8)|(v&255);int size=1<<(32-prefix);long net=value/size*size;String[] out=new String[size-2];for(int i=1;i<size-1;i++){long v=net+i;out[i-1]=((v>>24)&255)+"."+((v>>16)&255)+"."+((v>>8)&255)+"."+(v&255);}return out;}
  // ScanResult channelWidth values: 0=20,1=40,2=80,3=160,4=80+80,5=320 MHz.
  static boolean overlap(int primaryA,int c0a,int c1a,int wa,int primaryB,int c0b,int c1b,int wb){
   if(primaryA<=0||primaryB<=0||band(primaryA)!=band(primaryB))return false;

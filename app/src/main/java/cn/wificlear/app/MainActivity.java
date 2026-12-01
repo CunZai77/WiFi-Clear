@@ -10,6 +10,7 @@ import android.net.*;
 import android.net.wifi.*;
 import android.os.*;
 import android.provider.Settings;
+import android.text.TextUtils;
 import android.view.*;
 import android.webkit.*;
 import android.widget.FrameLayout;
@@ -37,7 +38,9 @@ public final class MainActivity extends Activity {
     private long lastTone;
     private boolean visible, pageReady, receiverRegistered, scanning;
     private long lastScanRequest = -32000;
-    private String scanState = "idle", message = "";
+    private String scanState = "idle";
+    /** The scan status line, resolved on every publish so a language change applies to it too. */
+    private java.util.function.Supplier<String> message = () -> "";
     private List<ScanResult> cache = new ArrayList<>();
     private WifiInfo callbackInfo;
     private Network callbackNetwork;
@@ -47,15 +50,15 @@ public final class MainActivity extends Activity {
         @Override public void run() { if (visible) { publish(); handler.postDelayed(this, 3000); } }
     };
     private final Runnable scanTimeout = () -> {
-        if (scanning) { scanning=false; scanState="timeout"; message="本次扫描等待超时，已有记录保留并标注年龄。稍后再试。"; publish(); }
+        if (scanning) { scanning=false; scanState="timeout"; message=()->L10n.s(R.string.scan_timeout); publish(); }
     };
     private final BroadcastReceiver receiver = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent intent) {
             if (WifiManager.SCAN_RESULTS_AVAILABLE_ACTION.equals(intent.getAction())) {
                 scanning=false; handler.removeCallbacks(scanTimeout);
                 if(intent.getBooleanExtra(WifiManager.EXTRA_RESULTS_UPDATED,false)) {
-                    scanState="ready"; message="";
-                } else { scanState="failed"; message="系统未返回新的扫描结果；当前显示缓存记录。"; }
+                    scanState="ready"; message=()->"";
+                } else { scanState="failed"; message=()->L10n.s(R.string.scan_no_new); }
             }
             publish();
         }
@@ -63,6 +66,7 @@ public final class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        L10n.init(this);
         wifi=(WifiManager)getApplicationContext().getSystemService(WIFI_SERVICE);
         connectivity=(ConnectivityManager)getSystemService(CONNECTIVITY_SERVICE);
         radio=new RadioDetails(this);
@@ -122,7 +126,9 @@ public final class MainActivity extends Activity {
 
     private void showStartupError(){
         if(web==null)return;
-        web.evaluateJavascript("(function(){var c=document.getElementById('content');if(c&&c.children.length===0){if(window.startBasicWifiView){window.startBasicWifiView();return;}c.innerHTML='<section class=\"card startup-error\"><h2>界面未能启动</h2><p>当前 WebView 未能运行应用脚本。请更新 Android System WebView 和浏览器，然后彻底关闭应用再重试。</p><p>若仍无法打开，请提供手机型号和 WebView 版本，便于继续适配。</p></section>';}})();",null);
+        // Shown only when the page scripts could not run, so the text comes from Android resources in the chosen language.
+        String html="<section class=\"card startup-error\"><h2>"+TextUtils.htmlEncode(L10n.s(R.string.startup_title))+"</h2><p>"+TextUtils.htmlEncode(L10n.s(R.string.startup_body))+"</p><p>"+TextUtils.htmlEncode(L10n.s(R.string.startup_help))+"</p></section>";
+        web.evaluateJavascript("(function(){var c=document.getElementById('content');if(c&&c.children.length===0){if(window.startBasicWifiView){window.startBasicWifiView();return;}c.innerHTML="+JSONObject.quote(html)+";}})();",null);
     }
 
     private boolean systemDark(){return (getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_YES;}
@@ -142,7 +148,7 @@ public final class MainActivity extends Activity {
         applyAppearanceBars();
         if(pageReady&&web!=null)web.evaluateJavascript("window.WifiAppearance && window.WifiAppearance.systemChanged("+systemDark()+")",null);
     }
-    @Override public void onConfigurationChanged(android.content.res.Configuration config){super.onConfigurationChanged(config);publishAppearance();}
+    @Override public void onConfigurationChanged(android.content.res.Configuration config){super.onConfigurationChanged(config);L10n.configurationChanged();publishAppearance();if(pageReady)web.evaluateJavascript("window.WifiI18n && window.WifiI18n.systemChanged()",null);}
 
     private boolean finePermission() {return checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED;}
     private boolean locationEnabled() {
@@ -195,46 +201,46 @@ public final class MainActivity extends Activity {
     @Override public void onPause(){
         if(signalTone!=null){signalTone.release();signalTone=null;}
         if(pageReady&&web!=null)web.evaluateJavascript("window.onFieldHidden && window.onFieldHidden()",null);
-        roaming.stop("应用离开前台，测试已停止");
-        professional.stop("应用离开前台，专业测试已停止");suite.stop("应用离开前台，测试已停止");
+        roaming.stop(L10n.s(R.string.left_foreground));
+        professional.stop(L10n.s(R.string.left_foreground_pro));suite.stop(L10n.s(R.string.left_foreground));
         visible=false;handler.removeCallbacks(ticker);handler.removeCallbacks(scanTimeout);
         if(scanning){scanning=false;scanState="idle";}
         if(receiverRegistered){unregisterReceiver(receiver);receiverRegistered=false;}
         if(networkCallback!=null){try{connectivity.unregisterNetworkCallback(networkCallback);}catch(Exception ignored){}networkCallback=null;}
         super.onPause();
     }
-    @Override public void onDestroy(){roaming.stop("应用已关闭");professional.stop("应用已关闭");suite.stop("应用已关闭");handler.removeCallbacksAndMessages(null);if(web!=null){web.removeJavascriptInterface("Android");web.destroy();}super.onDestroy();}
+    @Override public void onDestroy(){roaming.stop(L10n.s(R.string.app_closed));professional.stop(L10n.s(R.string.app_closed));suite.stop(L10n.s(R.string.app_closed));handler.removeCallbacksAndMessages(null);if(web!=null){web.removeJavascriptInterface("Android");web.destroy();}super.onDestroy();}
     @Override public void onBackPressed(){web.evaluateJavascript("window.appBack && window.appBack()",null);}
     @Override protected void onActivityResult(int requestCode,int resultCode,Intent data){super.onActivityResult(requestCode,resultCode,data);
         if(requestCode==738){if(resultCode==RESULT_OK&&data!=null&&data.getData()!=null)readPlanImage(data.getData());return;}
-        if(requestCode==739){String text=pendingFieldReport;pendingFieldReport=null;if(resultCode==RESULT_OK&&data!=null&&data.getData()!=null&&text!=null){Uri uri=data.getData();new Thread(()->{try(OutputStream out=getContentResolver().openOutputStream(uri)){if(out==null)throw new IOException("输出未打开");out.write(text.getBytes("UTF-8"));handler.post(()->error("工程 HTML 报告已保存，可用浏览器打印 PDF"));}catch(Exception err){handler.post(()->error("工程报告保存失败"));}},"field-report").start();}return;}
-        if(requestCode==736){loadSurveys();return;}if(requestCode==737){String id=pendingSurveyExportId;pendingSurveyExportId=null;if(resultCode==RESULT_OK&&data!=null&&data.getData()!=null&&id!=null)exportSurveyZip(id,data.getData());return;}if(requestCode==735){String text=pendingProjectExport;pendingProjectExport=null;if(resultCode==RESULT_OK&&data!=null&&data.getData()!=null&&text!=null){Uri uri=data.getData();new Thread(()->{try(OutputStream out=getContentResolver().openOutputStream(uri)){if(out==null)throw new IOException("文件输出未打开");out.write(text.getBytes("UTF-8"));handler.post(()->error("工程项目文件已保存"));}catch(Exception e){handler.post(()->error("工程项目文件保存失败"));}},"project-export").start();}}}
+        if(requestCode==739){String text=pendingFieldReport;pendingFieldReport=null;if(resultCode==RESULT_OK&&data!=null&&data.getData()!=null&&text!=null){Uri uri=data.getData();new Thread(()->{try(OutputStream out=getContentResolver().openOutputStream(uri)){if(out==null)throw new IOException(L10n.s(R.string.output_not_open));out.write(text.getBytes("UTF-8"));handler.post(()->error(L10n.s(R.string.field_report_saved)));}catch(Exception err){handler.post(()->error(L10n.s(R.string.field_report_failed)));}},"field-report").start();}return;}
+        if(requestCode==736){loadSurveys();return;}if(requestCode==737){String id=pendingSurveyExportId;pendingSurveyExportId=null;if(resultCode==RESULT_OK&&data!=null&&data.getData()!=null&&id!=null)exportSurveyZip(id,data.getData());return;}if(requestCode==735){String text=pendingProjectExport;pendingProjectExport=null;if(resultCode==RESULT_OK&&data!=null&&data.getData()!=null&&text!=null){Uri uri=data.getData();new Thread(()->{try(OutputStream out=getContentResolver().openOutputStream(uri)){if(out==null)throw new IOException(L10n.s(R.string.file_output_not_open));out.write(text.getBytes("UTF-8"));handler.post(()->error(L10n.s(R.string.project_file_saved)));}catch(Exception e){handler.post(()->error(L10n.s(R.string.project_file_failed)));}},"project-export").start();}}}
     private void readPlanImage(Uri uri){new Thread(()->{try{
-        ByteArrayOutputStream raw=new ByteArrayOutputStream();try(InputStream in=getContentResolver().openInputStream(uri)){if(in==null)throw new IOException("图片未打开");byte[] b=new byte[8192];int n;while((n=in.read(b))!=-1){raw.write(b,0,n);if(raw.size()>20*1048576)throw new IOException("图片超过 20 MiB");}}
+        ByteArrayOutputStream raw=new ByteArrayOutputStream();try(InputStream in=getContentResolver().openInputStream(uri)){if(in==null)throw new IOException(L10n.s(R.string.image_not_open));byte[] b=new byte[8192];int n;while((n=in.read(b))!=-1){raw.write(b,0,n);if(raw.size()>20*1048576)throw new IOException(L10n.s(R.string.image_too_large));}}
         byte[] bytes=raw.toByteArray();android.graphics.BitmapFactory.Options o=new android.graphics.BitmapFactory.Options();o.inJustDecodeBounds=true;android.graphics.BitmapFactory.decodeByteArray(bytes,0,bytes.length,o);
-        if(o.outWidth<=0||o.outHeight<=0||(long)o.outWidth*o.outHeight>100000000L)throw new IOException("图片格式或尺寸异常");
+        if(o.outWidth<=0||o.outHeight<=0||(long)o.outWidth*o.outHeight>100000000L)throw new IOException(L10n.s(R.string.image_format));
         o.inSampleSize=1;while(Math.max(o.outWidth,o.outHeight)/o.inSampleSize>1000)o.inSampleSize*=2;o.inJustDecodeBounds=false;
-        android.graphics.Bitmap bitmap=android.graphics.BitmapFactory.decodeByteArray(bytes,0,bytes.length,o);if(bitmap==null)throw new IOException("图片解码失败");
+        android.graphics.Bitmap bitmap=android.graphics.BitmapFactory.decodeByteArray(bytes,0,bytes.length,o);if(bitmap==null)throw new IOException(L10n.s(R.string.image_decode));
         try{android.media.ExifInterface exif=new android.media.ExifInterface(new ByteArrayInputStream(bytes));int orientation=exif.getAttributeInt(android.media.ExifInterface.TAG_ORIENTATION,1);android.graphics.Matrix m=new android.graphics.Matrix();switch(orientation){case 2:m.setScale(-1,1);break;case 3:m.setRotate(180);break;case 4:m.setScale(1,-1);break;case 5:m.setRotate(90);m.postScale(-1,1);break;case 6:m.setRotate(90);break;case 7:m.setRotate(270);m.postScale(-1,1);break;case 8:m.setRotate(270);break;}if(orientation>1){android.graphics.Bitmap rotated=android.graphics.Bitmap.createBitmap(bitmap,0,0,bitmap.getWidth(),bitmap.getHeight(),m,true);if(rotated!=bitmap){bitmap.recycle();bitmap=rotated;}}}catch(IOException ignored){}
-        ByteArrayOutputStream compressed=new ByteArrayOutputStream();bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG,70,compressed);if(compressed.size()>290000){compressed.reset();bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG,40,compressed);}bitmap.recycle();if(compressed.size()>290000)throw new IOException("图片过于复杂，请缩小后导入");String value="data:image/jpeg;base64,"+android.util.Base64.encodeToString(compressed.toByteArray(),android.util.Base64.NO_WRAP);
+        ByteArrayOutputStream compressed=new ByteArrayOutputStream();bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG,70,compressed);if(compressed.size()>290000){compressed.reset();bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG,40,compressed);}bitmap.recycle();if(compressed.size()>290000)throw new IOException(L10n.s(R.string.image_complex));String value="data:image/jpeg;base64,"+android.util.Base64.encodeToString(compressed.toByteArray(),android.util.Base64.NO_WRAP);
         handler.post(()->{if(pageReady&&web!=null)web.evaluateJavascript("window.onPlanImage && window.onPlanImage("+JSONObject.quote(value)+")",null);});
-        }catch(Exception err){handler.post(()->error("图纸导入未完成："+err.getMessage()));}},"plan-import").start();}
-    private File surveyFolder(String id)throws IOException{if(id==null||!id.matches("ar-[0-9]{10,16}"))throw new IOException("工程标识有误");File base=new File(getFilesDir(),"surveys").getCanonicalFile(),folder=new File(base,id).getCanonicalFile();if(!folder.getParentFile().equals(base))throw new IOException("工程路径有误");return folder;}
-    private void loadSurveys(){if(!pageReady)return;new Thread(()->{try{File[] dirs=new File(getFilesDir(),"surveys").listFiles(File::isDirectory);if(dirs==null)return;Arrays.sort(dirs,Comparator.comparing(File::getName));JSONArray reports=new JSONArray();for(int i=Math.max(0,dirs.length-20);i<dirs.length;i++){File f=new File(dirs[i],"report.json");if(f.exists()&&f.length()<4000000)reports.put(new JSONObject(new String(java.nio.file.Files.readAllBytes(f.toPath()),"UTF-8")));}handler.post(()->{if(pageReady&&web!=null)web.evaluateJavascript("window.onSurveyHistory && window.onSurveyHistory("+reports+")",null);});}catch(Exception e){handler.post(()->error("勘测历史读取未完成"));}},"survey-history").start();}
-    private void exportSurveyZip(String id,Uri uri){new Thread(()->{try{File folder=surveyFolder(id);File report=new File(folder,"report.json");if(!report.exists())throw new IOException("工程已不存在");try(OutputStream raw=getContentResolver().openOutputStream(uri)){if(raw==null)throw new IOException("输出未打开");try(java.util.zip.ZipOutputStream zip=new java.util.zip.ZipOutputStream(raw)){File[] files=folder.listFiles(f->f.getName().equals("report.json")||f.getName().matches("photo-[0-9]+\\.jpg"));if(files==null)throw new IOException("工程为空");for(File f:files){if(!f.getCanonicalFile().getParentFile().equals(folder))throw new IOException("文件路径异常");zip.putNextEntry(new java.util.zip.ZipEntry(f.getName()));java.nio.file.Files.copy(f.toPath(),zip);zip.closeEntry();}}}handler.post(()->error("勘测项目与照片 ZIP 已保存"));}catch(Exception e){handler.post(()->error("ZIP 导出失败："+e.getMessage()));}},"survey-export").start();}
+        }catch(Exception err){handler.post(()->error(L10n.s(R.string.plan_import_failed,String.valueOf(err.getMessage()))));}},"plan-import").start();}
+    private File surveyFolder(String id)throws IOException{if(id==null||!id.matches("ar-[0-9]{10,16}"))throw new IOException(L10n.s(R.string.project_id_bad));File base=new File(getFilesDir(),"surveys").getCanonicalFile(),folder=new File(base,id).getCanonicalFile();if(!folder.getParentFile().equals(base))throw new IOException(L10n.s(R.string.project_path_bad));return folder;}
+    private void loadSurveys(){if(!pageReady)return;new Thread(()->{try{File[] dirs=new File(getFilesDir(),"surveys").listFiles(File::isDirectory);if(dirs==null)return;Arrays.sort(dirs,Comparator.comparing(File::getName));JSONArray reports=new JSONArray();for(int i=Math.max(0,dirs.length-20);i<dirs.length;i++){File f=new File(dirs[i],"report.json");if(f.exists()&&f.length()<4000000)reports.put(new JSONObject(new String(java.nio.file.Files.readAllBytes(f.toPath()),"UTF-8")));}handler.post(()->{if(pageReady&&web!=null)web.evaluateJavascript("window.onSurveyHistory && window.onSurveyHistory("+reports+")",null);});}catch(Exception e){handler.post(()->error(L10n.s(R.string.survey_history_failed)));}},"survey-history").start();}
+    private void exportSurveyZip(String id,Uri uri){new Thread(()->{try{File folder=surveyFolder(id);File report=new File(folder,"report.json");if(!report.exists())throw new IOException(L10n.s(R.string.project_missing));try(OutputStream raw=getContentResolver().openOutputStream(uri)){if(raw==null)throw new IOException(L10n.s(R.string.output_not_open));try(java.util.zip.ZipOutputStream zip=new java.util.zip.ZipOutputStream(raw)){File[] files=folder.listFiles(f->f.getName().equals("report.json")||f.getName().matches("photo-[0-9]+\\.jpg"));if(files==null)throw new IOException(L10n.s(R.string.project_empty));for(File f:files){if(!f.getCanonicalFile().getParentFile().equals(folder))throw new IOException(L10n.s(R.string.file_path_bad));zip.putNextEntry(new java.util.zip.ZipEntry(f.getName()));java.nio.file.Files.copy(f.toPath(),zip);zip.closeEntry();}}}handler.post(()->error(L10n.s(R.string.zip_saved)));}catch(Exception e){handler.post(()->error(L10n.s(R.string.zip_failed,String.valueOf(e.getMessage()))));}},"survey-export").start();}
 
     private void scan(){
         if(!finePermission()){publish();requestScanPermissions();return;}
         if(!wifi.isWifiEnabled()||!locationEnabled()){publish();return;}
         long elapsed=SystemClock.elapsedRealtime()-lastScanRequest;
-        if(elapsed<32000){scanState="throttled";message="扫描正在冷却，请在 "+((32000-elapsed+999)/1000)+" 秒后重试。旧记录已标注年龄。";publish();return;}
+        if(elapsed<32000){scanState="throttled";message=()->L10n.s(R.string.scan_cooldown,(int)((32000-elapsed+999)/1000));publish();return;}
         lastScanRequest=SystemClock.elapsedRealtime();
         try{
             scanning=wifi.startScan();
             scanState=scanning?"scanning":"throttled";
-            message=scanning?"":"系统暂未接受扫描请求；当前显示已有记录，稍后再试。";
+            message=scanning?()->"":()->L10n.s(R.string.scan_not_accepted);
             if(scanning){handler.removeCallbacks(scanTimeout);handler.postDelayed(scanTimeout,18000);}
-        }catch(SecurityException e){scanState="failed";message="请在系统设置中开启精确位置权限，然后重新扫描。";}
+        }catch(SecurityException e){scanState="failed";message=()->L10n.s(R.string.location_settings);}
         publish();
     }
     private void requestScanPermissions(){
@@ -247,7 +253,7 @@ public final class MainActivity extends Activity {
     @Override public void onRequestPermissionsResult(int request,String[] permissions,int[] results){
         super.onRequestPermissionsResult(request,permissions,results);
         attachNetworkCallback();
-        if(finePermission())scan();else{publish();error("尚未开启精确位置权限。可在应用设置中开启后重试。");}
+        if(finePermission())scan();else{publish();error(L10n.s(R.string.location_needed));}
     }
     private static int width(int w){switch(w){case 0:return 20;case 1:return 40;case 2:return 80;case 3:return 160;case 4:return 8080;case 5:return 320;default:return 0;}}
     private static String clean(String s){
@@ -260,7 +266,7 @@ public final class MainActivity extends Activity {
         try{
             boolean permission=finePermission(),enabled=wifi.isWifiEnabled(),loc=locationEnabled();
             JSONObject root=new JSONObject();root.put("permission",permission);root.put("locationEnabled",loc);root.put("wifiEnabled",enabled);
-            root.put("scanState",scanState);root.put("message",message);root.put("sampleTime",System.currentTimeMillis());
+            root.put("scanState",scanState);root.put("message",message.get());root.put("sampleTime",System.currentTimeMillis());
             if(permission&&enabled&&loc){
                 try{cache=wifi.getScanResults();}catch(SecurityException e){cache=new ArrayList<>();root.put("permission",false);}
             }else cache=new ArrayList<>();
@@ -308,7 +314,7 @@ public final class MainActivity extends Activity {
             }
             root.put("connection",current);
             web.evaluateJavascript("window.onNativeData && window.onNativeData("+root.toString()+")",null);
-        }catch(Exception e){error("读取暂未完成，请刷新重试。");}
+        }catch(Exception e){error(L10n.s(R.string.read_incomplete));}
     }
     private void error(String message){if(pageReady)web.evaluateJavascript("window.onNativeError && window.onNativeError("+JSONObject.quote(message)+")",null);}
     private void openSettings(String action){
@@ -317,34 +323,41 @@ public final class MainActivity extends Activity {
         else if(action.equals("location-settings"))i=new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS);
         else if(action.equals("app-settings"))i=new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+getPackageName()));
         else return;
-        try{startActivity(i);}catch(ActivityNotFoundException e){error("此设备未提供对应设置入口。");}
+        try{startActivity(i);}catch(ActivityNotFoundException e){error(L10n.s(R.string.no_settings_entry));}
     }
     public final class Bridge {
         @JavascriptInterface public boolean isSystemDark(){return systemDark();}
+        /** The device's language list; the page resolves "follow system" from it, not from the WebView's own locale. */
+        @JavascriptInterface public String systemLanguages(){return L10n.systemLanguages();}
+        /** The page's language choice ("system" or a language code), used for text the native side shows or sends. */
+        @JavascriptInterface public void applyLanguage(String value){
+            if(!L10n.valid(value))return;
+            handler.post(()->{if(!value.equals(L10n.choice())&&L10n.setChoice(value)&&pageReady)publish();});
+        }
         @JavascriptInterface public void applyAppearance(String mode){
             if(!Arrays.asList("system","light","dark").contains(mode))return;
             handler.post(()->{getPreferences(MODE_PRIVATE).edit().putString("appearance-mode",mode).apply();applyAppearanceBars();});
         }
-        @JavascriptInterface public void pickPlanImage(){handler.post(()->{if(!visible||professional.isRunning()||suite.isRunning()||roaming.isRunning()){error("请先停止测试");return;}Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.addCategory(Intent.CATEGORY_OPENABLE);i.setType("image/*");i.putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"image/jpeg","image/png"});try{startActivityForResult(i,738);}catch(ActivityNotFoundException err){error("未找到系统图片选择器");}});}
-        @JavascriptInterface public void exportFieldReport(String text){if(text==null||text.length()>10000000)return;handler.post(()->{pendingFieldReport=text;Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT);i.addCategory(Intent.CATEGORY_OPENABLE);i.setType("text/html");i.putExtra(Intent.EXTRA_TITLE,"WiFi明白-工程报告-"+System.currentTimeMillis()+".html");try{startActivityForResult(i,739);}catch(ActivityNotFoundException err){pendingFieldReport=null;error("未找到文件保存入口");}});}
+        @JavascriptInterface public void pickPlanImage(){handler.post(()->{if(!visible||professional.isRunning()||suite.isRunning()||roaming.isRunning()){error(L10n.s(R.string.stop_test_first));return;}Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.addCategory(Intent.CATEGORY_OPENABLE);i.setType("image/*");i.putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"image/jpeg","image/png"});try{startActivityForResult(i,738);}catch(ActivityNotFoundException err){error(L10n.s(R.string.no_image_picker));}});}
+        @JavascriptInterface public void exportFieldReport(String text){if(text==null||text.length()>10000000)return;handler.post(()->{pendingFieldReport=text;Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT);i.addCategory(Intent.CATEGORY_OPENABLE);i.setType("text/html");i.putExtra(Intent.EXTRA_TITLE,L10n.s(R.string.file_field_report)+System.currentTimeMillis()+".html");try{startActivityForResult(i,739);}catch(ActivityNotFoundException err){pendingFieldReport=null;error(L10n.s(R.string.no_save_entry));}});}
         @JavascriptInterface public void signalTone(int rssi){handler.post(()->{long now=SystemClock.elapsedRealtime();if(!visible||rssi<-110||rssi>-10||now-lastTone<2500)return;lastTone=now;try{if(signalTone==null)signalTone=new android.media.ToneGenerator(android.media.AudioManager.STREAM_MUSIC,25);signalTone.startTone(rssi>=-60?android.media.ToneGenerator.TONE_PROP_ACK:rssi>=-80?android.media.ToneGenerator.TONE_PROP_BEEP:android.media.ToneGenerator.TONE_PROP_NACK,80);}catch(RuntimeException ignored){}});}
-        @JavascriptInterface public void openSurvey(String project){handler.post(()->{if(!visible||professional.isRunning()||suite.isRunning()||roaming.isRunning()){error("请先停止当前测试");return;}if(!finePermission()){requestScanPermissions();return;}Intent i=new Intent(MainActivity.this,SurveyActivity.class);i.putExtra("project",project==null?"默认项目":project.substring(0,Math.min(60,project.length())));startActivityForResult(i,736);});}
-        @JavascriptInterface public void exportSurvey(String id){handler.post(()->{try{File f=surveyFolder(id);if(!new File(f,"report.json").exists())throw new IOException("工程已不存在");pendingSurveyExportId=id;Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT);i.addCategory(Intent.CATEGORY_OPENABLE);i.setType("application/zip");i.putExtra(Intent.EXTRA_TITLE,"WiFi明白-勘测-"+id+".zip");startActivityForResult(i,737);}catch(Exception e){pendingSurveyExportId=null;error("勘测导出未开始："+e.getMessage());}});}
-        @JavascriptInterface public void exportCSV(String text){if(text==null||text.length()>10000000)return;handler.post(()->{pendingProjectExport=text;Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT);i.addCategory(Intent.CATEGORY_OPENABLE);i.setType("text/csv");i.putExtra(Intent.EXTRA_TITLE,"WiFi明白-报告-"+System.currentTimeMillis()+".csv");try{startActivityForResult(i,735);}catch(ActivityNotFoundException err){pendingProjectExport=null;error("未找到文件保存入口");}});}
-        @JavascriptInterface public void exportProject(String text){if(text==null||text.length()>10000000)return;handler.post(()->{pendingProjectExport=text;Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT);i.addCategory(Intent.CATEGORY_OPENABLE);i.setType("application/json");i.putExtra(Intent.EXTRA_TITLE,"WiFi明白-工程项目-"+System.currentTimeMillis()+".json");try{startActivityForResult(i,735);}catch(ActivityNotFoundException e){pendingProjectExport=null;error("未找到文件保存入口");}});}
-        @JavascriptInterface public void runProfessional(String config){handler.post(()->{try{if(!visible)throw new IllegalStateException("请在应用前台开始测试");if(suite.isRunning())throw new IllegalStateException("请先停止专业测试");if(roaming.isRunning())throw new IllegalStateException("请先停止漫游测试");professional.start(config);}catch(Exception e){error(e.getMessage());if(pageReady)web.evaluateJavascript("window.onProFailed && window.onProFailed()",null);}});}
-        @JavascriptInterface public void openCameraReview(){handler.post(()->{if(visible&&!professional.isRunning()&&!suite.isRunning()&&!roaming.isRunning())startActivity(new Intent(MainActivity.this,CameraReviewActivity.class));else error("请先停止当前测试");});}
-        @JavascriptInterface public void startSuite(String config){handler.post(()->{try{if(!visible||professional.isRunning()||suite.isRunning()||roaming.isRunning())throw new IllegalStateException("请在前台停止其他测试后启动");suite.start(config);}catch(Exception e){error(e.getMessage());if(pageReady)web.evaluateJavascript("window.onSuiteFailed && window.onSuiteFailed()",null);}});}
-        @JavascriptInterface public void stopSuite(){handler.post(()->suite.stop("已手动停止"));}
-        @JavascriptInterface public void stopProfessional(){handler.post(()->professional.stop("已手动停止"));}
+        @JavascriptInterface public void openSurvey(String project){handler.post(()->{if(!visible||professional.isRunning()||suite.isRunning()||roaming.isRunning()){error(L10n.s(R.string.stop_current_test));return;}if(!finePermission()){requestScanPermissions();return;}Intent i=new Intent(MainActivity.this,SurveyActivity.class);i.putExtra("project",project==null?L10n.s(R.string.default_project):project.substring(0,Math.min(60,project.length())));startActivityForResult(i,736);});}
+        @JavascriptInterface public void exportSurvey(String id){handler.post(()->{try{File f=surveyFolder(id);if(!new File(f,"report.json").exists())throw new IOException(L10n.s(R.string.project_missing));pendingSurveyExportId=id;Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT);i.addCategory(Intent.CATEGORY_OPENABLE);i.setType("application/zip");i.putExtra(Intent.EXTRA_TITLE,L10n.s(R.string.file_survey)+id+".zip");startActivityForResult(i,737);}catch(Exception e){pendingSurveyExportId=null;error(L10n.s(R.string.survey_export_not_started,String.valueOf(e.getMessage())));}});}
+        @JavascriptInterface public void exportCSV(String text){if(text==null||text.length()>10000000)return;handler.post(()->{pendingProjectExport=text;Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT);i.addCategory(Intent.CATEGORY_OPENABLE);i.setType("text/csv");i.putExtra(Intent.EXTRA_TITLE,L10n.s(R.string.file_report)+System.currentTimeMillis()+".csv");try{startActivityForResult(i,735);}catch(ActivityNotFoundException err){pendingProjectExport=null;error(L10n.s(R.string.no_save_entry));}});}
+        @JavascriptInterface public void exportProject(String text){if(text==null||text.length()>10000000)return;handler.post(()->{pendingProjectExport=text;Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT);i.addCategory(Intent.CATEGORY_OPENABLE);i.setType("application/json");i.putExtra(Intent.EXTRA_TITLE,L10n.s(R.string.file_project)+System.currentTimeMillis()+".json");try{startActivityForResult(i,735);}catch(ActivityNotFoundException e){pendingProjectExport=null;error(L10n.s(R.string.no_save_entry));}});}
+        @JavascriptInterface public void runProfessional(String config){handler.post(()->{try{if(!visible)throw new IllegalStateException(L10n.s(R.string.start_in_foreground));if(suite.isRunning())throw new IllegalStateException(L10n.s(R.string.stop_pro_first));if(roaming.isRunning())throw new IllegalStateException(L10n.s(R.string.stop_roam_first));professional.start(config);}catch(Exception e){error(e.getMessage());if(pageReady)web.evaluateJavascript("window.onProFailed && window.onProFailed()",null);}});}
+        @JavascriptInterface public void openCameraReview(){handler.post(()->{if(visible&&!professional.isRunning()&&!suite.isRunning()&&!roaming.isRunning())startActivity(new Intent(MainActivity.this,CameraReviewActivity.class));else error(L10n.s(R.string.stop_current_test));});}
+        @JavascriptInterface public void startSuite(String config){handler.post(()->{try{if(!visible||professional.isRunning()||suite.isRunning()||roaming.isRunning())throw new IllegalStateException(L10n.s(R.string.stop_others_foreground));suite.start(config);}catch(Exception e){error(e.getMessage());if(pageReady)web.evaluateJavascript("window.onSuiteFailed && window.onSuiteFailed()",null);}});}
+        @JavascriptInterface public void stopSuite(){handler.post(()->suite.stop(L10n.s(R.string.stopped_by_hand)));}
+        @JavascriptInterface public void stopProfessional(){handler.post(()->professional.stop(L10n.s(R.string.stopped_by_hand)));}
         @JavascriptInterface public void sendTerminal(String line){professional.sendTerminal(line);}
-        @JavascriptInterface public void lookupMac(String value){handler.post(()->{try{String hex=value==null?"":value.replace(":","").replace("-","").replace(".","");if(!hex.matches("[0-9a-fA-F]{12}"))throw new IllegalArgumentException("请输入完整 MAC 地址");StringBuilder mac=new StringBuilder();for(int i=0;i<12;i+=2){if(i>0)mac.append(':');mac.append(hex.substring(i,i+2));}JSONObject result=new JSONObject();result.put("mac",mac.toString());radio.identity(result,mac.toString());if(pageReady)web.evaluateJavascript("window.onMacResult && window.onMacResult("+result.toString()+")",null);}catch(Exception e){error("MAC 地址格式有误");}});}
+        @JavascriptInterface public void lookupMac(String value){handler.post(()->{try{String hex=value==null?"":value.replace(":","").replace("-","").replace(".","");if(!hex.matches("[0-9a-fA-F]{12}"))throw new IllegalArgumentException(L10n.s(R.string.mac_full));StringBuilder mac=new StringBuilder();for(int i=0;i<12;i+=2){if(i>0)mac.append(':');mac.append(hex.substring(i,i+2));}JSONObject result=new JSONObject();result.put("mac",mac.toString());radio.identity(result,mac.toString());if(pageReady)web.evaluateJavascript("window.onMacResult && window.onMacResult("+result.toString()+")",null);}catch(Exception e){error(L10n.s(R.string.mac_format));}});}
         @JavascriptInterface public void startRoaming(String target,int interval){handler.post(()->{
             if(!visible){if(pageReady)web.evaluateJavascript("window.onRoamStartFailed && window.onRoamStartFailed()",null);return;}
-            try{if(suite.isRunning())throw new IllegalStateException("请先停止专业测试");if(professional.isRunning())throw new IllegalStateException("请先停止专业工具测试");if(!finePermission()||!locationEnabled())throw new IllegalStateException("请开启精确位置权限和位置服务，再开始测试");roaming.start(target,interval);getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);}
-            catch(Exception e){error(e.getMessage()==null?"漫游测试启动失败":e.getMessage());if(pageReady)web.evaluateJavascript("window.onRoamStartFailed && window.onRoamStartFailed()",null);}
+            try{if(suite.isRunning())throw new IllegalStateException(L10n.s(R.string.stop_pro_first));if(professional.isRunning())throw new IllegalStateException(L10n.s(R.string.stop_pro_tool_first));if(!finePermission()||!locationEnabled())throw new IllegalStateException(L10n.s(R.string.location_for_test));roaming.start(target,interval);getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);}
+            catch(Exception e){error(e.getMessage()==null?L10n.s(R.string.roam_start_failed):e.getMessage());if(pageReady)web.evaluateJavascript("window.onRoamStartFailed && window.onRoamStartFailed()",null);}
         });}
-        @JavascriptInterface public void stopRoaming(){handler.post(()->roaming.stop("已手动停止"));}
+        @JavascriptInterface public void stopRoaming(){handler.post(()->roaming.stop(L10n.s(R.string.stopped_by_hand)));}
         @JavascriptInterface public void refresh(){handler.post(()->publish());}
         @JavascriptInterface public void scan(){handler.post(()->MainActivity.this.scan());}
         @JavascriptInterface public void requestPermissions(){handler.post(()->requestScanPermissions());}
@@ -352,8 +365,8 @@ public final class MainActivity extends Activity {
         @JavascriptInterface public void minimize(){handler.post(()->moveTaskToBack(true));}
         @JavascriptInterface public void share(String report){handler.post(()->{
             if(report==null||report.length()>100000)return;
-            Intent i=new Intent(Intent.ACTION_SEND);i.setType("text/plain");i.putExtra(Intent.EXTRA_SUBJECT,"WiFi 明白 · 网络报告");i.putExtra(Intent.EXTRA_TEXT,report);
-            try{startActivity(Intent.createChooser(i,"保存或分享网络报告"));}catch(ActivityNotFoundException e){error("此设备没有可接收文本报告的应用。");}
+            Intent i=new Intent(Intent.ACTION_SEND);i.setType("text/plain");i.putExtra(Intent.EXTRA_SUBJECT,L10n.s(R.string.share_subject));i.putExtra(Intent.EXTRA_TEXT,report);
+            try{startActivity(Intent.createChooser(i,L10n.s(R.string.share_chooser)));}catch(ActivityNotFoundException e){error(L10n.s(R.string.no_text_app));}
         });}
     }
 }

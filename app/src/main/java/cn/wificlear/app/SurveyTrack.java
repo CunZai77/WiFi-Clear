@@ -16,7 +16,7 @@ final class SurveyTrack {
         intervalMs = interval; spacing = distance;
     }
     synchronized void setSpacing(float value) {
-        if (count > 0 || active || !Float.isFinite(value) || value < .1f || value > 1) throw new IllegalStateException("采样间距仅在开始前设置"); spacing = value;
+        if (count > 0 || active || !Float.isFinite(value) || value < .1f || value > 1) throw new IllegalStateException(L10n.s(R.string.tr_spacing_before_start)); spacing = value;
     }
     synchronized float spacing() { return spacing; }
     synchronized void start(long now) {
@@ -65,21 +65,21 @@ final class SurveyTrack {
         return Result.ACCEPTED;
     }
     static String trackingHint(String cause) {
-        if ("INSUFFICIENT_LIGHT".equals(cause)) return "光线不足 · 请打开照明，避开过暗区域";
-        if ("INSUFFICIENT_FEATURES".equals(cause)) return "地面纹理不足 · 对准有纹理的地面，避开纯色、玻璃与反光面";
-        if ("EXCESSIVE_MOTION".equals(cause)) return "移动过快 · 请放慢移动并保持手机平稳";
-        if ("CAMERA_UNAVAILABLE".equals(cause)) return "相机暂被占用 · 关闭其他相机应用后重试";
-        if ("BAD_STATE".equals(cause)) return "跟踪状态异常 · 保存后重新打开勘测";
-        return "正在建立空间跟踪 · 缓慢左右移动手机，观察有纹理的地面";
+        if ("INSUFFICIENT_LIGHT".equals(cause)) return L10n.s(R.string.tr_low_light);
+        if ("INSUFFICIENT_FEATURES".equals(cause)) return L10n.s(R.string.tr_low_texture);
+        if ("EXCESSIVE_MOTION".equals(cause)) return L10n.s(R.string.tr_fast_motion);
+        if ("CAMERA_UNAVAILABLE".equals(cause)) return L10n.s(R.string.tr_camera_busy);
+        if ("BAD_STATE".equals(cause)) return L10n.s(R.string.tr_bad_state);
+        return L10n.s(R.string.tr_starting);
     }
     static String startupHint(String cause) {
-        if (cause.contains("UserDeclined")) return "AR 服务安装已取消 · 点击重试继续安装";
-        if (cause.contains("ApkTooOld") || cause.contains("ArcoreNotInstalled")) return "需要安装或更新 Google Play Services for AR · 点击重试";
-        if (cause.contains("SdkTooOld")) return "当前 AR SDK 与手机服务不兼容 · 请更新应用";
-        if (cause.contains("DeviceNotCompatible") || "UNSUPPORTED_DEVICE_NOT_CAPABLE".equals(cause)) return "此设备未通过 ARCore 兼容检查 · 可返回工具箱进行手动点位勘测";
-        if (cause.contains("CameraNotAvailable")) return "相机启动失败 · 关闭其他相机应用后点击重试";
-        if (cause.contains("SecurityException")) return "相机权限未开启 · 点击重试授权";
-        if (cause.contains("UNKNOWN")) return "AR 环境检查暂未完成 · 检查网络后点击重试";
-        return "AR 启动或渲染出现异常 · 点击重试；诊断信息可在本机查看";
+        if (cause.contains("UserDeclined")) return L10n.s(R.string.tr_install_declined);
+        if (cause.contains("ApkTooOld") || cause.contains("ArcoreNotInstalled")) return L10n.s(R.string.tr_need_arcore);
+        if (cause.contains("SdkTooOld")) return L10n.s(R.string.tr_sdk_old);
+        if (cause.contains("DeviceNotCompatible") || "UNSUPPORTED_DEVICE_NOT_CAPABLE".equals(cause)) return L10n.s(R.string.tr_unsupported);
+        if (cause.contains("CameraNotAvailable")) return L10n.s(R.string.tr_camera_failed);
+        if (cause.contains("SecurityException")) return L10n.s(R.string.tr_no_camera);
+        if (cause.contains("UNKNOWN")) return L10n.s(R.string.tr_check_incomplete);
+        return L10n.s(R.string.tr_render_error);
     }
 }
