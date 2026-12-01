@@ -1341,3 +1341,7 @@ html:not([lang|="zh"]) .pro-toolgrid strong{overflow-wrap:break-word;hyphens:aut
 html:not([lang|="zh"]) .breadcrumb{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word;hyphens:auto}
 @media(max-width:850px){html:not([lang|="zh"]) .breadcrumb{line-height:1.2}}
 html:not([lang|="zh"]) .num-text{font-family:sans-serif}
+html:not([lang|="zh"]) .setting-row .secondary{white-space:normal;flex-shrink:1;text-align:center}
+/* Korean breaks between words, not inside them; Japanese breaks between phrases where the WebView supports it. */
+html[lang="ko"] body{word-break:keep-all;overflow-wrap:break-word}
+html[lang="ja"] body{word-break:auto-phrase}

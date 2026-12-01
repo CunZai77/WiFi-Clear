@@ -18,7 +18,7 @@ function load({saved=null,langs=['en-US'],android=null,cats=STUB,failStore=false
  vm.runInNewContext(SRC,sb);return {api:sb.WifiI18n,store,events,native};
 }
 
-const SHIPPED=['zh-CN','en'];
+const SHIPPED=LANGS;
 t('catalogs ship for '+SHIPPED.join(', '),()=>A.deepEqual(Object.keys(catalogs).sort(),SHIPPED.slice().sort()));
 t('every catalog has exactly the same keys',()=>{for(const [l,c] of Object.entries(catalogs))A.deepEqual(Object.keys(c).sort(),keys,l);});
 t('placeholders match the source for every key and language',()=>{const bad=[];for(const [l,c] of Object.entries(catalogs))for(const k of keys)if(args(c[k])!==args(source[k]))bad.push(l+' '+k+': '+args(source[k])+' ≠ '+args(c[k]));A.deepEqual(bad,[]);});
