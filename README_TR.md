@@ -32,7 +32,7 @@ Ekran görüntüleri örnek verilerle hazırlanmıştır. Ağ adları, adresler 
 
 ## Hızlı başlangıç
 
-Wi-Fi ağına bağlanıp **连接概览 → 刷新扫描** üzerinden tarama izinlerini verin. **信道分析** ekranında önerilen kanallardaki erişim noktalarını ve sinyal seviyelerini karşılaştırın. **专业工具 → Ping 测试** ekranında hedefi boş bırakmak ağ geçidini seçer. Sınırsız modu seçtiğinizde uygulama ön planda kaldığı sürece ölçüm sürer.
+Wi-Fi ağına bağlanıp **Genel bakış → Yeniden tara** üzerinden tarama izinlerini verin. **Kanallar** ekranında önerilen kanallardaki erişim noktalarını ve sinyal seviyelerini karşılaştırın. **Araçlar → Ping testi** ekranında hedefi boş bırakmak ağ geçidini seçer. Sınırsız modu seçtiğinizde uygulama ön planda kaldığı sürece ölçüm sürer.
 
 <a id="features"></a>
 

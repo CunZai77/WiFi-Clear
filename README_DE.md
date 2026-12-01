@@ -32,7 +32,7 @@ Die signierte APK läuft ab Android 8.0. Die App-Oberfläche folgt der Sprache d
 
 ## Erste Schritte
 
-Verbinde dich mit dem WLAN und erteile unter **连接概览 → 刷新扫描** die angeforderten Scanberechtigungen. Unter **信道分析** kannst du die Zahl der Zugangspunkte und ihre Signalstärke je Kanal vergleichen. Lass unter **专业工具 → Ping 测试** das Ziel leer, um das Gateway zu testen. Der Dauertest läuft, solange die App im Vordergrund ist.
+Verbinde dich mit dem WLAN und erteile unter **Übersicht → Scannen** die angeforderten Scanberechtigungen. Unter **Kanäle** kannst du die Zahl der Zugangspunkte und ihre Signalstärke je Kanal vergleichen. Lass unter **Werkzeuge → Ping-Test** das Ziel leer, um das Gateway zu testen. Der Dauertest läuft, solange die App im Vordergrund ist.
 
 <a id="features"></a>
 

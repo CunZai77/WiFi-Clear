@@ -32,7 +32,7 @@ Install the signed APK on Android 8.0 or later. The app interface follows the ph
 
 ## Quick start
 
-Connect to Wi-Fi and open **连接概览** to see the current link. Tap **刷新扫描** and grant the scan permissions Android requests. In **信道分析**, compare the suggested channels with the nearby AP counts and signal levels. For a latency trace, open **专业工具 → Ping 测试**, leave the target blank to use the gateway and select continuous foreground testing.
+Connect to Wi-Fi and open **Overview** to see the current link. Tap **Rescan** and grant the scan permissions Android requests. In **Channels**, compare the suggested channels with the nearby AP counts and signal levels. For a latency trace, open **Tools → Ping test**, leave the target blank to use the gateway and select continuous foreground testing.
 
 <a id="features"></a>
 
