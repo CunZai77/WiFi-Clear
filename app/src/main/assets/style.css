@@ -1329,3 +1329,15 @@ dialog>#sheet-body>p,dialog .hint-card p{font-size:13px;line-height:1.7}
 .tool-switch .pro-categories button,.tool-switch .pro-toolgrid button{background:var(--raised)}
 .pro-landing .pro-caption{margin:14px 2px 0}
 @media(min-width:851px){.pro-landing{max-width:900px}.pro-toolgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* Language choice in settings: a native picker, never narrower than its longest name. */
+.language-row{gap:12px}
+.language-row>div:first-child{min-width:0}
+.language-select{flex-shrink:0;max-width:52%;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:12px;background:var(--raised);color:var(--ink);font-size:14px}
+/* Languages other than Chinese run longer. These rules never match zh-CN / zh-TW, so the Chinese layout is unchanged:
+   text wraps instead of being clamped or scrolled out of view. */
+html:not([lang|="zh"]) .pro-categories{flex-wrap:wrap}
+html:not([lang|="zh"]) .pro-landing .pro-toolgrid small,html:not([lang|="zh"]) .tool-switch .pro-toolgrid small{display:block;-webkit-line-clamp:unset;overflow:visible;white-space:normal}
+html:not([lang|="zh"]) .pro-toolgrid strong{overflow-wrap:break-word;hyphens:auto}
+html:not([lang|="zh"]) .breadcrumb{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word;hyphens:auto}
+@media(max-width:850px){html:not([lang|="zh"]) .breadcrumb{line-height:1.2}}
+html:not([lang|="zh"]) .num-text{font-family:sans-serif}
