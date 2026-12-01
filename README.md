@@ -26,7 +26,7 @@ Screenshots use sample data. The network names, addresses and readings are made 
 
 [**Download · WiFi-Clear-1.1.5.apk**](https://github.com/CunZai77/WiFi-Clear/releases/download/v1.1.5/WiFi-Clear-1.1.5.apk)
 
-Install the signed APK on Android 8.0 or later. The app interface is in Simplified Chinese. AR surveys require a compatible phone and Google Play Services for AR.
+Install the signed APK on Android 8.0 or later. The app interface follows the phone's language: 简体中文, 繁體中文, English, 日本語, 한국어, Türkçe, Русский or Deutsch, with English for any other language; you can change it in Settings. AR surveys require a compatible phone and Google Play Services for AR.
 
 <a id="start"></a>
 

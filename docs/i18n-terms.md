@@ -2,6 +2,8 @@
 
 The interface is translated into the eight languages the READMEs are published in. Catalogs live in `app/src/main/assets/i18n/<lang>.js`, one key per string, keys named by meaning. `zh-CN.js` is the source; `tests/i18n.test.cjs` checks that every catalog has the same keys and the same placeholders.
 
+Text the Java side shows or sends to the page lives in Android string resources: `app/src/main/res/values/strings.xml` (English, also the fallback), `values-zh`, `values-b+zh+Hant` (繁體; also used for zh-HK and zh-MO), `values-ja`, `values-ko`, `values-tr`, `values-ru` and `values-de`. `L10n.java` resolves them with the choice stored in settings. The same test file checks that every folder has the same names and format arguments.
+
 How to write a message:
 
 - Whole sentences with named placeholders, `{name}`. Never build a sentence from pieces in code.

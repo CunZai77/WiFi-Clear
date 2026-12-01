@@ -26,7 +26,7 @@
 
 [**ダウンロード · WiFi-Clear-1.1.5.apk**](https://github.com/CunZai77/WiFi-Clear/releases/download/v1.1.5/WiFi-Clear-1.1.5.apk)
 
-Android 8.0 以降に署名済み APK をインストールできます。アプリの表示言語は簡体字中国語です。AR 調査には対応端末と Google Play Services for AR が必要です。
+Android 8.0 以降に署名済み APK をインストールできます。アプリの表示言語は端末の言語に合わせて、简体中文・繁體中文・English・日本語・한국어・Türkçe・Русский・Deutsch から選ばれます。それ以外の言語では英語で表示され、設定から変更することもできます。AR 調査には対応端末と Google Play Services for AR が必要です。
 
 <a id="start"></a>
 

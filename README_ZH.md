@@ -26,7 +26,7 @@
 
 [**下载 · WiFi-Clear-1.1.5.apk**](https://github.com/CunZai77/WiFi-Clear/releases/download/v1.1.5/WiFi-Clear-1.1.5.apk)
 
-下载签名 APK，支持 Android 8.0 及以上，应用界面为简体中文。AR 勘测需要兼容手机并安装 Google Play Services for AR。
+下载签名 APK，支持 Android 8.0 及以上，应用界面跟随手机语言，支持简体中文、繁體中文、English、日本語、한국어、Türkçe、Русский 和 Deutsch，其他语言显示英文，也可在设置中切换。AR 勘测需要兼容手机并安装 Google Play Services for AR。
 
 <a id="start"></a>
 
