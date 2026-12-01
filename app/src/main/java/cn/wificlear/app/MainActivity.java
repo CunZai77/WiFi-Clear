@@ -105,7 +105,7 @@ public final class MainActivity extends Activity {
                 String p=u.getPath();
                 if ("https".equals(u.getScheme()) && HOST.equals(u.getHost()) && p!=null) {
                     if(p.equals("/"))p="/index.html";
-                    if(Arrays.asList("/index.html","/style.css","/compat.js","/appearance.js","/core.js","/advanced.js","/details.js","/selection.js","/roaming.js","/roaming-view.js","/professional.js","/professional-ui.js","/survey.js","/video-tools.js","/fieldwork.js","/fieldwork-ui.js","/suite.js","/suite-ui.js","/reports.js","/tool-history.js","/app.js","/fonts/barlow-semi-condensed-500.woff2","/fonts/barlow-semi-condensed-600.woff2").contains(p)) {
+                    if(Arrays.asList("/index.html","/style.css","/compat.js","/i18n.js","/i18n/zh-CN.js","/i18n/zh-TW.js","/i18n/en.js","/i18n/ja.js","/i18n/ko.js","/i18n/tr.js","/i18n/ru.js","/i18n/de.js","/appearance.js","/core.js","/advanced.js","/details.js","/selection.js","/roaming.js","/roaming-view.js","/professional.js","/professional-ui.js","/survey.js","/video-tools.js","/fieldwork.js","/fieldwork-ui.js","/suite.js","/suite-ui.js","/reports.js","/tool-history.js","/app.js","/fonts/barlow-semi-condensed-500.woff2","/fonts/barlow-semi-condensed-600.woff2").contains(p)) {
                         boolean font=p.endsWith(".woff2");
                         try {String mime=p.endsWith(".css")?"text/css":p.endsWith(".js")?"text/javascript":font?"font/woff2":"text/html";
                             return new WebResourceResponse(mime,font?null:"UTF-8",getAssets().open(p.substring(1)));

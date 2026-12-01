@@ -1,36 +1,37 @@
 <!doctype html>
-<html lang="zh-CN">
+<html>
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#FFFCF0" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#100F0F" media="(prefers-color-scheme: dark)"><meta name="color-scheme" content="light dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'">
-<title>WiFi 明白 · 看懂你的无线网络</title>
+<title data-i18n="app.title"></title>
 <script src="compat.js?v=1.1.5"></script>
+<script src="i18n.js?v=1.1.5"></script>
 <script src="appearance.js?v=1.1.5"></script>
 <link rel="stylesheet" href="style.css?v=1.1.5"><script src="core.js?v=1.6.0-final" defer></script><script src="advanced.js?v=1.6.0-final" defer></script><script src="details.js?v=1.6.0-final" defer></script><script src="selection.js?v=1.6.0-final" defer></script><script src="roaming.js?v=1.6.0-final" defer></script><script src="roaming-view.js?v=1.6.0-final" defer></script><script src="professional.js?v=1.6.0-final" defer></script><script src="professional-ui.js?v=1.6.0-final" defer></script><script src="survey.js?v=1.6.0" defer></script><script src="video-tools.js?v=1.6.0" defer></script><script src="fieldwork.js?v=1.6.0" defer></script><script src="fieldwork-ui.js?v=1.6.0" defer></script><script src="suite.js?v=1.6.0" defer></script><script src="suite-ui.js?v=1.6.0" defer></script><script src="reports.js?v=1.6.0" defer></script><script src="tool-history.js?v=1.1.5" defer></script><script src="app.js?v=1.1.5" defer></script>
 </head>
 <body>
 <div class="app-shell">
  <aside class="sidebar">
-  <a href="#overview" data-page="overview" class="brand"><span class="brand-icon" data-icon="wifi"></span><span>WiFi 明白<small>看懂你的无线网络</small></span></a>
-  <div class="nav-label">我的无线网络</div>
-  <nav aria-label="主导航">
-   <button data-page="overview" class="active"><span data-icon="grid"></span><span>连接概览</span></button>
-   <button data-page="channels"><span data-icon="chart"></span><span>信道分析</span></button>
-   <button data-page="networks"><span data-icon="radar"></span><span>附近网络</span></button>
-   <button data-page="roaming" class="nav-secondary"><span data-icon="roam"></span><span>漫游测试</span></button>
-   <button data-page="professional"><span data-icon="shield"></span><span>专业工具</span></button>
+  <a href="#overview" data-page="overview" class="brand"><span class="brand-icon" data-icon="wifi"></span><span><bdi data-i18n="app.name"></bdi><small data-i18n="app.tagline"></small></span></a>
+  <div class="nav-label" data-i18n="nav.myWifi"></div>
+  <nav data-i18n-aria="nav.main">
+   <button data-page="overview" class="active"><span data-icon="grid"></span><span data-i18n="nav.overview"></span></button>
+   <button data-page="channels"><span data-icon="chart"></span><span data-i18n="nav.channels"></span></button>
+   <button data-page="networks"><span data-icon="radar"></span><span data-i18n="nav.networks"></span></button>
+   <button data-page="roaming" class="nav-secondary"><span data-icon="roam"></span><span data-i18n="nav.roaming"></span></button>
+   <button data-page="professional"><span data-icon="shield"></span><span data-i18n="nav.tools"></span></button>
   </nav>
-  <div class="sidebar-bottom"><div class="local-note"><span data-icon="shield"></span><div>只在你的设备上<small>本机保存 · 公网查询仅手动发起</small></div></div><button class="settings-link" data-action="settings"><span data-icon="settings"></span>应用设置<span>↗</span></button><div class="version">WiFi 明白 <span>v1.1.5</span></div></div>
+  <div class="sidebar-bottom"><div class="local-note"><span data-icon="shield"></span><div><bdi data-i18n="sidebar.localOnly"></bdi><small data-i18n="sidebar.localNote"></small></div></div><button class="settings-link" data-action="settings"><span data-icon="settings"></span><span data-i18n="settings.title"></span><span>↗</span></button><div class="version"><bdi data-i18n="app.name"></bdi> <span>v1.1.5</span></div></div>
  </aside>
  <main>
-  <header class="topbar"><button class="icon-button topbar-back" data-action="tool-back" aria-label="返回工具箱"><span data-icon="back"></span></button><div class="breadcrumb"><span class="crumb-root">WiFi 明白 <span class="crumb-sep">/</span> </span><b id="crumb">连接概览</b></div><div class="top-actions"><span class="mode-badge" id="mode-badge">正在连接设备</span><button class="icon-button tool-history-button" data-pro-action="tool-history" aria-label="工具历史与项目记录"><span data-icon="history"></span></button><button class="scan-button" id="scan-button" data-action="scan"><span data-icon="refresh"></span><span id="scan-label">刷新扫描</span></button><button class="icon-button" data-action="share" aria-label="导出网络报告"><span data-icon="share"></span></button><button class="icon-button mobile-settings" data-action="settings" aria-label="应用设置"><span data-icon="settings"></span></button></div></header>
-  <section class="page-heading"><div><h1 id="page-title">连接概览</h1><p id="page-subtitle">查看当前连接的信号、速率与信道。</p></div></section>
+  <header class="topbar"><button class="icon-button topbar-back" data-action="tool-back" data-i18n-aria="nav.backToToolbox"><span data-icon="back"></span></button><div class="breadcrumb"><span class="crumb-root"><bdi data-i18n="app.name"></bdi> <span class="crumb-sep">/</span> </span><b id="crumb" data-i18n="nav.overview"></b></div><div class="top-actions"><span class="mode-badge" id="mode-badge" data-i18n="badge.connecting"></span><button class="icon-button tool-history-button" data-pro-action="tool-history" data-i18n-aria="topbar.history"><span data-icon="history"></span></button><button class="scan-button" id="scan-button" data-action="scan"><span data-icon="refresh"></span><span id="scan-label" data-i18n="scan.refresh"></span></button><button class="icon-button" data-action="share" data-i18n-aria="export.reportTitle"><span data-icon="share"></span></button><button class="icon-button mobile-settings" data-action="settings" data-i18n-aria="settings.title"><span data-icon="settings"></span></button></div></header>
+  <section class="page-heading"><div><h1 id="page-title" data-i18n="nav.overview"></h1><p id="page-subtitle" data-i18n="page.overviewSubtitle"></p></div></section>
   <div id="status-banner" role="status"></div>
   <div id="content"></div>
-  <footer class="page-footer"><span><i class="dot"></i> <span id="update-time">等待读取网络</span></span></footer>
+  <footer class="page-footer"><span><i class="dot"></i> <span id="update-time" data-i18n="footer.waiting"></span></span></footer>
  </main>
 </div>
-<dialog id="sheet"><div class="sheet-top"><button class="icon-button" data-action="close" aria-label="关闭弹窗">✕</button></div><div id="sheet-body"></div></dialog>
+<dialog id="sheet"><div class="sheet-top"><button class="icon-button" data-action="close" data-i18n-aria="sheet.close">✕</button></div><div id="sheet-body"></div></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 </body></html>
