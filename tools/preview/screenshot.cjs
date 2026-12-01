@@ -15,9 +15,27 @@ const http=require('http'),fs=require('fs'),path=require('path');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const dir=path.resolve(process.argv[2]||'build/preview'),shots=path.resolve(process.argv[3]||path.join(dir,'shots')),filter=process.argv[4]||'';
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.woff2':'font/woff2','.png':'image/png','.svg':'image/svg+xml'};
-const views=[],I18N=filter==='i18n',FIXES=filter==='fixes';
+const views=[],I18N=filter==='i18n',FIXES=filter==='fixes',RESTYLE=filter==='restyle';
 // PREVIEW_SIZE=360x800 shoots the standard set at another viewport (the test phone renders 360 CSS px wide).
 const [SW,SH]=(process.env.PREVIEW_SIZE||'390x844').split('x').map(Number);
+if(RESTYLE){
+ // The data-dashboard restyle: every page, the sheets and ten tools, light and dark, at the test phone's 360x800 and at
+ // 390x844, in Simplified Chinese; overview, channels, toolbox and Ping in English, German and Russian.
+ const open=sel=>`(()=>{const b=document.querySelector(${JSON.stringify(sel)});if(b)b.click();})()`;
+ const pages=[['overview',''],['overview-fair','',null,'fair'],['overview-weak','',null,'weak'],['overview-none','',null,'none'],
+  ['channels-5','&page=channels&band=5'],['channels-24','&page=channels&band=2.4'],['channels-6','&page=channels&band=6'],
+  ['networks','&page=networks'],['toolbox','&page=professional&history=1'],['tool-history','&page=professional&history=1',open('.tool-history-button')],
+  ['reports','&page=professional',open('[data-pro-action="reports-center"]')],['roaming','&page=roaming'],['glossary','&page=learn'],
+  ['sheet-details','&sheet=details'],['sheet-settings','&sheet=settings'],['sheet-help','&sheet=help'],['sheet-export','&sheet=export'],
+  ['picker-speedtest','&page=professional&tool=speedtest',open('#content .picker-button')],
+  ['confirm','&page=professional',"(()=>{WifiUI.confirm(WifiI18n.t('suite.deleteConfirm'),{confirm:WifiI18n.t('common.confirmDelete'),danger:true});})()"]];
+ for(const t of ['ping','speedtest','health','subnet','trace','ssh','discovery','cameras','poe','interference','wifiview','coverage'])pages.push(['tool-'+t,'&page=professional&tool='+t+'&run=1'+(t==='ping'?'&series=long':'')]);
+ for(const [w,h] of [[360,800],[390,844]])for(const theme of ['light','dark'])for(const [name,extra,act,signal] of pages)
+  views.push({name:`restyle/${w}x${h}/${name}-${theme}`,q:`signal=${signal||'good'}&lang=zh-CN&theme=${theme}${extra}`,act,w,h,full:!/^(sheet|picker|confirm)/.test(name)});
+ for(const lang of ['en','de','ru'])for(const [name,extra] of [['overview',''],['channels','&page=channels&band=5'],['toolbox','&page=professional'],['tool-ping','&page=professional&tool=ping&run=1']])
+  views.push({name:`restyle/lang/${lang}/${name}`,q:`signal=good&theme=light&lang=${lang}${extra}`,w:360,h:800,full:true});
+}
+else
 if(FIXES){
  // Device fixes: every sheet centred, the in-app pickers, the vendor rows and the 6 GHz chart, at both phone sizes.
  const open=sel=>`(()=>{const b=document.querySelector(${JSON.stringify(sel)});if(!b)throw Error('missing ${sel.replace(/'/g,'')}');b.click();})()`;
@@ -71,12 +89,12 @@ for(const theme of ['light','dark']){
   {name:'details-sheet'+t,q:q+'&sheet=details'},
   {name:'settings'+t,q:q+'&sheet=settings'});
 }
-if(!I18N&&!FIXES)views.push({name:'wide-overview-light',q:'signal=good&theme=light',w:1280,h:860},{name:'wide-toolbox-light',q:'signal=good&theme=light&page=professional',w:1280,h:860},{name:'wide-tool-ping-light',q:'signal=good&theme=light&page=professional&tool=ping&run=1',w:1280,h:860},{name:'wide-networks-light',q:'signal=good&theme=light&page=networks',w:1280,h:860});
+if(!I18N&&!FIXES&&!RESTYLE)views.push({name:'wide-overview-light',q:'signal=good&theme=light',w:1280,h:860},{name:'wide-toolbox-light',q:'signal=good&theme=light&page=professional',w:1280,h:860},{name:'wide-tool-ping-light',q:'signal=good&theme=light&page=professional&tool=ping&run=1',w:1280,h:860},{name:'wide-networks-light',q:'signal=good&theme=light&page=networks',w:1280,h:860});
 const server=http.createServer((req,res)=>{const p=path.join(dir,decodeURIComponent(new URL(req.url,'http://x').pathname));if(!p.startsWith(dir)||!fs.existsSync(p)||fs.statSync(p).isDirectory()){res.writeHead(404);res.end();return;}res.writeHead(200,{'content-type':types[path.extname(p)]||'application/octet-stream'});fs.createReadStream(p).pipe(res);});
 server.listen(0,'127.0.0.1',async()=>{
  const port=server.address().port,browser=await chromium.launch();fs.mkdirSync(shots,{recursive:true});
  const errors=[];
- for(const v of views.filter(v=>I18N||(FIXES?v.name.includes(process.env.PREVIEW_ONLY||''):v.name.includes(filter)))){
+ for(const v of views.filter(v=>I18N||RESTYLE&&v.name.includes(process.env.PREVIEW_ONLY||'')||!RESTYLE&&(FIXES?v.name.includes(process.env.PREVIEW_ONLY||''):v.name.includes(filter)))){
   const page=await browser.newPage({viewport:{width:v.w||SW,height:v.h||SH},deviceScaleFactor:2});
   page.on('pageerror',e=>errors.push(v.name+': '+e.message));page.on('console',m=>{if(m.type()==='error')errors.push(v.name+': '+m.text());});
   await page.clock.setFixedTime(new Date('2026-12-01T09:41:00'));
@@ -87,7 +105,7 @@ server.listen(0,'127.0.0.1',async()=>{
   await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(200);
   if(v.element){await page.addStyleTag({content:'.sidebar{display:none!important}'});await page.locator(v.element).first().screenshot({path:path.join(shots,v.name+'.png')});}
   else await page.screenshot({path:path.join(shots,v.name+'.png')});
-  if(v.full){await page.addStyleTag({content:'.sidebar{display:none!important}main{padding-bottom:24px!important}.topbar{position:static!important}'});await page.waitForTimeout(100);await page.screenshot({path:path.join(shots,v.name+'-full.png'),fullPage:true});}
+  if(v.full){await page.addStyleTag({content:'.sidebar{display:none!important}main{padding-bottom:24px!important}.topbar{position:static!important}.dock{position:static!important;box-shadow:none!important;border:0!important;background:none!important;padding:0!important}body:after{display:none!important}'});await page.waitForTimeout(100);await page.screenshot({path:path.join(shots,v.name+'-full.png'),fullPage:true});}
   await page.close();
  }
  await browser.close();server.close();

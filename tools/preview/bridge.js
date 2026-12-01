@@ -1,7 +1,8 @@
 /* Dev-only mock of the Android bridge for the browser preview. Never packaged into the APK.
    Query parameters: signal=good|fair|weak|none  theme=light|dark  page=overview|channels|networks|professional|roaming|learn
    band=2.4|5|6 (channels)  filter=all|2.4|5|6 and q=<search> (networks)  history=1 (seed tool history)
-   tool=<tool id> and run=1 (open a tool and simulate a result)  series=long (Ping: 24 probes, one timeout)
+   click=<CSS selector> (press it after load)
+   tool=<tool id> and run=1 (open a tool and simulate a result: ping, health, subnet, poe, trace, ssh, speedtest, discovery, cameras)  series=long (Ping: 24 probes, one timeout)
    sheet=details|settings|export|help  bssid=<BSSID> (details: open this network)
    vendors=1 (add a CPE whose prefix is in no registry, and a ZTE hotspot)  scan=refused (Android refuses every scan)
    lang=system|zh-CN|zh-TW|en|ja|ko|tr|ru|de (stored like the in-app language choice)
@@ -101,6 +102,8 @@
    if(sheet==='export'){var e=document.querySelector('[data-action="share"]');if(e)e.click();}
    if(sheet==='help'){var h=document.querySelector('#content [data-help]');if(h)h.click();}
    if(sheet==='settings'){var g=document.querySelector('.mobile-settings');if(g)g.click();}
+   // click=<selector>: press one control after load (compare.html opens the speed-test picker this way).
+   if(q.get('click')){var c=document.querySelector(q.get('click'));if(c)setTimeout(function(){c.click();},tool?120:0);}
   },0);
  });
 
@@ -110,6 +113,8 @@
   if(id==='ping'){var series=q.get('series')==='long'?[3.4,2.9,3.1,4.6,3.0,2.8,3.3,5.9,3.2,null,3.6,3.1,2.9,3.8,7.4,3.5,3.0,3.2,4.1,3.3,2.9,3.4,3.1,3.6]:[3.1,2.8,null,4.2,3,2.7];suite({type:'start',id:'p',kind:'ping',target:gw,total:series.length>10?100:10});series.forEach(function(ms,i){suite(ms===null?{type:'row',id:'p',index:i+1,sent:true,status:'timeout',ip:gw,bytes:32}:{type:'row',id:'p',index:i+1,sent:true,status:'ok',ms:ms,ip:gw,bytes:32});});}
   else if(id==='health'){suite({type:'start',id:'h',kind:'health',target:gw});[3.2,2.9,4.1,3.5,3.0].forEach(function(ms,i){suite({type:'row',id:'h',stage:'gateway',index:i+1,sent:true,status:'ok',ms:ms,ip:gw});});suite({type:'row',id:'h',stage:'dns',status:'ok',ms:18});suite({type:'row',id:'h',stage:'web',status:'ok',ms:142});suite({type:'done',id:'h',completed:true,reason:'体检完成'});}
   else if(id==='subnet')click('[data-pro-action="calculate"]');
+  else if(id==='speedtest'){suite({type:'start',id:'sp',kind:'speed',target:'192.168.1.10'});suite({type:'row',id:'sp',stage:'up',status:'ok',mbps:412.6});suite({type:'row',id:'sp',stage:'down',status:'ok',mbps:538.2});suite({type:'done',id:'sp',completed:true,reason:'OK'});}
+  else if(id==='discovery'||id==='cameras'){pro({type:'start',id:'d',kind:id,target:'192.168.1.0/24',total:254});[['192.168.1.1','OpenWrt.lan','HTTP 80 · SSH 22'],['192.168.1.20','MacBook-Pro.lan',''],['192.168.1.35','chuangmi-camera.lan','RTSP 554'],['192.168.1.52','android-7f3a.lan','']].forEach(function(r){pro({type:'row',id:'d',ip:r[0],alive:true,name:r[1],hostname:r[1],service:r[2],ports:r[2]?[r[2]]:[]});});pro({type:'row',id:'d',stage:'progress',checked:254});pro({type:'done',id:'d',reason:'OK'});}
   else if(id==='poe'){click('[data-suite-action="add-device"]');setTimeout(function(){click('[data-suite-action="run"]');},30);}
   else if(id==='trace'){pro({type:'start',id:'t',kind:'trace',target:'223.5.5.5',total:30});[[1,gw,'hop',2.1],[2,'100.64.0.1','hop',6.4],[3,null,'timeout',null],[4,'202.97.12.5','hop',11.8],[5,'223.5.5.5','reached',12.3]].forEach(function(r){pro({type:'row',id:'t',ttl:r[0],ip:r[1],status:r[2],ms:r[3]});});pro({type:'done',id:'t',reason:'已到达目标'});}
   else if(id==='ssh'){pro({type:'start',id:'s',kind:'ssh',target:gw,total:1});['Welcome to OpenWrt 23.05\r\n','root@OpenWrt:~# uptime\r\n',' 21:04:11 up 12 days,  3:41,  load average: 0.08, 0.05, 0.01\r\n','root@OpenWrt:~# '].forEach(function(t){pro({type:'row',id:'s',text:t});});}
