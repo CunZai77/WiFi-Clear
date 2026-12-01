@@ -3,15 +3,15 @@
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.WifiCore = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function() {
-  'use strict';
+  'use strict';const I18N=typeof WifiI18n!=='undefined'?WifiI18n:require('./i18n.js'),T=I18N.t;
   const validRssi = r => Number.isFinite(r) && r >= -110 && r <= -10;
   function quality(rssi) {
-    if (!validRssi(rssi)) return {label:'待获取',tone:'muted',hint:'连接 Wi-Fi 后查看信号',percent:0};
-    if(rssi >= -50) return {label:'很强',tone:'green',hint:'信号余量充足，适合近距离使用',percent:100};
-    if(rssi >= -60) return {label:'良好',tone:'green',hint:'信号不错，日常使用更从容',percent:80};
-    if(rssi >= -70) return {label:'一般',tone:'amber',hint:'隔墙或距离较远，可试着靠近路由器',percent:58};
-    if(rssi >= -80) return {label:'偏弱',tone:'amber',hint:'建议靠近路由器，或尝试 2.4 GHz',percent:34};
-    return {label:'很弱',tone:'red',hint:'连接可能不稳定，建议调整位置',percent:12};
+    if (!validRssi(rssi)) return {label:T('common.pending'),tone:'muted',hint:T('overview.connectToSee'),percent:0};
+    if(rssi >= -50) return {label:T('tier.veryStrong'),tone:'green',hint:T('core.hint.veryStrong'),percent:100};
+    if(rssi >= -60) return {label:T('tier.good'),tone:'green',hint:T('core.hint.good'),percent:80};
+    if(rssi >= -70) return {label:T('tier.fair'),tone:'amber',hint:T('core.hint.fair'),percent:58};
+    if(rssi >= -80) return {label:T('tier.weak'),tone:'amber',hint:T('core.hint.weak'),percent:34};
+    return {label:T('tier.veryWeak'),tone:'red',hint:T('core.hint.veryWeak'),percent:12};
   }
   function band(f) { return f >= 5925 && f <= 7125 ? '6' : f >= 4900 && f < 5925 ? '5' : f >= 2400 && f < 2500 ? '2.4' : null; }
   function channel(f) {
@@ -27,12 +27,12 @@
   function security(cap='') {
     if(/SAE/.test(cap)&&/PSK/.test(cap)) return 'WPA2 / WPA3';
     if(/SAE/.test(cap)) return 'WPA3';
-    if(/OWE/.test(cap)) return '增强开放';
-    if(/EAP/.test(cap)) return '企业认证';
+    if(/OWE/.test(cap)) return T('core.enhancedOpen');
+    if(/EAP/.test(cap)) return T('core.enterprise');
     if(/WPA2|RSN/.test(cap)) return 'WPA2';
     if(/WPA/.test(cap)) return 'WPA';
-    if(/WEP/.test(cap)) return 'WEP（较旧）';
-    return '开放网络';
+    if(/WEP/.test(cap)) return T('core.wepOld');
+    return T('core.open');
   }
   function validMac(value) {
     const s=String(value||'').toLowerCase();
@@ -42,7 +42,7 @@
   // Android may report primary 80/160 MHz in center0 and the full 160/320 in center1.
   // Read operation IEs first, while retaining the raw fields for diagnostic exports.
   function geometry(n={}) {
-    const b=band(n.frequency),out={width:n.width,center0:n.center0,center1:n.center1,source:'系统扫描'};
+    const b=band(n.frequency),out={width:n.width,center0:n.center0,center1:n.center1,source:T('core.systemScan')};
     const get=(id,ext)=>{const h=(n.ies||[]).find(e=>e.id===id&&(ext===undefined||e.ext===ext))?.hex;return typeof h==='string'&&/^(?:[0-9a-f]{2})+$/i.test(h)?h.match(/../g).map(x=>parseInt(x,16)):[];};
     const cf=ch=>ch>0&&b?freq(ch,b):null;
     const apply=(w,c0,c1,source,bitmap=null)=>{
@@ -96,7 +96,7 @@
       return {channel:ch,score:overlapScore(f,known,excludeBssid),neighborCount:overlapping.length,strongCount:overlapping.filter(n=>n.rssi>=-67).length,strongestRssi};
     }).sort((a,b)=>a.score-b.score||Number(b.channel===currentChannel)-Number(a.channel===currentChannel)||a.channel-b.channel);
   }
-  function standard(n) {return ({1:'Wi-Fi 传统制式',4:'Wi-Fi 4',5:'Wi-Fi 5',6:'Wi-Fi 6',7:'WiGig',8:'Wi-Fi 7'})[n] || '设备未提供';}
+  function standard(n) {return ({1:T('core.legacyWifi'),4:'Wi-Fi 4',5:'Wi-Fi 5',6:'Wi-Fi 6',7:'WiGig',8:'Wi-Fi 7'})[n] || T('core.notProvided');}
   function escape(s) {return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
   return {validRssi,validMac,geometry,quality,band,channel,freq,security,spans,overlapScore,recommendations,standard,escape};
 });

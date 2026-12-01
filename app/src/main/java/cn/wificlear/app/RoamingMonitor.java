@@ -53,31 +53,31 @@ final class RoamingMonitor {
     }
     // Called on the activity thread. Numeric-only input avoids DNS and shell interpretation.
     void start(String target,int interval) throws Exception {
-        if(running)throw new IllegalStateException("已有测试在运行");
-        byte[] raw=RoamPacket.address(target);if(raw==null)throw new IllegalArgumentException("请输入单个有效 IPv4 地址，例如路由器网关");
-        if(interval!=1000&&interval!=2000&&interval!=5000)throw new IllegalArgumentException("请选择 1、2 或 5 秒探测间隔");
+        if(running)throw new IllegalStateException(L10n.s(R.string.test_running));
+        byte[] raw=RoamPacket.address(target);if(raw==null)throw new IllegalArgumentException(L10n.s(R.string.roam_target));
+        if(interval!=1000&&interval!=2000&&interval!=5000)throw new IllegalArgumentException(L10n.s(R.string.roam_interval));
         started=SystemClock.elapsedRealtime();JSONObject first=sample();
-        if(!first.optBoolean("connected")||!RadioDetails.validMac(first.optString("bssid"))||first.optString("ssid").isEmpty())throw new IllegalStateException("请先连接 Wi-Fi，并开启精确位置权限和位置服务以读取热点标识");
+        if(!first.optBoolean("connected")||!RadioDetails.validMac(first.optString("bssid"))||first.optString("ssid").isEmpty())throw new IllegalStateException(L10n.s(R.string.roam_need_wifi));
         InetAddress destination=InetAddress.getByAddress(raw);
         nonce=new SecureRandom().nextLong();sequence.set(0);id=Long.toHexString(nonce);running=true;final int token=++generation;
         JSONObject begin=new JSONObject();begin.put("type","start");begin.put("id",id);begin.put("target",target);begin.put("interval",interval);begin.put("wallTime",System.currentTimeMillis());begin.put("sample",first);listener.event(begin);
         pool=Executors.newScheduledThreadPool(2);
         pool.scheduleWithFixedDelay(()->{
             if(!active(token))return;
-            try{JSONObject event=sample();event.put("type","sample");event.put("id",id);emit(event,token);}catch(Exception e){main.post(()->{if(active(token))stop("读取连接信息失败，测试已停止");});}
+            try{JSONObject event=sample();event.put("type","sample");event.put("id",id);emit(event,token);}catch(Exception e){main.post(()->{if(active(token))stop(L10n.s(R.string.roam_read_failed));});}
         },0,250,TimeUnit.MILLISECONDS);
         pool.scheduleAtFixedRate(()->probe(destination,token),0,interval,TimeUnit.MILLISECONDS);
-        main.postDelayed(()->{if(active(token))stop("已达到 10 分钟，测试自动结束");},600000);
+        main.postDelayed(()->{if(active(token))stop(L10n.s(R.string.roam_limit));},600000);
     }
     private boolean active(int token){return running&&generation==token;}
     private void emit(JSONObject event,int token){main.post(()->{if(active(token))listener.event(event);});}
     private void probe(InetAddress target,int token){
         if(!active(token))return;
         FileDescriptor fd=null;boolean sent=false;long start=SystemClock.elapsedRealtime();JSONObject result=new JSONObject();
-        String status="error",detail="探测执行失败";double rtt=0;
+        String status="error",detail=L10n.s(R.string.probe_failed);double rtt=0;
         try{
             Network n=network();
-            if(n==null){status="no_wifi";detail="Wi-Fi 暂时断开或存在多条待识别的 Wi-Fi；未发送";}
+            if(n==null){status="no_wifi";detail=L10n.s(R.string.roam_no_wifi);}
             else{
                 fd=Os.socket(AF_INET,SOCK_DGRAM,IPPROTO_ICMP);
                 n.bindSocket(fd); // Never falls back to cellular/default route.
@@ -86,7 +86,7 @@ final class RoamingMonitor {
                 long sentNs=SystemClock.elapsedRealtimeNanos();
                 Os.sendto(fd,request,0,request.length,0,target,0);sent=true;
                 int localId=((InetSocketAddress)Os.getsockname(fd)).getPort();
-                long deadline=SystemClock.elapsedRealtime()+800;status="timeout";detail="800 ms 内未收到匹配的 ICMP 回复";
+                long deadline=SystemClock.elapsedRealtime()+800;status="timeout";detail=L10n.s(R.string.roam_no_reply);
                 while(active(token)&&SystemClock.elapsedRealtime()<deadline){
                     InetSocketAddress from=new InetSocketAddress(0);
                     try{int size=Os.recvfrom(fd,reply,0,reply.length,0,from);
@@ -94,7 +94,7 @@ final class RoamingMonitor {
                     }catch(ErrnoException e){if(e.errno!=EAGAIN&&e.errno!=EINTR)throw e;}
                 }
             }
-        }catch(Exception e){status="error";detail="ICMP 探测错误："+(e instanceof ErrnoException?Os.strerror(((ErrnoException)e).errno):e.getClass().getSimpleName());}
+        }catch(Exception e){status="error";detail=L10n.s(R.string.icmp_error,e instanceof ErrnoException?Os.strerror(((ErrnoException)e).errno):e.getClass().getSimpleName());}
         finally{if(fd!=null)try{Os.close(fd);}catch(Exception ignored){}}
         if(!active(token))return;
         try{result.put("type","probe");result.put("id",id);result.put("t",start-started);result.put("end",SystemClock.elapsedRealtime()-started);result.put("sent",sent);result.put("status",status);result.put("detail",detail);if(status.equals("ok"))result.put("rtt",Math.round(rtt*10)/10.0);emit(result,token);}catch(JSONException ignored){}

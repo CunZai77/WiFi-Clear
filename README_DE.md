@@ -26,7 +26,7 @@ Die Ansichten zeigen Beispieldaten. Netzwerknamen, Adressen und Messwerte sind f
 
 [**Download · WiFi-Clear-1.1.5.apk**](https://github.com/CunZai77/WiFi-Clear/releases/download/v1.1.5/WiFi-Clear-1.1.5.apk)
 
-Die signierte APK läuft ab Android 8.0. Die App-Oberfläche ist auf vereinfachtem Chinesisch. Für AR-Messungen sind ein kompatibles Gerät und Google Play Services for AR erforderlich.
+Die signierte APK läuft ab Android 8.0. Die App-Oberfläche folgt der Sprache des Handys: 简体中文, 繁體中文, English, 日本語, 한국어, Türkçe, Русский oder Deutsch, bei anderen Sprachen Englisch; in den Einstellungen lässt sie sich ändern. Für AR-Messungen sind ein kompatibles Gerät und Google Play Services for AR erforderlich.
 
 <a id="start"></a>
 

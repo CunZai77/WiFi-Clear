@@ -14,7 +14,8 @@ iframe{width:390px;height:844px;border:1px solid var(--line);border-radius:28px;
 <header><h1>WiFi 明白 · Flexoki 改版预览</h1>
 <p>这里运行的是真实的界面代码，数据来自浏览器里的模拟网络（12 个热点，手机连接 5 GHz 的 Home_5G）。不是 APK，系统状态栏和手势不在预览范围内。</p>
 <p>每个画面都可单独打开：<code>app/index.html?signal=good|fair|weak|none&amp;theme=light|dark&amp;page=overview|channels|networks|professional|roaming|learn&amp;band=2.4|5|6</code>；附近网络可加 <code>filter=5&amp;q=home</code>；工具可加 <code>tool=ping|subnet|poe|health|ssh|trace&amp;run=1</code>；<code>history=1</code> 预置工具历史；<code>sheet=details|settings</code> 打开弹窗。</p>
-<p><a href="#compare">跳到改版前后对比</a></p></header>
+<p>界面语言 · Interface language：<select id="lang-pick" aria-label="Interface language"><option value="">跟随浏览器 · Browser</option><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option><option value="en">English</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="tr">Türkçe</option><option value="ru">Русский</option><option value="de">Deutsch</option></select> 每个画面加 <code>lang=</code>；<code>syslang=</code> 模拟手机语言列表。</p>
+<p><a href="#languages">跳到多语言截图</a> · <a href="#compare">跳到改版前后对比</a></p></header>
 <div class="grid" id="grid"></div>
 <script>
 var views=[
@@ -42,11 +43,25 @@ var views=[
  ['详情弹窗','signal=good&theme=light&sheet=details'],
  ['设置 · 深色','signal=good&theme=dark&sheet=settings']
 ];
-var grid=document.getElementById('grid');
+var grid=document.getElementById('grid'),pick=document.getElementById('lang-pick');
+try{pick.value=new URLSearchParams(location.search).get('lang')||'';}catch(e){}
+function langQuery(){return pick.value?'&lang='+pick.value:'';}
+pick.addEventListener('change',function(){document.querySelectorAll('#grid iframe').forEach(function(i){i.src='app/index.html?'+i.dataset.q+langQuery();});document.querySelectorAll('#grid figcaption a').forEach(function(a,k){a.href='app/index.html?'+views[k][1]+langQuery();});showLanguage(pick.value||'en');});
 views.forEach(function(v){var f=document.createElement('figure'),c=document.createElement('figcaption'),a=document.createElement('a'),i=document.createElement('iframe');
- c.textContent=v[0];a.href='app/index.html?'+v[1];a.textContent='单独打开';a.target='_blank';c.appendChild(a);
- i.src='app/index.html?'+v[1];i.title=v[0];i.loading='lazy';f.appendChild(c);f.appendChild(i);grid.appendChild(f);});
+ c.textContent=v[0];a.href='app/index.html?'+v[1]+langQuery();a.textContent='单独打开';a.target='_blank';c.appendChild(a);
+ i.src='app/index.html?'+v[1]+langQuery();i.title=v[0];i.dataset.q=v[1];i.loading='lazy';f.appendChild(c);f.appendChild(i);grid.appendChild(f);});
 </script>
+<section id="languages" class="compare">
+<header><h1>多语言截图 · Languages</h1><p>390×844，每种语言：概览、信道、附近网络、工具箱、Ping、详情弹窗、设置；英文另有深色。由 <code>tools/preview/screenshot.cjs … i18n</code> 生成到 <code>shots/i18n/&lt;lang&gt;/</code>。</p>
+<p id="lang-tabs"></p></header><div id="lang-shots" class="lang-shots"></div></section>
+<style>.lang-shots{display:flex;flex-wrap:wrap;gap:12px}.lang-shots figure{margin:0}.lang-shots img{width:260px;border:1px solid var(--line);border-radius:16px;display:block}#lang-tabs button{font:inherit;margin:0 6px 6px 0;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}#lang-tabs button[aria-pressed=true]{border-color:var(--ink)}</style>
+<script>
+var LANGS=[['zh-CN','简体中文'],['zh-TW','繁體中文'],['en','English'],['ja','日本語'],['ko','한국어'],['tr','Türkçe'],['ru','Русский'],['de','Deutsch']],SHOTS=['overview','channels','networks','toolbox','tool-ping','details','settings'];
+function showLanguage(code){var box=document.getElementById('lang-shots');box.innerHTML='';document.querySelectorAll('#lang-tabs button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.lang===code));});
+ SHOTS.concat(code==='en'?['overview-dark','channels-dark','toolbox-dark','settings-dark']:[]).forEach(function(n){var f=document.createElement('figure'),c=document.createElement('figcaption'),a=document.createElement('a'),i=document.createElement('img');c.textContent=n;i.src='shots/i18n/'+code+'/'+n+'.png';i.alt=code+' '+n;i.loading='lazy';a.href=i.src;a.target='_blank';a.appendChild(i);f.appendChild(c);f.appendChild(a);box.appendChild(f);});}
+LANGS.forEach(function(l){var b=document.createElement('button');b.type='button';b.dataset.lang=l[0];b.lang=l[0];b.textContent=l[1];b.onclick=function(){showLanguage(l[0]);};document.getElementById('lang-tabs').appendChild(b);});
+showLanguage(pick.value||'en');
+</script></section>
 <section id="compare" class="compare">
 <header><h1>改版前后对比</h1><p>左：改版前（main，合并 #1 之后、本轮修改之前）· 右：改版后。截图为 390×844 手机画面；“整页”为隐藏底部导航后的完整页面。</p></header>
 <div id="pairs"></div></section>

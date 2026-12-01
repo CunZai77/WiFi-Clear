@@ -12,6 +12,6 @@ t('trace bounds and segment breaks',()=>{assert(g.includes('points.size() - 180'
 t('real camera is full viewport with inset-aware overlays',()=>{assert(s.includes('root.addView(gl,new FrameLayout.LayoutParams(-1,-1))'));assert(s.includes('getSystemWindowInsetTop()'));assert(s.includes('getSystemWindowInsetBottom()'));});
 t('no automatic sampling or synthetic positions in calibration',()=>{const a=s.slice(s.indexOf('private void calibrated('),s.indexOf('private void updateCard'));assert(!a.includes('startRequested=true'));assert(!a.includes('running=true'));assert(a.includes('anchor=next'));});
 t('pause clears renderer-written state after join',()=>{const a=s.slice(s.indexOf('private void pauseAR()'),s.indexOf('private void disposeSession()'));assert(a.indexOf('gl.onPause()')<a.indexOf('frameReady=false'));assert(a.indexOf('track.pause()')<a.indexOf('gl.onPause()'));});
-t('report names actual sampling policy and no throughput confusion',()=>{assert(s.includes('sampleSpacingMetres'));assert(s.includes('distance / BSSID change'));assert(s.includes('协商速率 · 非测速'));});
-t('calibration feedback posted immediately',()=>assert(s.includes('status.setText("成功校准 · 点击开始测试");controls();')));
+t('report names actual sampling policy and no throughput confusion',()=>{assert(s.includes('sampleSpacingMetres'));assert(s.includes('distance / BSSID change'));assert(s.includes('L10n.s(R.string.sv_rate_label)'));assert.equal(require('./native-strings.cjs').zh().sv_rate_label,'协商速率 · 非测速');});
+t('calibration feedback posted immediately',()=>{assert(s.includes('status.setText(L10n.s(R.string.sv_calibrated));controls();'));assert.equal(require('./native-strings.cjs').zh().sv_calibrated,'成功校准 · 点击开始测试');});
 console.log(`AR_PARITY_GUARD_TESTS_OK ${count}/${count}`);

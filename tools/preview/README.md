@@ -15,6 +15,8 @@ Serve the output folder over HTTP (the page's CSP blocks `file://` scripts), for
 | `page` | `overview`, `channels`, `networks`, `professional` |
 | `band` | `2.4`, `5`, `6` (channel page) |
 | `series` | `long`: with `tool=ping&run=1`, a 24-probe Ping series with one timeout |
+| `lang` | `system`, `zh-CN`, `zh-TW`, `en`, `ja`, `ko`, `tr`, `ru`, `de` (stored like the in-app language choice) |
+| `syslang` | comma-separated BCP 47 tags standing in for the phone's language list, e.g. `zh-Hant-HK,en`; default: the browser's languages |
 
 Only the calls Overview and Channels need are mocked (`refresh`, `scan`, appearance). Professional tools, roaming, survey and export calls are logged no-ops.
 

@@ -26,7 +26,7 @@ Ekran görüntüleri örnek verilerle hazırlanmıştır. Ağ adları, adresler 
 
 [**İndir · WiFi-Clear-1.1.5.apk**](https://github.com/CunZai77/WiFi-Clear/releases/download/v1.1.5/WiFi-Clear-1.1.5.apk)
 
-İmzalı APK Android 8.0 ve sonraki sürümlerde çalışır. Uygulama arayüzü basitleştirilmiş Çince kullanır. AR ölçümleri için uyumlu bir telefon ve Google Play Services for AR gerekir.
+İmzalı APK Android 8.0 ve sonraki sürümlerde çalışır. Uygulama arayüzü telefonun dilini izler: 简体中文, 繁體中文, English, 日本語, 한국어, Türkçe, Русский veya Deutsch; diğer dillerde İngilizce gösterilir ve dili Ayarlar'dan değiştirebilirsiniz. AR ölçümleri için uyumlu bir telefon ve Google Play Services for AR gerekir.
 
 <a id="start"></a>
 

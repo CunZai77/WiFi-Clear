@@ -44,9 +44,9 @@ final class RadioDetails {
         String hex=bssid.replace(":","").toUpperCase(Locale.ROOT);
         if(!hex.matches("[0-9A-F]{12}")||hex.equals("020000000000"))return;
         out.put("oui",bssid.substring(0,8).replace(':','-').toUpperCase(Locale.ROOT));
-        if((Integer.parseInt(hex.substring(0,2),16)&2)!=0){out.put("manufacturer","本地管理地址，厂商未判定");return;}
+        if((Integer.parseInt(hex.substring(0,2),16)&2)!=0){out.put("manufacturer",L10n.s(R.string.local_admin_vendor));return;}
         String name="";for(int len:new int[]{9,7,6}){name=vendors.optString(hex.substring(0,len),"");if(!name.isEmpty())break;}
-        out.put("manufacturer",name.isEmpty()?"离线厂商库未收录":name);
+        out.put("manufacturer",name.isEmpty()?L10n.s(R.string.not_in_oui):name);
     }
     static JSONArray elements(List<ScanResult.InformationElement> list)throws JSONException{
         JSONArray result=new JSONArray();if(list==null)return result;
@@ -67,7 +67,7 @@ final class RadioDetails {
             int band=l.getBand();j.put("band",band==1?"2.4":band==2?"5":band==8?"6":"");
             if(l.getChannel()>0)j.put("channel",l.getChannel());
             if(live){
-                int state=l.getState();String name=state==MloLink.MLO_LINK_STATE_ACTIVE?"活跃":state==MloLink.MLO_LINK_STATE_IDLE?"已关联·空闲":state==MloLink.MLO_LINK_STATE_UNASSOCIATED?"未关联":"状态未提供";
+                int state=l.getState();String name=state==MloLink.MLO_LINK_STATE_ACTIVE?L10n.s(R.string.mlo_active):state==MloLink.MLO_LINK_STATE_IDLE?L10n.s(R.string.mlo_idle):state==MloLink.MLO_LINK_STATE_UNASSOCIATED?L10n.s(R.string.mlo_unassociated):L10n.s(R.string.mlo_state_missing);
                 j.put("state",name);
                 if(Build.VERSION.SDK_INT>=34){
                     int r=l.getRssi();if(r>=-110&&r<=-10)j.put("rssi",r);
@@ -75,7 +75,7 @@ final class RadioDetails {
                     if(l.getTxLinkSpeedMbps()>0)j.put("txSpeed",l.getTxLinkSpeedMbps());
                 }
             }
-            j.put("source",live?"系统连接接口":"系统扫描接口");result.put(j);
+            j.put("source",live?L10n.s(R.string.source_connection):L10n.s(R.string.source_scan));result.put(j);
         }
         return result;
     }

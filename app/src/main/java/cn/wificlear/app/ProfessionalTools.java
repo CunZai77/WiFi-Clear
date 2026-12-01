@@ -27,18 +27,18 @@ final class ProfessionalTools {
     private boolean active(int token){return running&&token==generation;}
     private void emit(JSONObject e,int token){main.post(()->{if(active(token))listener.event(e);});}
     void start(String json)throws Exception{
-        if(running)throw new IllegalStateException("请先停止当前工具测试");
+        if(running)throw new IllegalStateException(L10n.s(R.string.stop_tool_first));
         JSONObject cfg=new JSONObject(json);String kind=cfg.getString("kind"),target=cfg.getString("target");
-        if(!Arrays.asList("ping","ports","trace","publicip","ssh","telnet","discovery","cameras","speedtest","sitecheck").contains(kind))throw new IllegalArgumentException("测试类型有误");
-        if(!Arrays.asList("publicip","speedtest").contains(kind)&&RoamPacket.address(target)==null)throw new IllegalArgumentException("请输入单个有效 IPv4 地址");
-        List<String> hosts=Arrays.asList("publicip","speedtest").contains(kind)?Collections.singletonList(""):ProbeConfig.hosts(target);if(hosts.size()!=1)throw new IllegalArgumentException("此工具请填写单个 IPv4");
+        if(!Arrays.asList("ping","ports","trace","publicip","ssh","telnet","discovery","cameras","speedtest","sitecheck").contains(kind))throw new IllegalArgumentException(L10n.s(R.string.test_type));
+        if(!Arrays.asList("publicip","speedtest").contains(kind)&&RoamPacket.address(target)==null)throw new IllegalArgumentException(L10n.s(R.string.single_ipv4));
+        List<String> hosts=Arrays.asList("publicip","speedtest").contains(kind)?Collections.singletonList(""):ProbeConfig.hosts(target);if(hosts.size()!=1)throw new IllegalArgumentException(L10n.s(R.string.tool_single_ipv4));
         int[] ports=kind.equals("ports")?ProbeConfig.ports(cfg.optString("ports")):new int[0];
-        int timeout=cfg.optInt("timeout",800),count=cfg.optInt("count",5);if(timeout<200||timeout>3000||!Arrays.asList(5,10,20).contains(count))throw new IllegalArgumentException("请检查超时与探测次数");
-        final Network net=network();if(net==null)throw new IllegalStateException("请连接唯一可用的 Wi-Fi 网络；此工具不使用蜂窝或 VPN 网络");
+        int timeout=cfg.optInt("timeout",800),count=cfg.optInt("count",5);if(timeout<200||timeout>3000||!Arrays.asList(5,10,20).contains(count))throw new IllegalArgumentException(L10n.s(R.string.check_timeout_count));
+        final Network net=network();if(net==null)throw new IllegalStateException(L10n.s(R.string.need_single_wifi));
         final String[] discover=Arrays.asList("discovery","cameras").contains(kind)?discoveryHosts(net,target):new String[0];
         currentKind=kind;id=Long.toHexString(new SecureRandom().nextLong());running=true;final int token=++generation;pool=Executors.newSingleThreadExecutor();
         JSONObject start=new JSONObject();start.put("type","start");start.put("id",id);start.put("kind",kind);start.put("target",target);start.put("total",discover.length>0?discover.length:kind.equals("ping")?count:kind.equals("ports")?ports.length:kind.equals("trace")?30:1);listener.event(start);
-        main.postDelayed(()->{if(active(token))stop(kind.equals("publicip")?"公网查询超过 15 秒，已停止":kind.equals("sitecheck")?"逐项检查超过 90 秒，已停止":"已达到 5 分钟，测试停止");},kind.equals("publicip")?15000:kind.equals("sitecheck")?90000:300000);
+        main.postDelayed(()->{if(active(token))stop(kind.equals("publicip")?L10n.s(R.string.publicip_timeout):kind.equals("sitecheck")?L10n.s(R.string.sitecheck_timeout):L10n.s(R.string.limit_5min));},kind.equals("publicip")?15000:kind.equals("sitecheck")?90000:300000);
         pool.submit(()->{
             try{
                 if(kind.equals("ping")){long nonce=new SecureRandom().nextLong();for(int i=1;i<=count&&active(token);i++){JSONObject row=ping(net,hosts.get(0),i,nonce,timeout,token);row.put("index",i);sendRow(row,token);if(i<count&&active(token))Thread.sleep(1000);}}
@@ -49,8 +49,8 @@ final class ProfessionalTools {
                 else if(kind.equals("sitecheck")){siteCheck(net,cfg,count,timeout,token);}
                 else if(discover.length>0){discover(net,target,discover,kind.equals("cameras"),token);}
                 else{TerminalClient client=new TerminalClient();synchronized(this){if(!active(token)){client.close();return;}terminal=client;}try{client.run(kind,net,cfg,text->{try{JSONObject row=new JSONObject();row.put("text",text);row.put("status","terminal");sendRow(row,token);}catch(Exception ignored){}});}finally{client.close();synchronized(this){if(terminal==client)terminal=null;}}}
-                main.post(()->{if(active(token))finish("测试完成");});
-            }catch(TerminalClient.HostKeyRequired key){try{sendRow(new JSONObject().put("status","hostkey").put("fingerprint",key.fingerprint).put("target",target).put("port",cfg.optInt("port",22)),token);}catch(Exception ignored){}main.post(()->{if(active(token))stop("已读取主机指纹，等待确认");});}catch(InterruptedException ignored){}catch(Exception e){String detail=e.getMessage();main.post(()->{if(active(token))stop("测试错误："+(detail==null?e.getClass().getSimpleName():detail.substring(0,Math.min(180,detail.length()))));});}
+                main.post(()->{if(active(token))finish(L10n.s(R.string.test_done));});
+            }catch(TerminalClient.HostKeyRequired key){try{sendRow(new JSONObject().put("status","hostkey").put("fingerprint",key.fingerprint).put("target",target).put("port",cfg.optInt("port",22)),token);}catch(Exception ignored){}main.post(()->{if(active(token))stop(L10n.s(R.string.hostkey_read));});}catch(InterruptedException ignored){}catch(Exception e){String detail=e.getMessage();main.post(()->{if(active(token))stop(L10n.s(R.string.test_error,detail==null?e.getClass().getSimpleName():detail.substring(0,Math.min(180,detail.length()))));});}
         });
     }
     private void sendRow(JSONObject row,int token)throws JSONException{row.put("type","row");row.put("id",id);emit(row,token);}
@@ -59,23 +59,23 @@ final class ProfessionalTools {
         stage("ping",token);long nonce=new SecureRandom().nextLong();
         for(int i=1;i<=count&&active(token);i++){JSONObject r=ping(net,cfg.getString("target"),i,nonce,timeout,token);r.put("index",i);r.put("stage","ping");sendRow(r,token);if(i<count&&active(token))Thread.sleep(1000);}
         if(!active(token))return;String host=cfg.optString("lanServer").trim();
-        if(host.isEmpty()){for(String name:new String[]{"web","speed"})sendRow(new JSONObject().put("stage",name).put("status","skip").put("detail","请配置内网 iPerf3 服务端 IP 与端口"),token);return;}
+        if(host.isEmpty()){for(String name:new String[]{"web","speed"})sendRow(new JSONObject().put("stage",name).put("status","skip").put("detail",L10n.s(R.string.iperf_config)),token);return;}
         // An empty TCP probe to iPerf's control port can interrupt its protocol state.
         // Use the real authenticated-by-protocol session to establish service reachability.
         stage("web",token);JSONObject result;
-        try{LanTarget.require(host);stage("speed",token);result=speed(net,cfg,token);sendRow(new JSONObject().put("stage","web").put("status","ok").put("detail","已与内网 iPerf3 服务建立会话并接收数据 · "+host+":"+cfg.optInt("lanPort",5201)),token);}
+        try{LanTarget.require(host);stage("speed",token);result=speed(net,cfg,token);sendRow(new JSONObject().put("stage","web").put("status","ok").put("detail",L10n.s(R.string.iperf_session,host+":"+cfg.optInt("lanPort",5201))),token);}
         catch(InterruptedException err){throw err;}catch(Exception err){String message=String.valueOf(err.getMessage());sendRow(new JSONObject().put("stage","web").put("status","error").put("detail",message),token);result=new JSONObject().put("status","error").put("detail",message);}
         sendRow(result.put("stage","speed"),token);
     }
     private JSONObject webCheck(Network net,String url,int token)throws Exception{
-        URI uri=new URI(url);if(!"https".equalsIgnoreCase(uri.getScheme())||uri.getHost()==null||uri.getRawUserInfo()!=null||uri.getFragment()!=null)throw new IllegalArgumentException("请输入 HTTPS 网页地址");
+        URI uri=new URI(url);if(!"https".equalsIgnoreCase(uri.getScheme())||uri.getHost()==null||uri.getRawUserInfo()!=null||uri.getFragment()!=null)throw new IllegalArgumentException(L10n.s(R.string.https_url));
         long start=SystemClock.elapsedRealtime();java.net.HttpURLConnection http=(java.net.HttpURLConnection)net.openConnection(uri.toURL());request=http;
         http.setConnectTimeout(5000);http.setReadTimeout(5000);http.setInstanceFollowRedirects(false);http.setRequestProperty("Cache-Control","no-cache");
-        try{int code=http.getResponseCode();if(!active(token))throw new InterruptedException();JSONObject r=new JSONObject();r.put("status",code>=200&&code<300?"ok":"error");r.put("code",code);r.put("ms",SystemClock.elapsedRealtime()-start);r.put("server",uri.getHost());r.put("detail","HTTP "+code+" · "+r.getLong("ms")+" ms · "+uri.getHost()+(code>=300&&code<400?"（重定向，未自动跟随）":""));return r;}
+        try{int code=http.getResponseCode();if(!active(token))throw new InterruptedException();JSONObject r=new JSONObject();r.put("status",code>=200&&code<300?"ok":"error");r.put("code",code);r.put("ms",SystemClock.elapsedRealtime()-start);r.put("server",uri.getHost());r.put("detail","HTTP "+code+" · "+r.getLong("ms")+" ms · "+uri.getHost()+(code>=300&&code<400?L10n.s(R.string.redirect_not_followed):""));return r;}
         finally{http.disconnect();if(request==http)request=null;}
     }
     void sendTerminal(String line){if(running&&terminal!=null)terminal.send(line);}
-    private String[] discoveryHosts(Network net,String self)throws Exception{LinkProperties links=cm.getLinkProperties(net);if(links!=null)for(LinkAddress address:links.getLinkAddresses())if(address.getAddress() instanceof Inet4Address&&address.getAddress().getHostAddress().equals(self))return SurveyMath.hosts(self,address.getPrefixLength());throw new IllegalArgumentException("当前 Wi-Fi IPv4 或子网未就绪，请刷新连接");}
+    private String[] discoveryHosts(Network net,String self)throws Exception{LinkProperties links=cm.getLinkProperties(net);if(links!=null)for(LinkAddress address:links.getLinkAddresses())if(address.getAddress() instanceof Inet4Address&&address.getAddress().getHostAddress().equals(self))return SurveyMath.hosts(self,address.getPrefixLength());throw new IllegalArgumentException(L10n.s(R.string.wifi_subnet_not_ready));}
 
     private static boolean localIpv4(InetAddress address) {
         return address instanceof Inet4Address && (address.isSiteLocalAddress() || address.isLinkLocalAddress());
@@ -170,7 +170,7 @@ final class ProfessionalTools {
                 JSONObject device = found.get(ip);
                 if (device == null) {
                     device = new JSONObject().put("ip", ip).put("alive", true).put("ssdp", true)
-                        .put("service", "SSDP 响应服务").put("serviceTypes", new JSONArray()).put("phase", "service");
+                        .put("service", L10n.s(R.string.ssdp_service)).put("serviceTypes", new JSONArray()).put("phase", "service");
                     found.put(ip, device);
                 }
                 for (String line : message.split("\r?\n")) {
@@ -195,20 +195,20 @@ final class ProfessionalTools {
     }
     private JSONObject speed(Network net,JSONObject cfg,int token)throws Exception{
         String host=cfg.optString("lanServer",cfg.optString("target"));LanTarget.require(host);int port=cfg.optInt("lanPort",cfg.optInt("port",5201)),seconds=cfg.optInt("seconds",10);
-        if(port<1||port>65535||seconds<10||seconds>30)throw new IllegalArgumentException("端口 1～65535，时长 10～30 秒");
+        if(port<1||port>65535||seconds<10||seconds>30)throw new IllegalArgumentException(L10n.s(R.string.port_seconds_range));
         JSONObject raw=new JSONObject(IperfClient.run(net.getNetworkHandle(),host,port,seconds,1,true));
         if(raw.optString("error").startsWith("the server is busy")&&active(token)){Thread.sleep(1000);if(!active(token))throw new InterruptedException();raw=new JSONObject(IperfClient.run(net.getNetworkHandle(),host,port,seconds,1,true));}
         if(!active(token))throw new InterruptedException();if(raw.has("error"))throw new IOException(raw.optString("error"));JSONObject sum=raw.getJSONObject("end").getJSONObject("sum_received");
-        return new JSONObject().put("status","ok").put("mbps",sum.getDouble("bits_per_second")/1000000).put("bytes",sum.getLong("bytes")).put("ms",sum.getDouble("seconds")*1000).put("server",host+":"+port).put("protocol","iPerf3 TCP 内网下载");
+        return new JSONObject().put("status","ok").put("mbps",sum.getDouble("bits_per_second")/1000000).put("bytes",sum.getLong("bytes")).put("ms",sum.getDouble("seconds")*1000).put("server",host+":"+port).put("protocol",L10n.s(R.string.iperf_protocol));
     }
     private JSONObject publicIp(Network n,String provider)throws Exception{
-        if(!Arrays.asList("ipip","ipify").contains(provider))throw new IllegalArgumentException("公网 IP 服务选择有误");
+        if(!Arrays.asList("ipip","ipify").contains(provider))throw new IllegalArgumentException(L10n.s(R.string.publicip_provider));
         String source=provider.equals("ipip")?"myip.ipip.net":"api64.ipify.org";
         java.net.HttpURLConnection http=(java.net.HttpURLConnection)n.openConnection(new URL(provider.equals("ipip")?"https://myip.ipip.net":"https://api64.ipify.org?format=json"));request=http;http.setConnectTimeout(5000);http.setReadTimeout(5000);http.setInstanceFollowRedirects(false);
-        try{if(http.getResponseCode()!=200)throw new IOException("公网 IP 服务返回 "+http.getResponseCode());ByteArrayOutputStream out=new ByteArrayOutputStream();try(InputStream in=http.getInputStream()){byte[] b=new byte[512];int size;while((size=in.read(b))!=-1){out.write(b,0,size);if(out.size()>4096)throw new IOException("公网 IP 响应过大");}}String body=new String(out.toByteArray(),"UTF-8"),ip; if(provider.equals("ipip")){java.util.regex.Matcher match=java.util.regex.Pattern.compile("(?:[0-9]{1,3}\\.){3}[0-9]{1,3}").matcher(body);if(!match.find())throw new IOException("公网 IP 响应格式有误");ip=match.group();for(String part:ip.split("\\."))if(Integer.parseInt(part)>255)throw new IOException("IP 响应格式有误");}else ip=new JSONObject(body).getString("ip");if(!ip.matches("[0-9a-fA-F:.]{3,45}"))throw new IOException("IP 响应格式有误");JSONObject row=new JSONObject();row.put("status","ok");row.put("publicIp",ip);row.put("source",source+" · Wi-Fi 出口");return row;}finally{http.disconnect();if(request==http)request=null;}
+        try{if(http.getResponseCode()!=200)throw new IOException(L10n.s(R.string.publicip_status,http.getResponseCode()));ByteArrayOutputStream out=new ByteArrayOutputStream();try(InputStream in=http.getInputStream()){byte[] b=new byte[512];int size;while((size=in.read(b))!=-1){out.write(b,0,size);if(out.size()>4096)throw new IOException(L10n.s(R.string.publicip_too_large));}}String body=new String(out.toByteArray(),"UTF-8"),ip; if(provider.equals("ipip")){java.util.regex.Matcher match=java.util.regex.Pattern.compile("(?:[0-9]{1,3}\\.){3}[0-9]{1,3}").matcher(body);if(!match.find())throw new IOException(L10n.s(R.string.publicip_format));ip=match.group();for(String part:ip.split("\\."))if(Integer.parseInt(part)>255)throw new IOException(L10n.s(R.string.ip_format));}else ip=new JSONObject(body).getString("ip");if(!ip.matches("[0-9a-fA-F:.]{3,45}"))throw new IOException(L10n.s(R.string.ip_format));JSONObject row=new JSONObject();row.put("status","ok");row.put("publicIp",ip);row.put("source",L10n.s(R.string.wifi_exit,source));return row;}finally{http.disconnect();if(request==http)request=null;}
     }
     private JSONObject trace(Network n,String ip,int ttl,int timeout)throws Exception{
-        JSONObject row=new JSONObject();row.put("ttl",ttl);int fd=TraceProbe.open(ttl);if(fd<0){row.put("status","error");row.put("detail","UDP 路由探测套接字错误 errno="+(-fd));return row;}
+        JSONObject row=new JSONObject();row.put("ttl",ttl);int fd=TraceProbe.open(ttl);if(fd<0){row.put("status","error");row.put("detail",L10n.s(R.string.udp_socket_error,-fd));return row;}
         try(ParcelFileDescriptor parcel=ParcelFileDescriptor.adoptFd(fd)){n.bindSocket(parcel.getFileDescriptor());String value=TraceProbe.hop(fd,RoamPacket.address(ip),33434+ttl,timeout);String[] p=value.split("\\|");
             if(p.length==4){row.put("ip",p[0]);int type=Integer.parseInt(p[1]),code=Integer.parseInt(p[2]);row.put("ms",Double.parseDouble(p[3]));row.put("status",type==11&&code==0?"hop":type==3&&code==3&&p[0].equals(ip)?"reached":"unreachable");row.put("reached",type==3&&code==3&&p[0].equals(ip));row.put("icmp",type+"/"+code);}else{row.put("status",p[0]);if(p.length>1)row.put("detail",p[1]);}
         }return row;
@@ -217,7 +217,7 @@ final class ProfessionalTools {
         JSONObject r=new JSONObject();r.put("ip",ip);r.put("port",port);long began=SystemClock.elapsedRealtimeNanos();Socket s=new Socket();sockets.add(s);
         try{if(!active(token))return r;n.bindSocket(s);s.connect(new InetSocketAddress(InetAddress.getByAddress(RoamPacket.address(ip)),port),timeout);r.put("status","open");r.put("ms",Math.round((SystemClock.elapsedRealtimeNanos()-began)/100000.0)/10.0);}
         catch(SocketTimeoutException e){r.put("status","timeout");}
-        catch(ConnectException e){boolean refused=false;Throwable c=e;while(c!=null){if(c instanceof ErrnoException&&((ErrnoException)c).errno==ECONNREFUSED)refused=true;c=c.getCause();}r.put("status",refused?"closed":"error");r.put("detail",refused?"TCP 连接被拒绝":"连接错误，不作关闭结论");}
+        catch(ConnectException e){boolean refused=false;Throwable c=e;while(c!=null){if(c instanceof ErrnoException&&((ErrnoException)c).errno==ECONNREFUSED)refused=true;c=c.getCause();}r.put("status",refused?"closed":"error");r.put("detail",refused?L10n.s(R.string.tcp_refused):L10n.s(R.string.connect_error_not_closed));}
         catch(Exception e){r.put("status","error");r.put("detail",e.getClass().getSimpleName());}
         finally{sockets.remove(s);try{s.close();}catch(Exception ignored){}}
         return r;

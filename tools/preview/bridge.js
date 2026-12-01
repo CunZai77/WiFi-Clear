@@ -2,12 +2,16 @@
    Query parameters: signal=good|fair|weak|none  theme=light|dark  page=overview|channels|networks|professional|roaming|learn
    band=2.4|5|6 (channels)  filter=all|2.4|5|6 and q=<search> (networks)  history=1 (seed tool history)
    tool=<tool id> and run=1 (open a tool and simulate a result)  series=long (Ping: 24 probes, one timeout)
-   sheet=details|settings */
+   sheet=details|settings
+   lang=system|zh-CN|zh-TW|en|ja|ko|tr|ru|de (stored like the in-app language choice)
+   syslang=<comma-separated BCP 47 tags> (the device language list; default: the browser's) */
 (function(){
  'use strict';
  var q=new URLSearchParams(location.search);
  var signal=q.get('signal')||'good',theme=q.get('theme'),page=q.get('page'),band=q.get('band');
  if(theme==='light'||theme==='dark'){try{localStorage.setItem('theme',theme);}catch(e){}}
+ var lang=q.get('lang'),syslang=q.get('syslang');
+ if(lang&&/^(system|zh-CN|zh-TW|en|ja|ko|tr|ru|de)$/.test(lang)){try{localStorage.setItem('language',lang);}catch(e){}}
  var tool=q.get('tool'),run=q.get('run')==='1',filter=q.get('filter'),search=q.get('q'),sheet=q.get('sheet');
  // Tool history lives in localStorage; reset it per frame so each view is deterministic.
  try{
@@ -53,6 +57,8 @@
  var api={
   isSystemDark:function(){return theme?theme==='dark':!!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);},
   applyAppearance:function(){},
+  applyLanguage:function(){},
+  systemLanguages:function(){return syslang||(navigator.languages&&navigator.languages.length?Array.prototype.join.call(navigator.languages,','):navigator.language||'');},
   refresh:function(){
    // Seed about 60 s of samples, then keep updating every 3 s like the app.
    for(var i=0;i<24;i++){offset+=2600;publish();}
