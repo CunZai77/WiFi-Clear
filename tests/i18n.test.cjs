@@ -155,4 +155,13 @@ t('bottom navigation uses its own short labels, while page titles keep the longe
  }
  A.equal(catalogs['zh-CN']['nav.tab.networks'],catalogs['zh-CN']['nav.networks']);
 });
+t('the top-bar title never wraps; the scan button drops its text but stays readable to screen readers',()=>{
+ const css=fs.readFileSync(D+'/style.css','utf8'),app=fs.readFileSync(D+'/app.js','utf8');
+ A(!/\.breadcrumb\{[^}]*white-space:normal/.test(css),'no rule lets the title wrap');
+ A(css.includes('.breadcrumb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'));
+ const hide=css.match(/\.topbar\.scan-compact #scan-label\{([^}]*)\}/);A(hide,'compact rule');
+ A(hide[1].includes('clip:rect(0 0 0 0)')&&!hide[1].includes('display:none')&&!hide[1].includes('visibility:hidden'),'label stays in the accessibility tree');
+ A(app.includes('function fitTopbar()'));A(app.includes("addEventListener('resize',fitTopbar)"));
+ A(app.includes("$('#page-subtitle').textContent=t[1];fitTopbar();"));A(app.includes("&&!demo;fitTopbar();"));
+});
 console.log(`I18N_TESTS_OK ${n}/${n}`);

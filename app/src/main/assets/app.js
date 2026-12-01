@@ -65,6 +65,12 @@ function val(v,suffix=''){return v===null||v===undefined||v===''||v===-1?'—':e
 function tooltip(key){return `<button class="help" data-help="${key}" aria-label="${T('glossary.explain',{glossary:glossary()[key][0]})}">?</button>`;}
 function onlineNetworks(){return (data.networks||[]).filter(n=>Number.isFinite(n.ageMs)&&n.ageMs<120000);}
 function getConnectedScan(){return onlineNetworks().find(n=>n.bssid===data.connection?.bssid);}
+// The top-bar title stays on one line: if it and the scan button's text do not both fit, the button shows its icon alone.
+// Inside a tool the scan button is hidden; a tool title that is still too long ends in an ellipsis, and the tool's own
+// heading in the page shows it in full.
+function fitTopbar(){const bar=document.querySelector('.topbar'),crumb=document.querySelector('.breadcrumb');if(!bar||!crumb)return;bar.classList.remove('scan-compact');if(crumb.scrollWidth>crumb.clientWidth+1)bar.classList.add('scan-compact');}
+window.addEventListener('resize',fitTopbar);
+try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitTopbar);}catch(e){}
 function renderBanner(){
  $('#mode-badge').textContent=native?T('badge.live'):T('badge.noPhone');
  let html='';
@@ -75,7 +81,7 @@ function renderBanner(){
  else if(['throttled','failed','timeout'].includes(data.scanState))html='<div class="notice"><span data-icon="info"></span><span>'+esc(data.message||T('banner.scanStale'))+'</span></div>';
  $('#status-banner').innerHTML=html;
  $('#scan-label').textContent=data.scanState==='scanning'&&!demo?T('scan.scanning'):T('scan.refresh');
- $('#scan-button').disabled=data.scanState==='scanning'&&!demo;
+ $('#scan-button').disabled=data.scanState==='scanning'&&!demo;fitTopbar();
  $('#update-time').textContent=demo?T('footer.sample'):data.sampleTime?T('footer.updated',{toLocaleTimeString:I18N.time(data.sampleTime,{hour12:false})}):T('footer.waiting');
 }
 const compactNavigation=window.matchMedia('(max-width:850px)');
@@ -99,7 +105,7 @@ function render(preserve=false){
  const caret=focusSelector?{start:active.selectionStart,end:active.selectionEnd}:null;
  const panelStates=preserve?Array.from(document.querySelectorAll('#content details')).map(x=>x.open):[],password=preserve?document.querySelector('#pro-password')?.value:null;
  const scrollY=window.scrollY, chartOffsets=preserve?Array.from(document.querySelectorAll('.chart-frame')).map(e=>e.scrollLeft):[];
- const t=titles()[page],context=toolContext();$('#crumb').textContent=context?context.title:t[0];$('#page-title').textContent=t[0];$('#page-subtitle').textContent=t[1];
+ const t=titles()[page],context=toolContext();$('#crumb').textContent=context?context.title:t[0];$('#page-title').textContent=t[0];$('#page-subtitle').textContent=t[1];fitTopbar();
  // Inside a tool (or roaming / glossary, reached from the toolbox) the phone top bar shows back + tool title.
  document.body.classList.toggle('in-tool',!!context);document.body.classList.toggle('tool-has-history',!!context&&page==='professional'&&context.id!=='history');
  updateNavigation();

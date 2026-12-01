@@ -837,7 +837,7 @@
  "nav.glossary":"Glossary",
  "nav.main":"Main navigation",
  "nav.myWifi":"My Wi-Fi",
- "nav.networks":"Nearby networks",
+ "nav.networks":"Nearby Wi-Fi",
  "nav.overview":"Overview",
  "nav.roaming":"Roaming test",
  "nav.tab.channels":"Channels",

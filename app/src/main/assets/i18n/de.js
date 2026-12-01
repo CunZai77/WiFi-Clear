@@ -837,7 +837,7 @@
  "nav.glossary":"Begriffe",
  "nav.main":"Hauptnavigation",
  "nav.myWifi":"Mein WLAN",
- "nav.networks":"WLANs in der Nähe",
+ "nav.networks":"WLAN-Liste",
  "nav.overview":"Übersicht",
  "nav.roaming":"Roaming-Test",
  "nav.tab.channels":"Kanäle",
