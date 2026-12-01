@@ -18,7 +18,7 @@
 | :---: | :---: | :---: |
 | [![接続の概要](docs/screenshots/connection-overview.png)](docs/screenshots/connection-overview.png) | [![推奨チャンネル](docs/screenshots/channel-recommendations.png)](docs/screenshots/channel-recommendations.png) | [![連続 Ping](docs/screenshots/continuous-ping.png)](docs/screenshots/continuous-ping.png) |
 
-測定値は表示例です。ネットワーク名とアドレスは伏せています。
+画面はサンプルデータで作成しています。ネットワーク名、アドレス、測定値は架空のものです。
 
 <a id="download"></a>
 

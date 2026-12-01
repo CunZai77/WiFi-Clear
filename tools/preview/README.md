@@ -14,6 +14,7 @@ Serve the output folder over HTTP (the page's CSP blocks `file://` scripts), for
 | `theme` | `light`, `dark` (stored like the in-app setting) |
 | `page` | `overview`, `channels`, `networks`, `professional` |
 | `band` | `2.4`, `5`, `6` (channel page) |
+| `series` | `long`: with `tool=ping&run=1`, a 24-probe Ping series with one timeout |
 
 Only the calls Overview and Channels need are mocked (`refresh`, `scan`, appearance). Professional tools, roaming, survey and export calls are logged no-ops.
 
@@ -23,4 +24,12 @@ Only the calls Overview and Channels need are mocked (`refresh`, `scan`, appeara
 
 ```sh
 PLAYWRIGHT_MODULE=/path/to/node_modules/playwright node tools/preview/screenshot.cjs build/preview build/preview/shots
+```
+
+## README screenshots
+
+`readme-shots.cjs` regenerates the three images in `docs/screenshots/` that every README links to: Overview, the 5 GHz Channels page and a running Ping with 24 probes, all in the light theme. It builds the preview into `build/readme-preview`, captures a 412×942 viewport at device scale 2 (824×1884 PNG), pins the clock so repeated runs give the same pixels, and reduces each file to a 256-colour palette with ImageMagick (`magick`) when it is installed.
+
+```sh
+PLAYWRIGHT_MODULE=/path/to/node_modules/playwright node tools/preview/readme-shots.cjs [out-dir]   # default: docs/screenshots
 ```

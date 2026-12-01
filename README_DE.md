@@ -18,7 +18,7 @@
 | :---: | :---: | :---: |
 | [![Verbindungsübersicht](docs/screenshots/connection-overview.png)](docs/screenshots/connection-overview.png) | [![Kanalempfehlungen](docs/screenshots/channel-recommendations.png)](docs/screenshots/channel-recommendations.png) | [![Dauer-Ping](docs/screenshots/continuous-ping.png)](docs/screenshots/continuous-ping.png) |
 
-Die Ansichten zeigen Beispielmessungen. Netzwerknamen und Adressen sind unkenntlich gemacht.
+Die Ansichten zeigen Beispieldaten. Netzwerknamen, Adressen und Messwerte sind frei erfunden.
 
 <a id="download"></a>
 

@@ -18,7 +18,7 @@
 | :---: | :---: | :---: |
 | [![Connection overview](docs/screenshots/connection-overview.png)](docs/screenshots/connection-overview.png) | [![Channel recommendations](docs/screenshots/channel-recommendations.png)](docs/screenshots/channel-recommendations.png) | [![Continuous ping](docs/screenshots/continuous-ping.png)](docs/screenshots/continuous-ping.png) |
 
-Preview data. Network names and addresses are masked.
+Screenshots use sample data. The network names, addresses and readings are made up.
 
 <a id="download"></a>
 

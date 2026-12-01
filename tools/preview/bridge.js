@@ -1,7 +1,8 @@
 /* Dev-only mock of the Android bridge for the browser preview. Never packaged into the APK.
    Query parameters: signal=good|fair|weak|none  theme=light|dark  page=overview|channels|networks|professional|roaming|learn
    band=2.4|5|6 (channels)  filter=all|2.4|5|6 and q=<search> (networks)  history=1 (seed tool history)
-   tool=<tool id> and run=1 (open a tool and simulate a result)  sheet=details|settings */
+   tool=<tool id> and run=1 (open a tool and simulate a result)  series=long (Ping: 24 probes, one timeout)
+   sheet=details|settings */
 (function(){
  'use strict';
  var q=new URLSearchParams(location.search);
@@ -78,7 +79,7 @@
  // Simulated tool results for the preview, using the same events the native side sends.
  function simulate(id){
   var gw='192.168.1.1',suite=function(e){window.onSuiteEvent&&window.onSuiteEvent(e);},pro=function(e){window.onProEvent&&window.onProEvent(e);},click=function(sel){var el=document.querySelector(sel);if(el)el.click();};
-  if(id==='ping'){suite({type:'start',id:'p',kind:'ping',target:gw,total:10});[3.1,2.8,null,4.2,3,2.7].forEach(function(ms,i){suite(ms===null?{type:'row',id:'p',index:i+1,sent:true,status:'timeout',ip:gw,bytes:32}:{type:'row',id:'p',index:i+1,sent:true,status:'ok',ms:ms,ip:gw,bytes:32});});}
+  if(id==='ping'){var series=q.get('series')==='long'?[3.4,2.9,3.1,4.6,3.0,2.8,3.3,5.9,3.2,null,3.6,3.1,2.9,3.8,7.4,3.5,3.0,3.2,4.1,3.3,2.9,3.4,3.1,3.6]:[3.1,2.8,null,4.2,3,2.7];suite({type:'start',id:'p',kind:'ping',target:gw,total:series.length>10?100:10});series.forEach(function(ms,i){suite(ms===null?{type:'row',id:'p',index:i+1,sent:true,status:'timeout',ip:gw,bytes:32}:{type:'row',id:'p',index:i+1,sent:true,status:'ok',ms:ms,ip:gw,bytes:32});});}
   else if(id==='health'){suite({type:'start',id:'h',kind:'health',target:gw});[3.2,2.9,4.1,3.5,3.0].forEach(function(ms,i){suite({type:'row',id:'h',stage:'gateway',index:i+1,sent:true,status:'ok',ms:ms,ip:gw});});suite({type:'row',id:'h',stage:'dns',status:'ok',ms:18});suite({type:'row',id:'h',stage:'web',status:'ok',ms:142});suite({type:'done',id:'h',completed:true,reason:'体检完成'});}
   else if(id==='subnet')click('[data-pro-action="calculate"]');
   else if(id==='poe'){click('[data-suite-action="add-device"]');setTimeout(function(){click('[data-suite-action="run"]');},30);}

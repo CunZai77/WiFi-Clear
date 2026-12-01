@@ -18,7 +18,7 @@
 | :---: | :---: | :---: |
 | [![Сведения о подключении](docs/screenshots/connection-overview.png)](docs/screenshots/connection-overview.png) | [![Рекомендуемые каналы](docs/screenshots/channel-recommendations.png)](docs/screenshots/channel-recommendations.png) | [![Непрерывный ping](docs/screenshots/continuous-ping.png)](docs/screenshots/continuous-ping.png) |
 
-На экранах показаны примеры измерений. Имена сетей и адреса скрыты.
+Скриншоты сделаны на демонстрационных данных. Имена сетей, адреса и измерения вымышлены.
 
 <a id="download"></a>
 

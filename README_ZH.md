@@ -18,7 +18,7 @@
 | :---: | :---: | :---: |
 | [![连接概览](docs/screenshots/connection-overview.png)](docs/screenshots/connection-overview.png) | [![信道推荐](docs/screenshots/channel-recommendations.png)](docs/screenshots/channel-recommendations.png) | [![持续 Ping](docs/screenshots/continuous-ping.png)](docs/screenshots/continuous-ping.png) |
 
-图中为示例读数，网络名称和地址已打码。
+截图使用示例数据，网络名称、地址和读数均为虚构。
 
 <a id="download"></a>
 

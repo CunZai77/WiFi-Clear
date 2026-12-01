@@ -18,7 +18,7 @@
 | :---: | :---: | :---: |
 | [![연결 개요](docs/screenshots/connection-overview.png)](docs/screenshots/connection-overview.png) | [![추천 채널](docs/screenshots/channel-recommendations.png)](docs/screenshots/channel-recommendations.png) | [![연속 Ping](docs/screenshots/continuous-ping.png)](docs/screenshots/continuous-ping.png) |
 
-예시 측정값을 사용했으며 네트워크 이름과 주소는 가렸습니다.
+화면은 예시 데이터로 만들었으며 네트워크 이름, 주소, 측정값은 모두 가상입니다.
 
 <a id="download"></a>
 
