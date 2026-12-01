@@ -75,8 +75,8 @@ public final class MainActivity extends Activity {
         });
         professional=new ProfessionalTools(this,event->{if("start".equals(event.optString("type")))getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);if("done".equals(event.optString("type")))getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);if(pageReady&&web!=null)web.evaluateJavascript("window.onProEvent && window.onProEvent("+event.toString()+")",null);});
         suite=new SuiteRunner(this,event->{if("start".equals(event.optString("type")))getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);if("done".equals(event.optString("type")))getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);if(pageReady&&web!=null)web.evaluateJavascript("window.onSuiteEvent && window.onSuiteEvent("+event.toString()+")",null);});
-        root=new FrameLayout(this); root.setBackgroundColor(Color.rgb(255,252,240));
-        web=new WebView(this); web.setBackgroundColor(Color.rgb(255,252,240));
+        root=new FrameLayout(this); root.setBackgroundColor(Color.rgb(243,247,244));
+        web=new WebView(this); web.setBackgroundColor(Color.rgb(243,247,244));
         root.addView(web,new FrameLayout.LayoutParams(-1,-1)); setContentView(root);
         root.setOnApplyWindowInsetsListener((v,insets)->{
             if(Build.VERSION.SDK_INT>=30) {
@@ -85,8 +85,8 @@ public final class MainActivity extends Activity {
             } else { v.setPadding(insets.getSystemWindowInsetLeft(),insets.getSystemWindowInsetTop(),insets.getSystemWindowInsetRight(),insets.getSystemWindowInsetBottom()); }
             return insets;
         });
-        getWindow().setStatusBarColor(Color.rgb(255,252,240));
-        getWindow().setNavigationBarColor(Color.rgb(255,252,240));
+        getWindow().setStatusBarColor(Color.rgb(216,240,214));
+        getWindow().setNavigationBarColor(Color.rgb(243,247,244));
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
         applyAppearanceBars();
         WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setCacheMode(WebSettings.LOAD_NO_CACHE);
@@ -108,7 +108,7 @@ public final class MainActivity extends Activity {
                 String p=u.getPath();
                 if ("https".equals(u.getScheme()) && HOST.equals(u.getHost()) && p!=null) {
                     if(p.equals("/"))p="/index.html";
-                    if(Arrays.asList("/index.html","/style.css","/compat.js","/i18n.js","/i18n/zh-CN.js","/i18n/zh-TW.js","/i18n/en.js","/i18n/ja.js","/i18n/ko.js","/i18n/tr.js","/i18n/ru.js","/i18n/de.js","/appearance.js","/ui-controls.js","/core.js","/advanced.js","/vendors.js","/details.js","/selection.js","/roaming.js","/roaming-view.js","/professional.js","/professional-ui.js","/survey.js","/video-tools.js","/fieldwork.js","/fieldwork-ui.js","/suite.js","/suite-ui.js","/reports.js","/tool-history.js","/app.js","/fonts/barlow-semi-condensed-500.woff2","/fonts/barlow-semi-condensed-600.woff2").contains(p)) {
+                    if(Arrays.asList("/index.html","/style.css","/compat.js","/i18n.js","/i18n/zh-CN.js","/i18n/zh-TW.js","/i18n/en.js","/i18n/ja.js","/i18n/ko.js","/i18n/tr.js","/i18n/ru.js","/i18n/de.js","/appearance.js","/ui-controls.js","/core.js","/advanced.js","/vendors.js","/details.js","/selection.js","/roaming.js","/roaming-view.js","/professional.js","/professional-ui.js","/survey.js","/video-tools.js","/fieldwork.js","/fieldwork-ui.js","/suite.js","/suite-ui.js","/reports.js","/tool-history.js","/app.js","/fonts/geist-latin.woff2").contains(p)) {
                         boolean font=p.endsWith(".woff2");
                         try {String mime=p.endsWith(".css")?"text/css":p.endsWith(".js")?"text/javascript":font?"font/woff2":"text/html";
                             return new WebResourceResponse(mime,font?null:"UTF-8",getAssets().open(p.substring(1)));
@@ -134,11 +134,12 @@ public final class MainActivity extends Activity {
     private void applyAppearanceBars(){
         String mode=getPreferences(MODE_PRIVATE).getString("appearance-mode","system");
         boolean dark="dark".equals(mode)||("system".equals(mode)&&systemDark());
-        // Flexoki: paper / black behind the status bar; in dark mode the navigation bar matches the bottom navigation card.
-        int color=dark?Color.rgb(16,15,15):Color.rgb(255,252,240);
+        // The page background (style.css --bg) behind the WebView and the navigation bar; the status bar takes the top of
+        // the green mist the page starts with (--mist-a), so the two read as one surface.
+        int color=dark?Color.rgb(12,16,14):Color.rgb(243,247,244);
         if(root!=null)root.setBackgroundColor(color);
         if(web!=null)web.setBackgroundColor(color);
-        getWindow().setStatusBarColor(color);getWindow().setNavigationBarColor(dark?Color.rgb(28,27,26):color);
+        getWindow().setStatusBarColor(dark?Color.rgb(21,40,27):Color.rgb(216,240,214));getWindow().setNavigationBarColor(color);
         int mask=View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
         int flags=getWindow().getDecorView().getSystemUiVisibility();
         getWindow().getDecorView().setSystemUiVisibility(dark?(flags & ~mask):(flags | mask));
