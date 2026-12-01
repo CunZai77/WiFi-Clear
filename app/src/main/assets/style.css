@@ -757,8 +757,8 @@ button svg{flex-shrink:0}
     padding:6px 8px calc(8px + env(safe-area-inset-bottom,0px));
   }
   .sidebar nav button{
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
-    min-height:66px;padding:0 2px;border-radius:12px;background:none;
+    display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;
+    min-height:66px;padding:8px 2px 0;border-radius:12px;background:none;
     font-size:12px;line-height:16px;color:var(--muted);font-weight:400;
   }
   .sidebar nav button [data-icon]{width:58px;height:30px;border-radius:15px}
@@ -1267,6 +1267,8 @@ dialog>#sheet-body>p,dialog .hint-card p{font-size:13px;line-height:1.7}
 .setting-row p{font-size:12px;line-height:1.6;color:var(--muted)}
 .setting-row .secondary{min-height:44px;padding:0 14px;border-radius:12px;background:transparent}
 #sheet-body>h2{padding-right:44px;margin-bottom:4px}
+/* The close button floats; a flex row beside it would shrink and its divider would stop short. */
+#sheet-body>.setting-row{clear:both}
 #sheet-body>p:last-child{font-size:12px;line-height:1.7;color:var(--muted);margin-top:14px}
 
 /* ---------- 空状态 / 加载 / 权限 / 错误 ---------- */
@@ -1335,9 +1337,15 @@ dialog>#sheet-body>p,dialog .hint-card p{font-size:13px;line-height:1.7}
 .language-select{flex-shrink:0;max-width:52%;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:12px;background:var(--raised);color:var(--ink);font-size:14px}
 /* Languages other than Chinese run longer. These rules never match zh-CN / zh-TW, so the Chinese layout is unchanged:
    text wraps instead of being clamped or scrolled out of view. */
-html:not([lang|="zh"]) .pro-categories{flex-wrap:wrap}
 html:not([lang|="zh"]) .pro-landing .pro-toolgrid small,html:not([lang|="zh"]) .tool-switch .pro-toolgrid small{display:block;-webkit-line-clamp:unset;overflow:visible;white-space:normal}
 html:not([lang|="zh"]) .pro-toolgrid strong{overflow-wrap:break-word;hyphens:auto}
+/* English, Turkish, Russian and German: tools as a one-column list, title on one line, note on at most two. */
+@media(max-width:850px){
+ html:not([lang|="zh"]):not([lang="ja"]):not([lang="ko"]) .pro-toolgrid{grid-template-columns:minmax(0,1fr)}
+ html:not([lang|="zh"]):not([lang="ja"]):not([lang="ko"]) .pro-toolgrid button{min-height:60px}
+ html:not([lang|="zh"]):not([lang="ja"]):not([lang="ko"]) .pro-toolgrid strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;hyphens:manual}
+ html:not([lang|="zh"]):not([lang="ja"]):not([lang="ko"]) .pro-landing .pro-toolgrid small,html:not([lang|="zh"]):not([lang="ja"]):not([lang="ko"]) .tool-switch .pro-toolgrid small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+}
 html:not([lang|="zh"]) .breadcrumb{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word;hyphens:auto}
 @media(max-width:850px){html:not([lang|="zh"]) .breadcrumb{line-height:1.2}}
 html:not([lang|="zh"]) .num-text{font-family:sans-serif}

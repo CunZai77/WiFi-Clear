@@ -147,4 +147,12 @@ t('a health check error is flagged by the native runner, not recognised from tra
  A(j.includes('fail(L10n.s(R.string.test_error'));A(j.includes('.put("error",error)'));
  A(ui.includes('job.error=evt.error===true'));A(!ui.includes("startsWith(T('health.testError'))"));
 });
+t('bottom navigation uses its own short labels, while page titles keep the longer wording',()=>{
+ const html=fs.readFileSync(D+'/index.html','utf8');
+ for(const k of ['overview','channels','networks','tools']){
+  A(html.includes('data-i18n="nav.tab.'+k+'"'),k);
+  for(const l of LANGS){const v=catalogs[l]['nav.tab.'+k];A(v&&v.replace(/­/g,'').length<=12,l+' nav.tab.'+k+' '+v);}
+ }
+ A.equal(catalogs['zh-CN']['nav.tab.networks'],catalogs['zh-CN']['nav.networks']);
+});
 console.log(`I18N_TESTS_OK ${n}/${n}`);
