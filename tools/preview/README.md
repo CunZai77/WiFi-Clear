@@ -49,3 +49,11 @@ PLAYWRIGHT_MODULE=/path/to/node_modules/playwright node tools/preview/readme-sho
 ```sh
 node tools/preview/compare.cjs <design-dir> build/preview
 ```
+
+## Width check
+
+`overflow.cjs` loads the primary pages, six tools and two sheets in all eight languages at 360×800 (the test phone's width) and fails when `document.documentElement.scrollWidth` exceeds `clientWidth` or an element ends beyond the right edge. Run it after `build.cjs`; a second argument checks another size:
+
+```sh
+PLAYWRIGHT_MODULE=/path/to/node_modules/playwright node tools/preview/overflow.cjs build/preview [390x844]
+```
