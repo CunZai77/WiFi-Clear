@@ -6,6 +6,10 @@ function icon(name){return `<svg viewBox="0 0 24 24" fill="none" stroke="current
 // Geist covers Latin letters and digits only; other scripts fall back to the phone's font per character (style.css).
 function hydrate(){document.querySelectorAll('[data-icon]').forEach(e=>e.innerHTML=icon(e.dataset.icon));}
 const native=!!window.Android;
+// Liquid glass: the SVG displacement that bends the tab bar's edges repaints on every scrolled frame, so it is only
+// switched on where backdrop-filter works and the phone is not a low-end one; elsewhere the capsule keeps the blur
+// (or, without backdrop-filter, a solid translucent fill). See style.css.
+try{const blur=window.CSS&&(CSS.supports('backdrop-filter','blur(1px)')||CSS.supports('-webkit-backdrop-filter','blur(1px)')),low=(navigator.deviceMemory&&navigator.deviceMemory<4)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<6);if(blur&&!low&&!/[?&]glass=flat/.test(location.search))document.documentElement.classList.add('glass-refract');}catch(e){}
 const demo=false; // Production data only; historical reports retain their original labels.
 let page='overview', band='2.4', networkBand='all', search='', sort='signal', history=[], lastSample=0, toastTimer, selectedId=null;
 let detailContext=null,detailTab='info';
