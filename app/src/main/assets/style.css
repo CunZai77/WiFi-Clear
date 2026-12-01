@@ -127,7 +127,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .console-figs.n1{grid-template-columns:minmax(0,1fr)}
 .console-figs>div{min-width:0}
 .console-figs b{display:block;font-size:18px;line-height:1.3;font-weight:700;overflow-wrap:anywhere}
-.console-figs.is-long b{font-size:14px}
+.console-figs.is-long b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .console-figs span{display:block;font-size:11px;line-height:1.35;color:rgba(255,255,255,.74);margin-top:2px}
 .console-note{font-size:12px;line-height:1.5;color:rgba(255,255,255,.74)}
 .console-curve{width:100%;height:44px}
@@ -199,6 +199,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 /* KPI trio: three small panels with a number and one line of context */
 .kpi-trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .kpi-trio.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.kpi-trio.n1{grid-template-columns:minmax(0,1fr)}
 .kpi{display:flex;flex-direction:column;gap:4px;min-width:0;padding:12px 10px;background:var(--surface);border:1px solid var(--card-border);border-radius:var(--radius);box-shadow:var(--shadow)}
 .kpi.is-pick{border-color:var(--accent-line)}
 .kpi>span{font-size:11px;line-height:1.35;color:var(--muted);overflow-wrap:anywhere}
@@ -595,7 +596,8 @@ main{flex:1;min-width:0;padding:0 34px 40px;max-width:1340px}
 .pro-terminal,.terminal-rows{background:var(--terminal-bg);color:var(--terminal-ink);border:1px solid var(--terminal-line);border-radius:14px;font:12px/1.7 var(--font-mono)}
 .pro-terminal{white-space:pre-wrap;overflow-wrap:anywhere;min-height:180px;max-height:380px;overflow:auto;padding:14px}
 .terminal-rows>div{border-top-color:var(--terminal-line)}
-.terminal-rows dt{color:#8fa197}
+.terminal-rows>div{justify-content:flex-start}
+.terminal-rows dt{color:#8fa197;white-space:nowrap}
 .terminal-rows dd{font:inherit;color:var(--terminal-ink);text-align:left;font-weight:400}
 /* Disclosure rows: records, parameters and history as a list panel */
 .disclosure-group{background:var(--surface);border:1px solid var(--card-border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
@@ -661,6 +663,7 @@ details[open]>summary:after{transform:rotate(45deg)!important}
 .survey-history{display:flex;flex-direction:column;gap:8px;font-size:12px;font-weight:600;color:var(--ink-2)}
 .video-detail{display:flex;flex-direction:column;gap:14px}
 .video-detail h2{font-size:17px}
+@media(max-width:850px){.video-detail>h2{display:none}}
 .field-workspace{display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--card-border);box-shadow:var(--shadow)}
 .field-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .eyebrow{display:block;font-size:11px;letter-spacing:.06em;color:var(--muted);font-weight:650;text-transform:uppercase}
