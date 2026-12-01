@@ -7,7 +7,7 @@ const fs=require('fs'),path=require('path');
 const [designDir,outDir]=process.argv.slice(2).map(p=>path.resolve(p));
 if(!designDir||!outDir)throw new Error('usage: compare.cjs <design-dir> <preview-dir>');
 function copyTree(a,b){fs.mkdirSync(b,{recursive:true});for(const e of fs.readdirSync(a,{withFileTypes:true})){const x=path.join(a,e.name),y=path.join(b,e.name);if(e.isDirectory())copyTree(x,y);else fs.copyFileSync(x,y);}}
-const target=path.join(outDir,'design');fs.rmSync(target,{recursive:true,force:true});
+const target=path.join(outDir,'design');fs.rmSync(target,{recursive:true,force:true});fs.mkdirSync(target,{recursive:true});
 for(const e of fs.readdirSync(designDir,{withFileTypes:true}))if(e.isDirectory()||/^0\d-.*\.html$/.test(e.name))e.isDirectory()?copyTree(path.join(designDir,e.name),path.join(target,e.name)):fs.copyFileSync(path.join(designDir,e.name),path.join(target,e.name));
 const base='signal=good&lang=zh-CN&theme=light';
 const pairs=[
