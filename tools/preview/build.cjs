@@ -11,7 +11,9 @@ copyTree(assets,app);
 const indexPath=path.join(app,'index.html');let html=fs.readFileSync(indexPath,'utf8');
 const marker='<script src="compat.js';
 if(!html.includes(marker))throw new Error('index.html changed: cannot find compat.js script tag');
-html=html.replace(marker,'<script src="preview-bridge.js"></script>'+marker);
+// The page's CSP blocks fetch/XHR, so the bridge gets the manufacturer table (the same oui.tsv the phone reads) as a script.
+html=html.replace(marker,'<script src="preview-oui.js"></script><script src="preview-bridge.js"></script>'+marker);
+fs.writeFileSync(path.join(app,'preview-oui.js'),'window.__PREVIEW_OUI='+JSON.stringify(fs.readFileSync(path.join(assets,'oui.tsv'),'utf8'))+';\n');
 fs.writeFileSync(indexPath,html);
 fs.copyFileSync(path.join(__dirname,'bridge.js'),path.join(app,'preview-bridge.js'));
 fs.copyFileSync(path.join(__dirname,'gallery.html'),path.join(out,'index.html'));

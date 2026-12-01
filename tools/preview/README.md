@@ -17,12 +17,16 @@ Serve the output folder over HTTP (the page's CSP blocks `file://` scripts), for
 | `series` | `long`: with `tool=ping&run=1`, a 24-probe Ping series with one timeout |
 | `lang` | `system`, `zh-CN`, `zh-TW`, `en`, `ja`, `ko`, `tr`, `ru`, `de` (stored like the in-app language choice) |
 | `syslang` | comma-separated BCP 47 tags standing in for the phone's language list, e.g. `zh-Hant-HK,en`; default: the browser's languages |
+| `sheet` | `details`, `settings`, `export` (report export confirmation), `help` (first glossary entry on the page) |
+| `bssid` | with `sheet=details` (best on `page=networks`): open this network |
+| `vendors` | `1`: add a CPE whose prefix is in no registry (`5c:a0:02:b0:db:38`, "CPE-DB38") and a ZTE hotspot |
+| `scan` | `refused`: Android refuses every scan, as when its own limit is reached |
 
-Only the calls Overview and Channels need are mocked (`refresh`, `scan`, appearance). Professional tools, roaming, survey and export calls are logged no-ops.
+Only the calls Overview and Channels need are mocked (`refresh`, `scan`, appearance). Manufacturer fields are looked up in the real `oui.tsv` the way the phone does; `build.cjs` embeds it as `preview-oui.js` because the page's CSP blocks fetches. Professional tools, roaming, survey and export calls are logged no-ops.
 
 ## Screenshots
 
-`screenshot.cjs` captures every page at 390×844 in light and dark with Playwright's Chromium: the overview states, channels (plus close-ups of the 5 GHz and 2.4 GHz chart cards), networks, roaming, the toolbox, a mocked running Ping, the details sheet and settings. `<name>.png` is the phone viewport with the bottom navigation; `<name>-full.png` is the whole page with the fixed navigation hidden so it does not cover content. An optional third argument filters views by name. Playwright is not a project dependency; install it elsewhere and point `PLAYWRIGHT_MODULE` at it:
+`screenshot.cjs` captures every page at 390×844 (or `PREVIEW_SIZE=360x800`, the width of the test phone) in light and dark with Playwright's Chromium: the overview states, channels (plus close-ups of the 5 GHz and 2.4 GHz chart cards), networks, roaming, the toolbox, a mocked running Ping, the details sheet and settings. `<name>.png` is the phone viewport with the bottom navigation; `<name>-full.png` is the whole page with the fixed navigation hidden so it does not cover content. An optional third argument filters views by name. The filter `fixes` instead writes `<shots>/fixes/360x800/` and `fixes/390x844/` in Simplified Chinese: every sheet, the in-app pickers, a confirmation, the vendor rows for a registered, an unregistered and a locally administered BSSID, a refused scan and the channel charts; `PREVIEW_ONLY=<text>` narrows that set. Playwright is not a project dependency; install it elsewhere and point `PLAYWRIGHT_MODULE` at it:
 
 ```sh
 PLAYWRIGHT_MODULE=/path/to/node_modules/playwright node tools/preview/screenshot.cjs build/preview build/preview/shots

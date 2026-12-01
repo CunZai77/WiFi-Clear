@@ -2,7 +2,8 @@
    Query parameters: signal=good|fair|weak|none  theme=light|dark  page=overview|channels|networks|professional|roaming|learn
    band=2.4|5|6 (channels)  filter=all|2.4|5|6 and q=<search> (networks)  history=1 (seed tool history)
    tool=<tool id> and run=1 (open a tool and simulate a result)  series=long (Ping: 24 probes, one timeout)
-   sheet=details|settings
+   sheet=details|settings|export|help  bssid=<BSSID> (details: open this network)
+   vendors=1 (add a CPE whose prefix is in no registry, and a ZTE hotspot)  scan=refused (Android refuses every scan)
    lang=system|zh-CN|zh-TW|en|ja|ko|tr|ru|de (stored like the in-app language choice)
    syslang=<comma-separated BCP 47 tags> (the device language list; default: the browser's) */
 (function(){
@@ -44,11 +45,30 @@
   {ssid:'HUAWEI-B3Z9',bssid:'e0:24:7f:b3:29:10',rssi:-78,frequency:5260,width:80,center0:5290,capabilities:'[RSN-SAE-CCMP][ESS]',standard:6},
   {ssid:'Home_6G',bssid:'a4:3e:51:12:7c:31',rssi:-67,frequency:6135,width:160,center0:6185,center1:6185,capabilities:'[RSN-SAE-GCMP-256][ESS]',standard:8}
  ];
+ if(q.get('vendors')==='1')nets.push(
+  {ssid:'CPE-DB38',bssid:'5c:a0:02:b0:db:38',rssi:-62,frequency:2437,width:20,capabilities:'[WPA2-PSK-CCMP][RSN-PSK-CCMP][ESS]',standard:4},
+  {ssid:'ZTE_5G_A1B2',bssid:'00:15:eb:3a:1b:02',rssi:-71,frequency:5745,width:80,center0:5775,capabilities:'[RSN-PSK-CCMP][ESS]',standard:6});
+ // The manufacturer fields RadioDetails.identity adds on the phone, looked up in the same oui.tsv (longest prefix first).
+ // The phone sends Android's string resource scan_no_new (values/strings.xml); the preview shows the English one.
+ var SCAN_NO_NEW='Android returned no new scan results this time; the last results stay on screen, marked with their age.';
+ var vendorTable=null;
+ function vendors(){
+  if(vendorTable)return vendorTable;vendorTable={};
+  try{String(window.__PREVIEW_OUI||'').split('\n').forEach(function(line){if(!line||line.charAt(0)==='#')return;var tab=line.lastIndexOf('\t');var name=line.slice(0,tab);line.slice(tab+1).split(' ').forEach(function(p){if(p)vendorTable[p]=name;});});}catch(e){}
+  return vendorTable;
+ }
+ function identity(n){
+  var hex=String(n.bssid||'').replace(/:/g,'').toUpperCase();if(!/^[0-9A-F]{12}$/.test(hex))return n;
+  var first=parseInt(hex.slice(0,2),16),o={oui:hex.slice(0,6).replace(/(..)(?=.)/g,'$1-')};
+  if(first&1)o.addressKind='multicast';else if(first&2)o.addressKind='local';
+  else{o.addressKind='global';var t=vendors();[9,7,6].some(function(len){var name=t[hex.slice(0,len)];if(name){o.manufacturer=name;o.registry=len===6?'MA-L':len===7?'MA-M':'MA-S';o.registryPrefix=hex.slice(0,len);}return !!name;});}
+  return Object.assign(o,n);
+ }
  var tick=0,scanState='idle';
  function jitter(base,i){return base+[0,-1,1,-2,0,1,-1,2,0,-3,1,0][(tick+i)%12];}
  function snapshot(){
   tick++;
-  var list=nets.map(function(n,i){var r=n===home?(connected?rssi:-56):n.rssi;var o=Object.assign({},n,{rssi:jitter(r,i),ageMs:4000+i*700,center0:n.center0||n.frequency,center1:n.center1||0});return o;});
+  var list=nets.map(function(n,i){var r=n===home?(connected?rssi:-56):n.rssi;var o=Object.assign(identity(n),{rssi:jitter(r,i),ageMs:4000+i*700,center0:n.center0||n.frequency,center1:n.center1||0});return o;});
   var c={connected:connected};
   if(connected){var r=jitter(rssi,0);Object.assign(c,{ssid:home.ssid,bssid:home.bssid,rssi:r,frequency:home.frequency,linkSpeed:866,rxSpeed:866,txSpeed:780,standard:6,validated:true,ip:'192.168.1.23',gateway:'192.168.1.1',dns:['192.168.1.1']});list[0].rssi=r;}
   return {permission:true,locationEnabled:true,wifiEnabled:true,scanState:scanState,message:'',sampleTime:Date.now(),networks:list,connection:c};
@@ -64,7 +84,7 @@
    for(var i=0;i<24;i++){offset+=2600;publish();}
    setInterval(publish,3000);
   },
-  scan:function(){scanState='scanning';publish();setTimeout(function(){scanState='idle';publish();},1500);},
+  scan:function(){if(q.get('scan')==='refused'){publish();if(window.onNativeError)window.onNativeError(SCAN_NO_NEW);return;}scanState='scanning';publish();setTimeout(function(){scanState='idle';publish();},1500);},
   requestPermissions:function(){},openSettings:function(){},minimize:function(){},
   share:function(text){console.log('[preview] share\n'+text);}
  };
@@ -77,7 +97,9 @@
    if(filter){var f=document.querySelector('[data-filter="'+filter+'"]');if(f)f.click();}
    if(search){var s=document.querySelector('#search');if(s){s.value=search;s.dispatchEvent(new Event('input',{bubbles:true}));}}
    if(tool){var b=document.querySelector('[data-pro-tool="'+tool+'"]');if(b)b.click();if(run)setTimeout(function(){simulate(tool);},50);}
-   if(sheet==='details'){var n=document.querySelector('#content [data-network]');if(n)n.click();}
+   if(sheet==='details'){var want=q.get('bssid'),n=document.querySelector(want?'#content [data-network="'+want+'"]':'#content [data-network]');if(n)n.click();}
+   if(sheet==='export'){var e=document.querySelector('[data-action="share"]');if(e)e.click();}
+   if(sheet==='help'){var h=document.querySelector('#content [data-help]');if(h)h.click();}
    if(sheet==='settings'){var g=document.querySelector('.mobile-settings');if(g)g.click();}
   },0);
  });

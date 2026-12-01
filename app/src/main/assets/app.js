@@ -175,7 +175,10 @@ function channelChart(list,recommended=[]){
  const limits=band==='2.4'?[2397,2497]:band==='6'?[5925,7125]:group==='low'?[5150,5730]:group==='high'?[5730,5900]:[5150,5900];
  // 2.4 GHz, all of 5 GHz and the 5 GHz high range fit the card width (1 unit = 1 px); low / mid 5 GHz and 6 GHz scroll sideways.
  const avail=Math.max(300,Math.min(960,Math.round((document.querySelector('#content')?.clientWidth||358)-24)));
- const W=band==='6'?1900:group==='low'?Math.max(avail,720):avail,fit=W===avail,H=176,left=30,right=8,top=16,bottom=150;
+ // 6 GHz scrolls sideways (1900 units) unless it has no recent networks. Its width is nudged so that no channel label
+ // sits on the right edge of the first screen, where the scroll box would cut it in half (seen on a 360 px phone).
+ const wide6=w=>{const at=ch=>30+(5950+5*ch-5925)/1200*(w-38),near=[1,17,33,49,65].some(ch=>Math.abs(at(ch)-avail)<16);return near?null:w;};
+ const W=band==='6'?(list.length?[1900,1860,1940,1820,1980,1780].map(wide6).find(Boolean)||1900:avail):group==='low'?Math.max(avail,720):avail,fit=W===avail,H=176,left=30,right=8,top=16,bottom=150;
  const x=f=>left+(f-limits[0])/(limits[1]-limits[0])*(W-left-right),y=r=>bottom-(Math.max(-87,Math.min(-30,r))+90)/60*(bottom-top);
  const textWidth=s=>Array.from(String(s)).reduce((w,c)=>w+(c.charCodeAt(0)>255?12:6.6),4);
  const boxes=[],free=b=>b.x0>=0&&b.x1<=W&&!boxes.some(o=>b.x0<o.x1+4&&b.x1>o.x0-4&&b.y0<o.y1+2&&b.y1>o.y0-2);
@@ -243,7 +246,7 @@ function filteredNetworks(){
  return `<p class="list-meta" aria-live="polite">${meta}</p><section class="list-card" aria-label="${T('networks.listAria')}">${networkRows(list)}</section>`;
 }
 function learn(){return `<div class="learn-grid">${Object.entries(glossary()).map(([key,g],i)=>`<article class="card learn-card"><span class="eyebrow">0${i+1} / ${esc(g[2])}</span><h2>${g[0]}</h2><p>${g[1]}</p><small>${g[3]}</small></article>`).join('')}</div>`;}
-function showSheet(html){detailContext=null;$('#sheet').classList.remove('wifi-detail-sheet');$('#sheet-body').innerHTML=html;hydrate();if(!$('#sheet').open)$('#sheet').showModal();}
+function showSheet(html){detailContext=null;$('#sheet').classList.remove('wifi-detail-sheet');$('#sheet-body').innerHTML=html;hydrate();if(!$('#sheet').open){$('#sheet').showModal();$('#sheet').focus();}}
 // The details tab bar is sticky; while it is stuck it gets a band in the sheet's colour above it (style.css).
 function stickTabs(){const sheet=$('#sheet'),tabs=sheet.querySelector('.detail-tabs');if(!tabs)return;const limit=parseFloat(getComputedStyle(tabs).top)||0,pad=parseFloat(getComputedStyle(sheet).paddingTop)||0;tabs.classList.toggle('stuck',sheet.scrollTop>0&&tabs.getBoundingClientRect().top-sheet.getBoundingClientRect().top-sheet.clientTop<=pad+limit+1);}
 $('#sheet').addEventListener('scroll',stickTabs,{passive:true});
@@ -277,7 +280,7 @@ function renderDetails(initial=false,resetPanel=false){
  const {n,live,recordMissing}=selectedDetail(),m=WifiDetails.model(n,live,data.networks),body=$('#sheet-body'),sheet=$('#sheet'),scroll=sheet.scrollTop;
  if(initial){
  body.innerHTML=`<div class="detail-identity"><div><h2>${esc(n.ssid||T('common.hiddenNameNetwork'))}</h2><p>${esc(n.bssid||T('common.bssidPending'))}</p></div><span class="pill">${demo?T('common.sampleData'):live?T('common.currentConnection'):T('common.scanRecord')}</span></div><div class="detail-picker"><div class="detail-picker-row"><button class="icon-button" data-detail-step="-1" aria-label="${T('details.prevAp')}">${icon('back')}</button><select id="detail-network" aria-label="${T('details.chooseNetwork')}"></select><span id="detail-position" class="detail-count"></span><button class="icon-button" data-detail-step="1" aria-label="${T('details.nextAp')}">${icon('chevron')}</button></div><p>${T('details.switchViewOnly')}</p></div><div class="detail-tabs" role="tablist" aria-label="${T('details.tabsAria')}">${[['info',T('details.tabInfo'),'INFO'],['oper',T('details.tabOper'),'OPER'],['mlo',T('details.tabMlo'),'MLO']].map(([id,label,en])=>`<button id="tab-${id}" role="tab" data-detail-tab="${id}" aria-controls="details-panel">${label}<small>${en}</small></button>`).join('')}</div><div id="details-panel" role="tabpanel"></div><div class="sheet-actions detail-actions"><button class="primary" data-action="share-details">${T('details.exportGroup')}</button><button class="secondary" data-action="wifi-settings">${T('details.wifiSettings')}</button></div>`;
- sheet.classList.add('wifi-detail-sheet');if(!sheet.open)sheet.showModal();stickTabs();
+ sheet.classList.add('wifi-detail-sheet');if(!sheet.open){sheet.showModal();sheet.focus();}stickTabs();
  }
  document.querySelectorAll('[data-detail-tab]').forEach(b=>{b.classList.toggle('active',b.dataset.detailTab===detailTab);b.setAttribute('aria-selected',b.dataset.detailTab===detailTab);b.tabIndex=b.dataset.detailTab===detailTab?0:-1;});
  const panel=$('#details-panel');panel.setAttribute('aria-labelledby','tab-'+detailTab);

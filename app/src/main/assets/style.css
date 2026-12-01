@@ -1375,6 +1375,8 @@ dialog.wifi-detail-sheet{--sheet-pad:26px;max-width:790px;padding:var(--sheet-pa
    in the sheet's colour cover the corners and everything between it and the edge, so no half-hidden line shows. */
 .detail-tabs{top:calc(12px - var(--sheet-pad))}
 .detail-tabs.stuck{box-shadow:0 0 0 8px var(--card),0 calc(-1 * var(--sheet-pad)) 0 8px var(--card)}
+/* The sheet itself takes focus when it opens (screen readers start at its top), not the close button. */
+dialog:focus{outline:none}
 .setting-row .setting-tip{margin-top:6px}
 /* Toasts stay centred and above the bottom navigation, also on 360 px wide screens. */
 #toast{width:-webkit-max-content;width:max-content;max-width:calc(100% - 32px)}
