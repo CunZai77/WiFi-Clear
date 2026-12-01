@@ -49,8 +49,8 @@
   {ssid:'CPE-DB38',bssid:'5c:a0:02:b0:db:38',rssi:-62,frequency:2437,width:20,capabilities:'[WPA2-PSK-CCMP][RSN-PSK-CCMP][ESS]',standard:4},
   {ssid:'ZTE_5G_A1B2',bssid:'00:15:eb:3a:1b:02',rssi:-71,frequency:5745,width:80,center0:5775,capabilities:'[RSN-PSK-CCMP][ESS]',standard:6});
  // The manufacturer fields RadioDetails.identity adds on the phone, looked up in the same oui.tsv (longest prefix first).
- // The phone sends Android's string resource scan_no_new (values/strings.xml); the preview shows the English one.
- var SCAN_NO_NEW='Android returned no new scan results this time; the last results stay on screen, marked with their age.';
+ // The phone sends Android's string resource scan_no_new (values/strings.xml); the preview shows the Chinese or English one.
+ var SCAN_NO_NEW=/^zh/.test(lang||'')?(lang==='zh-TW'?'\u7cfb\u7d71\u9019\u6b21\u6c92\u6709\u56de\u50b3\u65b0\u7684\u6383\u63cf\u7d50\u679c\uff0c\u7e7c\u7e8c\u986f\u793a\u4e0a\u6b21\u7d50\u679c\u4e26\u6a19\u793a\u5b58\u5728\u6642\u9593\u3002':'\u7cfb\u7edf\u8fd9\u6b21\u6ca1\u6709\u8fd4\u56de\u65b0\u7684\u626b\u63cf\u7ed3\u679c\uff0c\u7ee7\u7eed\u663e\u793a\u4e0a\u6b21\u7ed3\u679c\u5e76\u6807\u6ce8\u5e74\u9f84\u3002'):'Android returned no new scan results this time; the last results stay on screen, marked with their age.';
  var vendorTable=null;
  function vendors(){
   if(vendorTable)return vendorTable;vendorTable={};
