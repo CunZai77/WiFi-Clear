@@ -137,7 +137,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   border-radius:14px;background:var(--sub-bg);color:var(--sub-ink);text-align:left;
 }
 .sub-entry{flex-wrap:wrap}
-.sub-entry .sub-text{flex:1 1 84px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.sub-entry .sub-text{flex:1 1 64px;display:flex;flex-direction:column;gap:2px;min-width:0}
 .sub-entry .sub-text b{font-size:13px;line-height:1.3;font-weight:700;overflow-wrap:break-word;hyphens:auto}
 .sub-entry .sub-text small{font-size:11px;line-height:1.3;color:var(--muted);overflow-wrap:anywhere}
 .sub-entry .sub-value{margin-left:auto;font-size:17px;font-weight:700;white-space:nowrap;flex-shrink:0}
