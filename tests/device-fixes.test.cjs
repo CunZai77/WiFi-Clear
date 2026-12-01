@@ -85,7 +85,7 @@ t('dialogs are centred: margin:auto comes back after the global reset, with a ma
  const css=read('style.css'),reset=css.indexOf('*{box-sizing:border-box;margin:0;padding:0}'),rule=css.lastIndexOf('\ndialog{');
  A(reset>=0&&rule>reset);const body=css.slice(rule,css.indexOf('}',rule));
  for(const p of ['margin:auto','top:0;right:0;bottom:0;left:0','max-height:calc(100% - 32px)','overflow-y:auto','width:calc(100% - 32px)'])A(body.includes(p),p);
- A(/\.detail-tabs\.stuck\{box-shadow:[^}]*var\(--card\)/.test(css),'the stuck tab bar covers what scrolls above it');
+ A(/\.detail-tabs\.stuck\{box-shadow:[^}]*var\(--surface\)/.test(css),'the stuck tab bar covers what scrolls above it');
 });
 
 // ---- 4. Controls the system would draw ----
