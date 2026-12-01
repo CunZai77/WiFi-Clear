@@ -65,6 +65,12 @@ function val(v,suffix=''){return v===null||v===undefined||v===''||v===-1?'—':e
 function tooltip(key){return `<button class="help" data-help="${key}" aria-label="${T('glossary.explain',{glossary:glossary()[key][0]})}">?</button>`;}
 function onlineNetworks(){return (data.networks||[]).filter(n=>Number.isFinite(n.ageMs)&&n.ageMs<120000);}
 function getConnectedScan(){return onlineNetworks().find(n=>n.bssid===data.connection?.bssid);}
+// The top-bar title stays on one line: if it and the scan button's text do not both fit, the button shows its icon alone.
+// Inside a tool the scan button is hidden; a tool title that is still too long ends in an ellipsis, and the tool's own
+// heading in the page shows it in full.
+function fitTopbar(){const bar=document.querySelector('.topbar'),crumb=document.querySelector('.breadcrumb');if(!bar||!crumb)return;bar.classList.remove('scan-compact');if(crumb.scrollWidth>crumb.clientWidth+1)bar.classList.add('scan-compact');}
+window.addEventListener('resize',fitTopbar);
+try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitTopbar);}catch(e){}
 function renderBanner(){
  $('#mode-badge').textContent=native?T('badge.live'):T('badge.noPhone');
  let html='';
@@ -75,7 +81,7 @@ function renderBanner(){
  else if(['throttled','failed','timeout'].includes(data.scanState))html='<div class="notice"><span data-icon="info"></span><span>'+esc(data.message||T('banner.scanStale'))+'</span></div>';
  $('#status-banner').innerHTML=html;
  $('#scan-label').textContent=data.scanState==='scanning'&&!demo?T('scan.scanning'):T('scan.refresh');
- $('#scan-button').disabled=data.scanState==='scanning'&&!demo;
+ $('#scan-button').disabled=data.scanState==='scanning'&&!demo;fitTopbar();
  $('#update-time').textContent=demo?T('footer.sample'):data.sampleTime?T('footer.updated',{toLocaleTimeString:I18N.time(data.sampleTime,{hour12:false})}):T('footer.waiting');
 }
 const compactNavigation=window.matchMedia('(max-width:850px)');
@@ -99,7 +105,7 @@ function render(preserve=false){
  const caret=focusSelector?{start:active.selectionStart,end:active.selectionEnd}:null;
  const panelStates=preserve?Array.from(document.querySelectorAll('#content details')).map(x=>x.open):[],password=preserve?document.querySelector('#pro-password')?.value:null;
  const scrollY=window.scrollY, chartOffsets=preserve?Array.from(document.querySelectorAll('.chart-frame')).map(e=>e.scrollLeft):[];
- const t=titles()[page],context=toolContext();$('#crumb').textContent=context?context.title:t[0];$('#page-title').textContent=t[0];$('#page-subtitle').textContent=t[1];
+ const t=titles()[page],context=toolContext();$('#crumb').textContent=context?context.title:t[0];$('#page-title').textContent=t[0];$('#page-subtitle').textContent=t[1];fitTopbar();
  // Inside a tool (or roaming / glossary, reached from the toolbox) the phone top bar shows back + tool title.
  document.body.classList.toggle('in-tool',!!context);document.body.classList.toggle('tool-has-history',!!context&&page==='professional'&&context.id!=='history');
  updateNavigation();
@@ -137,7 +143,7 @@ function overview(){
  const cell=(cls,key,label,value,unit,note)=>`<button class="${cls}" data-help="${key}" aria-label="${T('overview.paramAria',{label,value:value==='—'?T('common.pending'):value+(unit?' '+unit:'')})}"><span class="param-label">${label}</span><span class="param-value">${value==='—'?'<span class="value-empty">–</span>':value}${unit?`<small>${unit}</small>`:''}</span><span class="param-note">${note}</span></button>`;
  const top=online.slice().sort((a,b)=>b.rssi-a.rssi).slice(0,3);
  return `<div class="overview">
- <section class="hero tone-${connected?q.tone:'muted'}" aria-label="${T('common.currentConnection')}"><div class="hero-head">${head}<span class="connection-state ${connected?(n.validated?'is-good':'is-pending'):'is-idle'}"><i class="dot"></i>${connected?(n.validated?T('overview.connectedOnline'):T('overview.connectedUnverified')):T('overview.notConnected')}</span></div><div class="hero-reading">${valid?`<span class="hero-rssi">${minus(n.rssi)}</span>`:`<span class="hero-rssi is-empty" aria-label="${T('overview.noReading')}">–</span>`}<span class="hero-unit">dBm</span><div class="hero-verdict"><strong>${verdict[0]}</strong><span>${verdict[1].replace(/(\uFF0C|\uFF1B|, |; )/g,'$1<br>')}</span></div></div>${signalScale(n.rssi,q,valid)}${connected?sparkline():`<button class="primary hero-action" data-action="wifi-settings">${icon('wifi')}${T('overview.openWifiSettings')}</button>`}</section>
+ <section class="hero tone-${connected?q.tone:'muted'}" aria-label="${T('common.currentConnection')}"><div class="hero-head">${head}<span class="connection-state ${connected?(n.validated?'is-good':'is-pending'):'is-idle'}"><i class="dot"></i>${connected?(n.validated?T('overview.connectedOnline'):T('overview.connectedUnverified')):T('overview.notConnected')}</span></div><div class="hero-reading">${valid?`<span class="hero-rssi">${minus(n.rssi)}</span>`:`<span class="hero-rssi is-empty" aria-label="${T('overview.noReading')}">–</span>`}<span class="hero-unit">dBm</span><div class="hero-verdict"><strong>${verdict[0]}</strong><span>${verdict[1].replace(/(\uFF0C|\uFF1B)/g,'$1<br>')}</span></div></div>${signalScale(n.rssi,q,valid)}${connected?sparkline():`<button class="primary hero-action" data-action="wifi-settings">${icon('wifi')}${T('overview.openWifiSettings')}</button>`}</section>
  <section class="params-card" aria-label="${T('overview.keyParams')}">${cell('param-item param-primary','speed',T('common.linkSpeed'),val(n.linkSpeed),'Mbps',T('overview.negotiatedNotSpeed'))}${cell('param-item param-primary','channel',T('overview.currentChannel'),val(ch),'',b?T('overview.bandGhz',{b}):T('overview.shownWhenConnected'))}${cell('param-item','width',T('common.channelWidth'),width===8080?'80+80':val(width),'MHz',width?T('overview.occupiedRange'):T('common.waitingScan'))}</section>
  ${overviewSuggestion(n,b,count)}
  <section class="nearby-card" aria-label="${T('overview.nearbyWifi')}"><div class="nearby-head"><h2>${T('overview.nearbyWifi')} <span>${T('overview.nearbyCount',{count})}</span></h2><button class="see-all" data-page="networks">${T('common.viewAll')}</button></div>${miniRows(top)}</section>

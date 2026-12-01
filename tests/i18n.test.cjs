@@ -147,4 +147,21 @@ t('a health check error is flagged by the native runner, not recognised from tra
  A(j.includes('fail(L10n.s(R.string.test_error'));A(j.includes('.put("error",error)'));
  A(ui.includes('job.error=evt.error===true'));A(!ui.includes("startsWith(T('health.testError'))"));
 });
+t('bottom navigation uses its own short labels, while page titles keep the longer wording',()=>{
+ const html=fs.readFileSync(D+'/index.html','utf8');
+ for(const k of ['overview','channels','networks','tools']){
+  A(html.includes('data-i18n="nav.tab.'+k+'"'),k);
+  for(const l of LANGS){const v=catalogs[l]['nav.tab.'+k];A(v&&v.replace(/­/g,'').length<=12,l+' nav.tab.'+k+' '+v);}
+ }
+ A.equal(catalogs['zh-CN']['nav.tab.networks'],catalogs['zh-CN']['nav.networks']);
+});
+t('the top-bar title never wraps; the scan button drops its text but stays readable to screen readers',()=>{
+ const css=fs.readFileSync(D+'/style.css','utf8'),app=fs.readFileSync(D+'/app.js','utf8');
+ A(!/\.breadcrumb\{[^}]*white-space:normal/.test(css),'no rule lets the title wrap');
+ A(css.includes('.breadcrumb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'));
+ const hide=css.match(/\.topbar\.scan-compact #scan-label\{([^}]*)\}/);A(hide,'compact rule');
+ A(hide[1].includes('clip:rect(0 0 0 0)')&&!hide[1].includes('display:none')&&!hide[1].includes('visibility:hidden'),'label stays in the accessibility tree');
+ A(app.includes('function fitTopbar()'));A(app.includes("addEventListener('resize',fitTopbar)"));
+ A(app.includes("$('#page-subtitle').textContent=t[1];fitTopbar();"));A(app.includes("&&!demo;fitTopbar();"));
+});
 console.log(`I18N_TESTS_OK ${n}/${n}`);
