@@ -129,6 +129,10 @@
     else if(r.type==='attributes'){const s=r.target.tagName==='SELECT'?r.target:r.target.closest&&r.target.closest('select');if(s)sync(s);}
    }
   }).observe(doc.body,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled','selected']});
+  // body.dialog-open while any dialog is open: the page stops scrolling and the tab bar and action bar step back
+  // (a class, because :has() is missing from older WebViews).
+  const opened=()=>doc.body.classList.toggle('dialog-open',!!doc.querySelector('dialog[open]'));
+  new MutationObserver(opened).observe(doc.body,{subtree:true,attributes:true,attributeFilter:['open']});opened();
  }
  if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',start);else start();
  root.WifiUI={confirm,closeOpen,enhance,sync,_labelOf:labelOf};
