@@ -1,0 +1,126 @@
+# XcodeGen spec for the iOS app. `xcodegen generate` (run in ios/) writes WiFiClear.xcodeproj; CI regenerates it
+# and fails when the committed project differs.
+name: WiFiClear
+options:
+  bundleIdPrefix: cn.wificlear
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+  developmentLanguage: zh-Hans
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.2.0"
+    CURRENT_PROJECT_VERSION: "19"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+packages:
+  swift-nio:
+    url: https://github.com/apple/swift-nio.git
+    from: 2.65.0
+  swift-nio-ssh:
+    url: https://github.com/apple/swift-nio-ssh.git
+    from: 0.8.0
+targets:
+  WiFiClear:
+    type: application
+    platform: iOS
+    sources:
+      - path: WiFiClear
+        excludes:
+          - "*.entitlements"
+      - path: WiFiClear/WiFiClear.entitlements
+        buildPhase: none
+      - path: WiFiClear/WiFiClear-SystemWiFi.entitlements
+        buildPhase: none
+      - path: iperf
+        buildPhase: none
+      # The page and its data, shared with Android: bundled as the folder "assets".
+      - path: ../app/src/main/assets
+        type: folder
+        buildPhase: resources
+      # Native strings shared with Android (L10n.swift reads values*/strings.xml).
+      - path: ../app/src/main/res/values
+        type: folder
+        buildPhase: resources
+      - path: ../app/src/main/res/values-zh
+        type: folder
+        buildPhase: resources
+      - path: ../app/src/main/res/values-b+zh+Hant
+        type: folder
+        buildPhase: resources
+      - path: ../app/src/main/res/values-ja
+        type: folder
+        buildPhase: resources
+      - path: ../app/src/main/res/values-ko
+        type: folder
+        buildPhase: resources
+      - path: ../app/src/main/res/values-tr
+        type: folder
+        buildPhase: resources
+      - path: ../app/src/main/res/values-ru
+        type: folder
+        buildPhase: resources
+      - path: ../app/src/main/res/values-de
+        type: folder
+        buildPhase: resources
+    preBuildScripts:
+      - name: Build iPerf3
+        script: '"${SRCROOT}/iperf/build-iperf.sh"'
+        outputFiles:
+          - $(DERIVED_FILE_DIR)/libwfiperf.a
+        basedOnDependencyAnalysis: false
+    dependencies:
+      - package: swift-nio
+        product: NIOCore
+      - package: swift-nio
+        product: NIOPosix
+      - package: swift-nio-ssh
+        product: NIOSSH
+    settings:
+      base:
+        PRODUCT_NAME: WiFiClear
+        PRODUCT_BUNDLE_IDENTIFIER: cn.wificlear.app.ios
+        INFOPLIST_FILE: WiFiClear/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        TARGETED_DEVICE_FAMILY: "1"
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+        CODE_SIGN_ENTITLEMENTS: WiFiClear/WiFiClear.entitlements
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: ""
+        DEVELOPMENT_TEAM: ""
+        SWIFT_OBJC_BRIDGING_HEADER: WiFiClear/Native/WiFiClear-Bridging-Header.h
+        HEADER_SEARCH_PATHS: ["$(SRCROOT)/iperf", "$(SRCROOT)/WiFiClear/Native"]
+        OTHER_LDFLAGS: ["$(inherited)", "$(DERIVED_FILE_DIR)/libwfiperf.a", "-lresolv"]
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_BITCODE: NO
+        DEAD_CODE_STRIPPING: YES
+  WiFiClearTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - WiFiClearTests
+      - path: WiFiClear/Pure
+        group: PureForTests
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: cn.wificlear.app.ios.tests
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: ""
+        DEVELOPMENT_TEAM: ""
+schemes:
+  WiFiClear:
+    build:
+      targets:
+        WiFiClear: all
+        WiFiClearTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - WiFiClearTests
+    archive:
+      config: Release

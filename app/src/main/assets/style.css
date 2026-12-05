@@ -907,3 +907,6 @@ html[lang="ru"] .sidebar nav button{font-size:9.5px;letter-spacing:-.02em}
 ::-webkit-scrollbar{width:6px;height:6px}
 ::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:3px}
+.setting-buttons{display:flex;flex-direction:column;gap:8px}
+.self-check-list{padding-left:18px}
+#self-check code{word-break:break-all}

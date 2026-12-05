@@ -6,6 +6,13 @@ function icon(name){return `<svg viewBox="0 0 24 24" fill="none" stroke="current
 // Geist covers Latin letters and digits only; other scripts fall back to the phone's font per character (style.css).
 function hydrate(){document.querySelectorAll('[data-icon]').forEach(e=>e.innerHTML=icon(e.dataset.icon));}
 const native=!!window.Android;
+// iOS runs this same page in a WKWebView with the same window.Android bridge. Readings iOS does not give apps (nearby
+// networks, signal, channel, link rate) arrive as false flags in data.radio; the page says so instead of guessing.
+const ios=native&&window.Android.platform==='ios';
+function radioMissing(key){return !!(data.radio&&data.radio[key]===false);}
+const radioTools=['walk','attenuation','aptest','wifiview','survey','acceptance','coverage','interference'];
+function radioPage(){return ['overview','channels','networks','roaming'].includes(page)||(page==='professional'&&radioTools.includes(toolContext()?.id));}
+function radioEmpty(cls){return `<div class="${cls}"><span data-icon="radar"></span><h3>${T('ios.radio.noScanTitle')}</h3><p>${T('ios.radio.noScanBody')}</p><button class="secondary" data-action="self-check">${T('ios.selfCheck.open')}</button></div>`;}
 // Liquid glass: the SVG displacement that bends the tab bar's edges repaints on every scrolled frame, so it is only
 // switched on where backdrop-filter works and the phone is not a low-end one; elsewhere the capsule keeps the blur
 // (or, without backdrop-filter, a solid translucent fill). See style.css.
@@ -78,10 +85,11 @@ function renderBanner(){
  $('#mode-badge').textContent=native?T('badge.live'):T('badge.noPhone');
  let html='';
  if(!native)html=`<div class="notice">${T('banner.browser')}</div>`; else if(data.scanState==='loading')html=`<div class="notice">${T('banner.loading')}</div>`;
- else if(!data.permission)html=`<div class="notice"><span data-icon="location"></span><span><b>${T('banner.permission.title')}</b><br>${T('banner.permission.body')}</span><button data-action="permission">${T('banner.permission.button')}</button></div>`;
+ else if(!data.permission)html=`<div class="notice"><span data-icon="location"></span><span><b>${T(ios?'ios.permission.title':'banner.permission.title')}</b><br>${T(ios?'ios.permission.body':'banner.permission.body')}</span><button data-action="permission">${T('banner.permission.button')}</button></div>`;
  else if(!data.wifiEnabled)html=`<div class="notice"><span data-icon="wifi"></span><span>${T('banner.wifiOff')}</span><button data-action="wifi-settings">${T('banner.wifiOff.button')}</button></div>`;
  else if(!data.locationEnabled)html=`<div class="notice"><span data-icon="location"></span><span>${T('banner.locationOff')}</span><button data-action="location-settings">${T('banner.locationOff.button')}</button></div>`;
  else if(data.scanState==='failed')html='<div class="notice"><span data-icon="info"></span><span>'+esc(data.message||T('banner.scanStale'))+'</span></div>';
+ else if(radioMissing('scan')&&radioPage())html=`<div class="notice"><span data-icon="info"></span><span><b>${T('ios.radio.title')}</b><br>${T('ios.radio.body')}</span><button data-action="self-check">${T('ios.selfCheck.open')}</button></div>`;
  $('#status-banner').innerHTML=html;
  $('#scan-label').textContent=data.scanState==='scanning'&&!demo?T('scan.scanning'):T('scan.refresh');
  $('#scan-button').disabled=data.scanState==='scanning'&&!demo;fitTopbar();
@@ -147,19 +155,20 @@ function overview(){
  const n=data.connection||{},scan=getConnectedScan(),connected=!!n.connected,valid=connected&&C.validRssi(n.rssi),q=C.quality(valid?n.rssi:NaN),tone=toneOf(q,valid);
  const ch=C.channel(n.frequency),b=C.band(n.frequency),width=scan?.width;
  const online=onlineNetworks(),count=online.length;
- const name=n.ssid||T('overview.nameNeedsPermission');
+ const name=n.ssid||(ios&&data.permission?T('ios.nameUnavailable'):T('overview.nameNeedsPermission'));
  const state=connected?(n.validated?T('overview.connectedOnline'):T('overview.connectedUnverified')):'';
- const meta=connected?[state,b?b+' GHz':T('overview.bandPending'),C.standard(n.standard)].join(' · '):T('overview.notConnectedHint');
+ const metaParts=[state,b?b+' GHz':radioMissing('channel')?'':T('overview.bandPending'),C.standard(n.standard)];
+ const meta=connected?(ios?metaParts.filter(Boolean):metaParts).join(' · '):T('overview.notConnectedHint');
  const head=`<header class="ov-head"><span class="ov-avatar${connected?'':' is-off'}" aria-hidden="true">${icon('wifi')}</span>${connected?`<button class="ov-id" data-action="connection" aria-label="${T('overview.viewInfo',{name:esc(name)})}"><b>${esc(name)}</b><span class="connection-state ${n.validated?'is-good':'is-pending'}">${esc(meta)}</span></button>`:`<div class="ov-id"><b>${T('overview.notConnectedTitle')}</b><span class="connection-state is-idle">${esc(meta)}</span></div>`}<div class="ov-actions"><button class="icon-button" data-action="share" aria-label="${T('export.reportTitle')}">${icon('share')}</button><button class="icon-button" data-action="settings" aria-label="${T('settings.title')}">${icon('settings')}</button></div></header>`;
  const spark=valid?sparkline():null;
- const tag=valid?T('overview.signalVerdict',{label:q.label}):connected?T('overview.signalPending'):T('common.waitingConnection');
+ const tag=valid?T('overview.signalVerdict',{label:q.label}):connected?(radioMissing('signal')?T('ios.radio.signalTag'):T('overview.signalPending')):T('common.waitingConnection');
  const entry=(key,label,note,value,unit)=>`<button class="sub-entry param-item param-primary" data-help="${key}" aria-label="${T('overview.paramAria',{label,value:value==='—'?T('common.pending'):value+(unit?' '+unit:'')})}"><span class="sub-text"><b>${label}</b><small>${note}</small></span><span class="sub-value">${value}${unit&&value!=='—'?`<small>${unit}</small>`:''}</span></button>`;
- const speed=entry('speed',T('common.linkSpeed'),T('overview.notActualSpeed'),val(n.linkSpeed),'Mbps');
- const channel=entry('channel,width',T('overview.currentChannel'),width?T('overview.widthNote',{width:width===8080?'80+80':width}):b?T('overview.bandGhz',{b}):T('overview.shownWhenConnected'),val(ch),'');
+ const speed=entry('speed',T('common.linkSpeed'),radioMissing('rate')?T('ios.radio.notProvided'):T('overview.notActualSpeed'),val(n.linkSpeed),'Mbps');
+ const channel=entry('channel,width',T('overview.currentChannel'),width?T('overview.widthNote',{width:width===8080?'80+80':width}):b?T('overview.bandGhz',{b}):radioMissing('channel')?T('ios.radio.notProvided'):T('overview.shownWhenConnected'),val(ch),'');
  // A very weak signal swaps the channel entry for the advice that goes with the reading.
  const advice=`<button class="sub-entry" data-help="signal"><span class="sub-text"><b>${T('overview.advice')}</b><small>${q.hint}</small></span><span class="sub-badge is-quiet">${icon('info')}</span></button>`;
  const entries=connected?`<div class="sub-entries">${speed}${tone==='bad'?advice:channel}</div>`:`<button class="sub-entry is-wide" data-action="wifi-settings"><span class="sub-text"><b>${T('overview.openWifiSettings')}</b><small>${T('overview.pickNetworkReturn')}</small></span><span class="sub-badge">${icon('arrow')}</span></button>`;
- const hero=`<section class="dark-console hero${toneClass(tone)}" aria-label="${T('common.currentConnection')}"><div class="console-head"><div class="console-read"><span class="console-label">${C.segments(spark?spark.label:T('common.signalStrength'))}</span><div class="console-value">${valid?`<b>${minus(n.rssi)}</b>`:`<b class="is-empty" role="img" aria-label="${T('overview.noReading')}">–</b>`}<span>dBm</span></div></div><span class="tag console-tag">${tag}</span></div>${spark?`<div class="sparkline-wrap" style="color:var(--tone)">${spark.svg}</div>`:connected?`<div class="spark-waiting">${T('overview.readingSignal')}</div>`:''}${signalScale(n.rssi,q,valid)}${entries}</section>`;
+ const hero=`<section class="dark-console hero${toneClass(tone)}" aria-label="${T('common.currentConnection')}"><div class="console-head"><div class="console-read"><span class="console-label">${C.segments(spark?spark.label:T('common.signalStrength'))}</span><div class="console-value">${valid?`<b>${minus(n.rssi)}</b>`:`<b class="is-empty" role="img" aria-label="${T('overview.noReading')}">–</b>`}<span>dBm</span></div></div><span class="tag console-tag">${tag}</span></div>${spark?`<div class="sparkline-wrap" style="color:var(--tone)">${spark.svg}</div>`:connected?`<div class="spark-waiting">${radioMissing('signal')?T('ios.radio.signalNote'):T('overview.readingSignal')}</div>`:''}${signalScale(n.rssi,q,valid)}${entries}</section>`;
  const top=online.slice().sort((a,b)=>b.rssi-a.rssi).slice(0,4);
  return `<div class="overview">${head}${hero}${quickRow()}${overviewSuggestion(n,b,count)}<section class="card is-list nearby-card" aria-label="${T('overview.nearbyWifi')}"><div class="card-title"><h2>${T('overview.nearbyWifi')} <small>${T('overview.apCount',{count})}</small></h2><button class="link" data-page="networks">${T('common.viewAll')}</button></div>${miniRows(top)}</section></div>`;
 }
@@ -171,10 +180,11 @@ function quickRow(){
 }
 function overviewSuggestion(n,b,count){
  const s=n.connected&&b?channelSummary(C.recommendations(onlineNetworks(),b,n.bssid,n.frequency),b,n.frequency):null;
- const text=s&&s.keep?[T('overview.channelLowest',{channel:s.current.channel}),T('overview.keepChannel')]:s&&s.current?[T('overview.switchTo',{channel:s.best.channel,pct:s.pct}),T('overview.channelOverlaps',{channel:s.current.channel,neighborCount:s.current.neighborCount})]:[T('overview.lookAround'),count?T('overview.nearbyAps',{count}):T('overview.refreshForChannels')];
+ const text=radioMissing('scan')?[T('ios.radio.noScanTitle'),T('ios.radio.noScanShort')]:s&&s.keep?[T('overview.channelLowest',{channel:s.current.channel}),T('overview.keepChannel')]:s&&s.current?[T('overview.switchTo',{channel:s.best.channel,pct:s.pct}),T('overview.channelOverlaps',{channel:s.current.channel,neighborCount:s.current.neighborCount})]:[T('overview.lookAround'),count?T('overview.nearbyAps',{count}):T('overview.refreshForChannels')];
  return `<button class="card hint hint-row suggest-row" data-page="channels"${b&&n.connected?` data-channel-band="${b}"`:''}><span class="hint-text"><b>${text[0]}</b><small>${text[1]}</small></span><span class="sub-badge is-ink">${icon('chart')}</span></button>`;
 }
 function miniRows(list){
+ if(!list.length&&radioMissing('scan'))return radioEmpty('empty nearby-empty');
  if(!list.length)return `<div class="empty nearby-empty"><span data-icon="radar"></span><h3>${data.permission===false?T('overview.noScanYet'):T('overview.noRecentScan')}</h3>${data.permission===false?`<span>${T('overview.nearbyAfterPermission')}</span>`:''}${native&&data.permission===false?`<button class="primary" data-action="permission">${T('banner.permission.button')}</button>`:''}</div>`;
  return list.map(n=>networkItem(n,false)).join('');
 }
@@ -187,6 +197,7 @@ function networkItem(n,full,showBssid=false){
  return `<button class="list-item network-row" data-network="${esc(n.bssid)}" aria-label="${T('networks.viewInfoOperMlo',{ssid:esc(ssid),bssid:esc(n.bssid)})}"><span class="sub-badge${current?'':' is-quiet'}">${signalBars(n.rssi)}</span><span class="list-main"><span class="list-title"><span>${esc(ssid)}</span>${current?`<span class="tag">${T('common.current')}</span>`:''}</span><span class="list-sub">${meta}</span>${showBssid?`<span class="network-bssid">${esc(n.bssid)}</span>`:''}</span><span class="list-trail signal-value"><b>${C.validRssi(n.rssi)?minus(n.rssi):'—'}</b>dBm</span></button>`;
 }
 function networkRows(list){
+ if(!list.length&&radioMissing('scan'))return radioEmpty('list-empty');
  if(!list.length)return `<div class="list-empty"><span data-icon="radar"></span><h3>${data.permission===false?T('networks.waitPermission'):T('networks.noMatch')}</h3><p>${data.permission===false?T('networks.allowToScan'):T('networks.tryOther')}</p>${!demo&&data.permission===false?`<button class="primary" data-action="permission">${T('banner.permission.button')}</button>`:''}</div>`;
  // BSSID only where it is needed to tell rows apart: repeated or hidden SSIDs.
  const names={};list.forEach(n=>{const k=n.ssid||'';names[k]=(names[k]||0)+1;});
@@ -264,6 +275,7 @@ function channelSummary(rank,b,frequency){
 // Local clock time of the newest scan result, or '' when there is none.
 function scanClock(){const ages=(data.networks||[]).map(n=>n.ageMs).filter(Number.isFinite);return data.sampleTime&&ages.length?I18N.time(data.sampleTime-Math.min(...ages),{hour12:false,hour:'2-digit',minute:'2-digit'}):'';}
 function channels(){
+ if(radioMissing('scan'))return `<div class="channels-page"><section class="card">${radioEmpty('empty')}</section></div>`;
  const conn=data.connection||{},online=onlineNetworks(),all=online.filter(n=>C.band(n.frequency)===band&&inChannelGroup(n)),list=all.filter(n=>!hiddenChannels.has(n.bssid)),rank=C.recommendations(online,band,conn.bssid,conn.frequency),max=Math.max(0.000001,...rank.map(n=>n.score));
  const neighbours=list.filter(n=>n.bssid!==conn.bssid).length,hint=band==='6'||(band==='5'&&channelGroup==='low')?T('channels.swipe'):band==='5'&&channelGroup==='all'?T('channels.zoomHint'):'',clock=scanClock();
  const pills=`<div class="pill-row band-switch" role="group" aria-label="${T('channels.bandToAnalyze')}">${['2.4','5','6'].map(b=>`<button class="range-pill${b===band?' active':''}" data-band="${b}" aria-pressed="${b===band}">${b} GHz · ${online.filter(n=>C.band(n.frequency)===b).length}</button>`).join('')}</div>`;
@@ -339,7 +351,7 @@ function renderDetails(initial=false,resetPanel=false){
  openNotes.forEach(i=>{const d=panel.querySelectorAll('details')[i];if(d)d.open=true;});
  sheet.scrollTop=initial||resetPanel?0:scroll;hydrate();
 }
-function settings(){const follow=WifiAppearance.mode()==='system',dark=WifiAppearance.dark();showSheet(`<h2>${T('settings.appearanceIntro')}</h2><div class="setting-row appearance-row"><div><h3>${T('settings.dark')}</h3><p id="appearance-hint">${follow?T('settings.followSystemHint'):T('settings.manualHint')}</p></div><div class="appearance-controls"><label><span>${T('settings.manualDark')}</span><button class="switch ${dark?'on':''}" role="switch" aria-checked="${dark}" aria-label="${T('settings.dark')}" data-action="theme" ${follow?'disabled':''}></button></label><label><span>${T('settings.followSystem')}</span><button class="switch ${follow?'on':''}" role="switch" aria-checked="${follow}" aria-label="${T('settings.followSystem')}" data-action="theme-system"></button></label></div></div>${languageRow()}<div class="setting-row"><div><h3>${T('settings.scanPermissions')}</h3><p>${T('settings.scanNote')}</p><p class="setting-tip">${T('settings.scanThrottle')}</p></div><button class="secondary" data-action="app-settings">${T('settings.systemSettings')}</button></div><div class="setting-row" id="settings-author"><div><h3>${T('settings.author')}</h3><p>${T('settings.coolapk')}</p></div></div><p>${T('settings.versionLine')}<br>${T('settings.tagline')}<br>${T('settings.privacy')}</p>`);}
+function settings(){const follow=WifiAppearance.mode()==='system',dark=WifiAppearance.dark();showSheet(`<h2>${T('settings.appearanceIntro')}</h2><div class="setting-row appearance-row"><div><h3>${T('settings.dark')}</h3><p id="appearance-hint">${follow?T('settings.followSystemHint'):T('settings.manualHint')}</p></div><div class="appearance-controls"><label><span>${T('settings.manualDark')}</span><button class="switch ${dark?'on':''}" role="switch" aria-checked="${dark}" aria-label="${T('settings.dark')}" data-action="theme" ${follow?'disabled':''}></button></label><label><span>${T('settings.followSystem')}</span><button class="switch ${follow?'on':''}" role="switch" aria-checked="${follow}" aria-label="${T('settings.followSystem')}" data-action="theme-system"></button></label></div></div>${languageRow()}${globalThis.Android?.platform==='ios'?`<div class="setting-row"><div><h3>${T('ios.selfCheck.title')}</h3><p>${T('ios.settings.body')}</p></div><div class="setting-buttons"><button class="secondary" data-action="self-check">${T('ios.selfCheck.open')}</button><button class="secondary" data-action="app-settings">${T('settings.systemSettings')}</button></div></div>`:`<div class="setting-row"><div><h3>${T('settings.scanPermissions')}</h3><p>${T('settings.scanNote')}</p><p class="setting-tip">${T('settings.scanThrottle')}</p></div><button class="secondary" data-action="app-settings">${T('settings.systemSettings')}</button></div>`}<div class="setting-row" id="settings-author"><div><h3>${T('settings.author')}</h3><p>${T('settings.coolapk')}</p></div></div><p>${T('settings.versionLine')}<br>${T('settings.tagline')}<br>${T('settings.privacy')}</p>`);}
 // Language: "follow system" plus each language written in itself. The choice applies at once and is stored as chosen.
 function languageRow(){const choice=I18N.choice(),hint=choice==='system'?T('settings.languageSystemHint',{language:I18N.names[I18N.language()]}):T('settings.languageHint');return `<div class="setting-row language-row"><div><h3 id="language-label">${T('settings.language')}</h3><p>${esc(hint)}</p></div><select class="language-select" data-language-select aria-labelledby="language-label">${['system'].concat(I18N.languages).map(v=>`<option value="${v}"${v===choice?' selected':''}${v==='system'?'':` lang="${v}"`}>${v==='system'?T('settings.followSystem'):I18N.names[v]}</option>`).join('')}</select></div>`;}
 function syncAppearanceSettings(){const follow=WifiAppearance.mode()==='system',dark=WifiAppearance.dark();for(const [action,on] of [['theme',dark],['theme-system',follow]]){const b=document.querySelector('[data-action="'+action+'"]');if(b){b.classList.toggle('on',on);b.setAttribute('aria-checked',String(on));if(action==='theme')b.disabled=follow;}}const hint=document.querySelector('#appearance-hint');if(hint)hint.textContent=follow?T('settings.followSystemHint'):T('settings.manualHint');}
@@ -348,6 +360,29 @@ window.addEventListener('appearance-storage-error',()=>toast(T('settings.appeara
 window.addEventListener('language-storage-error',()=>toast(T('settings.languageNotSaved')));
 document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('[data-language-select]'))I18N.setChoice(e.target.value);});
 
+// iOS "permissions and data sources" self-check. The copy is plain English text for sending back; it masks the
+// Wi-Fi name and BSSID and holds no location or device identifiers.
+let selfCheckResult=null;
+function selfCheck(){selfCheckResult=null;showSheet(selfCheckView(null));if(native&&window.Android.selfCheck)Android.selfCheck();}
+window.onSelfCheck=r=>{selfCheckResult=r;if($('#sheet').open&&document.querySelector('#self-check')){$('#sheet-body').innerHTML=selfCheckView(r);hydrate();}};
+function selfCheckView(r){
+ if(!r)return `<div id="self-check"><h2>${T('ios.selfCheck.title')}</h2><p>${T('ios.selfCheck.intro')}</p><p>${T('ios.selfCheck.running')}</p></div>`;
+ const flag=v=>v===true?T('ios.selfCheck.yes'):v===false?T('ios.selfCheck.no'):T('ios.selfCheck.unknown'),p=r.profile||{};
+ const profile=p.found?(p.error?esc(p.error):`<details><summary>${T('ios.selfCheck.profileList',{count:(p.entitlements||[]).length})}</summary><ul class="self-check-list">${(p.entitlements||[]).map(e=>`<li><code>${esc(e.key)}</code> = ${esc(e.value)}</li>`).join('')}</ul></details>`):T('ios.selfCheck.noProfile');
+ const keys=(r.keys||[]).map(k=>`<div class="setting-row"><div><h3><code>${esc(k.key)}</code></h3><p>${T('ios.selfCheck.inProfile')}: ${flag(k.profile)} · ${T('ios.selfCheck.granted')}: ${flag(k.granted)}</p></div></div>`).join('');
+ const sources=(r.sources||[]).map(s=>`<div class="setting-row"><div><h3>${T('ios.source.'+s.id)} · ${s.available?T('ios.selfCheck.available'):T('ios.selfCheck.unavailable')}</h3><p>${esc(s.detail||'')}${s.ssid?`<br>${esc(s.ssid)} · ${esc(s.bssid||'')}`:''}</p></div></div>`).join('');
+ return `<div id="self-check"><h2>${T('ios.selfCheck.title')}</h2><p>${T('ios.selfCheck.intro')}</p><div class="sheet-actions"><button class="primary" data-action="self-check-copy">${T('ios.selfCheck.copy')}</button><button class="secondary" data-action="self-check">${T('ios.selfCheck.rerun')}</button></div><h3>${T('ios.selfCheck.entitlements')}</h3><p>${profile}</p>${keys}<h3>${T('ios.selfCheck.sources')}</h3>${sources}<p class="setting-tip">${esc(r.system||'')}${r.simulator?' · '+T('ios.selfCheck.simulator'):''} · ${T('ios.selfCheck.radioSource')}: ${esc(r.radio?.source||'')}</p><details><summary>${T('ios.selfCheck.notes')}</summary><p>${esc(r.radio?.notes||'')}</p></details></div>`;
+}
+function selfCheckText(r){
+ const mask=v=>{v=String(v||'');return v?v.slice(0,1)+'***':'';},maskMac=m=>String(m||'').split(':').map((x,i)=>i<3?x:'**').join(':'),p=r.profile||{};
+ const lines=['WiFi Clear iOS self-check',new Date(r.time).toISOString(),(r.system||'')+(r.simulator?' (simulator)':''),'radio source: '+(r.radio?.source||''),'',
+  'profile: '+(p.found?(p.error||(p.entitlements||[]).map(e=>e.key+'='+e.value).join('; ')):'none'),'granted entitlements readable: '+!!r.grantedReadable];
+ for(const k of r.keys||[])lines.push(k.key+': profile='+(k.profile??'?')+', granted='+(k.granted??'?'));
+ lines.push('');
+ for(const s of r.sources||[])lines.push(s.id+': '+(s.available?'available':'unavailable')+' - '+(s.detail||'')+(s.ssid?' ['+mask(s.ssid)+' / '+maskMac(s.bssid)+']':''));
+ lines.push('','notes: '+(r.radio?.notes||''),'current record keys: '+(r.radio?.currentKeys||[]).join(', '),'symbols: '+Object.entries(r.radio?.symbols||{}).map(([k,v])=>k+'='+(v?1:0)).join(', '));
+ return lines.join('\n');
+}
 function toast(s){$('#toast').textContent=s;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),3500);}
 function makeReport(){const c=data.connection||{};return T('report.network',{value:demo?T('report.sourceSample'):T('report.sourceDevice'),value2:I18N.dateTime(new Date()),ssid:c.ssid||T('common.notConnected'),rssi:C.validRssi(c.rssi)?c.rssi+' dBm':T('common.pending'),linkSpeed:c.linkSpeed>0?c.linkSpeed+' Mbps':T('common.pending'),ip:c.ip||T('common.pending')})+(data.networks||[]).map(n=>T('report.networkRow',{ssid:n.ssid||T('common.hiddenNetwork'),bssid:n.bssid,rssi:n.rssi,band:C.band(n.frequency),channel:C.channel(n.frequency),value:n.width===8080?'80+80':n.width||'?',security:C.security(n.capabilities),ageMs:Math.round(n.ageMs/1000)})).join('\n');}
 let pendingDetailReport='';
@@ -374,6 +409,8 @@ document.addEventListener('click',e=>{
  case 'tool-back':toolBack();break;
  case 'connection':details(data.connection||{},true);break;
  case 'settings':settings();break;
+ case 'self-check':selfCheck();break;
+ case 'self-check-copy':if(selfCheckResult&&native&&window.Android.copyText){Android.copyText(selfCheckText(selfCheckResult));toast(T('ios.selfCheck.copied'));}break;
  case 'roam-start':startRoam();break;
  case 'roam-stop':stopRoam();break;
  case 'roam-export':if(roamSession&&!roamSession.running){showSheet(`<h2>${T('export.roamTitle')}</h2><p>${T('export.roamBody')}</p><div class="sheet-actions"><button class="primary" data-action="confirm-roam-export">${T('export.confirm')}</button><button class="secondary" data-action="close">${T('common.cancel')}</button></div>`);}break;

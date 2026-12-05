@@ -1,0 +1,169 @@
+import CoreLocation
+import Foundation
+import Network
+import NetworkExtension
+import UIKit
+
+/// Builds the `window.onNativeData` payload the page expects from the Android bridge, from what iOS exposes:
+/// NWPathMonitor (Wi-Fi path), getifaddrs / routing table / resolver (IP, gateway, DNS), NEHotspotNetwork
+/// (SSID / BSSID, with the Access WiFi Information entitlement and location permission) and the radio source
+/// (nearby networks, RSSI, channel, link rate; unavailable on the public API).
+final class WifiState: NSObject, CLLocationManagerDelegate {
+    struct Identity { let ssid: String; let bssid: String; let security: String }
+
+    var onChange: (() -> Void)?
+    var radio: RadioSource = UnavailableRadioSource(reason: RadioSources.publicApiReason)
+    var radioProbe: MobileWiFiProbe?
+    private(set) var identity: Identity?
+    private(set) var identityNote = "not read yet"
+    private(set) var lastReading: RadioReading?
+    private(set) var wifiPath: NWPath?
+    private(set) var locationServices = true
+    private let monitor = NWPathMonitor(requiredInterfaceType: .wifi)
+    private let location = CLLocationManager()
+    private var fetching = false
+    private var lastFetch = Date.distantPast
+    private var readingBusy = false
+    private(set) lazy var oui: OuiTable? = {
+        guard let url = Bundle.main.resourceURL?.appendingPathComponent("assets/oui.tsv"), let text = try? String(contentsOf: url, encoding: .utf8) else { return nil }
+        return OuiTable.read(text)
+    }()
+
+    func start() {
+        location.delegate = self
+        monitor.pathUpdateHandler = { [weak self] path in
+            DispatchQueue.main.async {
+                self?.wifiPath = path
+                self?.refreshIdentity(force: true)
+                self?.onChange?()
+            }
+        }
+        monitor.start(queue: DispatchQueue(label: "cn.wificlear.path"))
+        DispatchQueue.global(qos: .utility).async { [weak self] in
+            let enabled = CLLocationManager.locationServicesEnabled()
+            _ = self?.oui
+            DispatchQueue.main.async { self?.locationServices = enabled; self?.onChange?() }
+        }
+    }
+
+    var authorization: CLAuthorizationStatus { location.authorizationStatus }
+    var permission: Bool {
+        let s = location.authorizationStatus
+        return (s == .authorizedWhenInUse || s == .authorizedAlways) && location.accuracyAuthorization == .fullAccuracy
+    }
+
+    /// Asks for location (needed for the Wi-Fi name); when already refused, opens the app's settings page.
+    func requestPermission() {
+        switch location.authorizationStatus {
+        case .notDetermined: location.requestWhenInUseAuthorization()
+        case .authorizedWhenInUse, .authorizedAlways:
+            if location.accuracyAuthorization != .fullAccuracy {
+                location.requestTemporaryFullAccuracyAuthorization(withPurposeKey: "WiFiName")
+            }
+        default:
+            if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+        }
+    }
+
+    func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        DispatchQueue.main.async {
+            self.refreshIdentity(force: true)
+            self.onChange?()
+        }
+    }
+
+    var wifiConnected: Bool {
+        if wifiPath?.status == .satisfied { return true }
+        return Probes.wifiAddress() != nil
+    }
+
+    /// NEHotspotNetwork.fetchCurrent, at most every 2 s unless forced.
+    func refreshIdentity(force: Bool = false) {
+        guard !fetching, force || Date().timeIntervalSince(lastFetch) > 2 else { return }
+        fetching = true
+        lastFetch = Date()
+        NEHotspotNetwork.fetchCurrent { [weak self] network in
+            DispatchQueue.main.async {
+                guard let self else { return }
+                self.fetching = false
+                let before = self.identity?.bssid
+                if let network, !network.ssid.isEmpty {
+                    let security: String
+                    switch network.securityType {
+                    case .open: security = ""
+                    case .WEP: security = "[WEP]"
+                    case .personal: security = "[RSN-PSK]"
+                    case .enterprise: security = "[RSN-EAP]"
+                    default: security = "?"
+                    }
+                    self.identity = Identity(ssid: network.ssid, bssid: ProbeConfig.normalizeMac(network.bssid), security: security)
+                    self.identityNote = "fetchCurrent returned the current network"
+                } else {
+                    self.identity = nil
+                    self.identityNote = network == nil ? "fetchCurrent returned nil (entitlement, location permission or Wi-Fi missing)" : "fetchCurrent returned an empty SSID"
+                }
+                if before != self.identity?.bssid { self.onChange?() }
+            }
+        }
+    }
+
+    /// Reads the radio source's current values off the main thread.
+    func refreshReading() {
+        guard !readingBusy else { return }
+        readingBusy = true
+        let source = radio
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            let reading = source.current()
+            DispatchQueue.main.async { self?.lastReading = reading; self?.readingBusy = false }
+        }
+    }
+
+    static var deviceModel: String {
+        var info = utsname()
+        uname(&info)
+        return withUnsafeBytes(of: &info.machine) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
+    }
+
+    /// The page payload; the slow parts (routing table, resolver) run off the main thread.
+    func snapshot(scanState: String, message: String, completion: @escaping (JSON) -> Void) {
+        refreshIdentity()
+        refreshReading()
+        let identity = self.identity, reading = lastReading, path = wifiPath, permission = self.permission, services = locationServices
+        let radio = self.radio, networks = radio.networks, oui = self.oui
+        DispatchQueue.global(qos: .userInitiated).async {
+            let address = Probes.wifiAddress()
+            let connected = path?.status == .satisfied || address != nil
+            var root: JSON = ["permission": permission, "locationEnabled": services, "wifiEnabled": true, "scanState": scanState,
+                              "message": message, "sampleTime": Clock.wallMs]
+            var caps = radio.capabilities.json
+            caps["platform"] = "ios"; caps["source"] = radio.id
+            root["radio"] = caps
+            root["networks"] = networks.map { n -> JSON in
+                var row = n
+                if let oui, let b = n["bssid"] as? String { oui.identity(into: &row, bssid: b) }
+                return row
+            }
+            var current: JSON = ["connected": connected]
+            if connected {
+                if let identity {
+                    current["ssid"] = identity.ssid
+                    current["bssid"] = identity.bssid
+                    current["deviceModel"] = WifiState.deviceModel
+                    if let oui { oui.identity(into: &current, bssid: identity.bssid) }
+                } else { current["ssid"] = ""; current["bssid"] = "" }
+                if let reading {
+                    if let rssi = reading.rssi { current["rssi"] = rssi }
+                    if let f = reading.frequency { current["frequency"] = f }
+                    if let s = reading.linkSpeed { current["linkSpeed"] = s }
+                }
+                current["standard"] = 0
+                current["validated"] = path?.status == .satisfied
+                if let address { current["ip"] = address.ip }
+                if let gateway = Probes.gateway() { current["gateway"] = gateway }
+                current["dns"] = Probes.dnsServers()
+            }
+            root["connection"] = current
+            DispatchQueue.main.async { completion(root) }
+        }
+    }
+}

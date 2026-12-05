@@ -1,0 +1,124 @@
+import XCTest
+
+/// Unit tests of the pure Swift parts (no device, no network). The simulator reads the repository's shared
+/// resources directly, so the strings and the OUI table are the same files Android ships.
+final class WiFiClearTests: XCTestCase {
+    static let repo = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+    static let res = repo.appendingPathComponent("app/src/main/res")
+
+    override func setUp() {
+        super.setUp()
+        L10n.shared.root = WiFiClearTests.res
+        L10n.shared.setChoice("en")
+    }
+
+    func testAndroidStringsLoadInEveryLanguage() throws {
+        for lang in ["zh-CN", "zh-TW", "en", "ja", "ko", "tr", "ru", "de"] {
+            let xml = try String(contentsOf: WiFiClearTests.res.appendingPathComponent(L10n.folder(lang)).appendingPathComponent("strings.xml"), encoding: .utf8)
+            let table = L10n.parse(xml)
+            XCTAssertGreaterThan(table.count, 250, lang)
+            XCTAssertNotNil(table["terminal_connected"], lang)
+        }
+        XCTAssertEqual(L10n.s("terminal_connected", "SSH", "192.168.1.1", 22), "[SSH connected to 192.168.1.1:22]")
+        L10n.shared.setChoice("zh-CN")
+        XCTAssertTrue(L10n.s("test_error", "x").hasSuffix("x"))
+        XCTAssertNotEqual(L10n.s("test_error", "x"), "Test error: x")
+    }
+
+    func testFormatAndEscapes() {
+        XCTAssertEqual(L10n.format("%1$s / %2$d%%", ["a", 5]), "a / 5%")
+        XCTAssertEqual(L10n.format("%s-%s", ["x", "y"]), "x-y")
+        XCTAssertEqual(L10n.unescape("\"It\\'s\\n&amp; ok\""), "It's\n& ok")
+    }
+
+    func testLanguageResolutionMatchesThePage() {
+        XCTAssertEqual(L10n.resolve("zh-Hant-HK"), "zh-TW")
+        XCTAssertEqual(L10n.resolve("zh-HK"), "zh-TW")
+        XCTAssertEqual(L10n.resolve("zh-Hans-CN"), "zh-CN")
+        XCTAssertEqual(L10n.resolve("de_DE"), "de")
+        XCTAssertNil(L10n.resolve("fr-FR"))
+        XCTAssertEqual(L10n.pick(["fr-FR", "ja-JP"]), "ja")
+        XCTAssertEqual(L10n.pick(["fr-FR"]), "en")
+    }
+
+    func testAddressesAndPorts() throws {
+        XCTAssertEqual(ProbeConfig.address("192.168.1.1"), [192, 168, 1, 1])
+        XCTAssertNil(ProbeConfig.address("192.168.1.255"))
+        XCTAssertNil(ProbeConfig.address("127.0.0.1"))
+        XCTAssertNil(ProbeConfig.address("01.2.3.4"))
+        XCTAssertEqual(try ProbeConfig.ports("22, 80-82,443"), [22, 80, 81, 82, 443])
+        XCTAssertThrowsError(try ProbeConfig.ports("1-300"))
+        XCTAssertThrowsError(try ProbeConfig.ports("0"))
+        XCTAssertEqual(try ProbeConfig.suitePorts("1-3, 5"), [1, 2, 3, 5])
+        XCTAssertEqual(try ProbeConfig.hosts("10.0.0.7"), ["10.0.0.7"])
+        XCTAssertEqual(try ProbeConfig.hosts("10.0.0.7/30"), ["10.0.0.5", "10.0.0.6"])
+        XCTAssertThrowsError(try ProbeConfig.hosts("10.0.0.0/16"))
+        XCTAssertEqual(try ProbeConfig.subnetHosts("192.168.3.40", 24).count, 254)
+        XCTAssertNoThrow(try ProbeConfig.lanTarget("172.20.1.2"))
+        XCTAssertThrowsError(try ProbeConfig.lanTarget("8.8.8.8"))
+        XCTAssertTrue(ProbeConfig.onLink("192.168.1.20", "192.168.1.1", prefix: 24))
+        XCTAssertFalse(ProbeConfig.onLink("192.168.1.20", "192.168.2.1", prefix: 24))
+    }
+
+    func testMacHandling() {
+        XCTAssertEqual(ProbeConfig.normalizeMac("a:b:c:d:e:f"), "0a:0b:0c:0d:0e:0f")
+        XCTAssertEqual(ProbeConfig.normalizeMac("AA:BB:CC:DD:EE:01"), "aa:bb:cc:dd:ee:01")
+        XCTAssertEqual(ProbeConfig.normalizeMac("bad"), "")
+        XCTAssertTrue(ProbeConfig.validMac("f4:6d:04:00:00:01"))
+        XCTAssertFalse(ProbeConfig.validMac("02:00:00:00:00:00"))
+        XCTAssertFalse(ProbeConfig.validMac("01:00:5e:00:00:01"))
+    }
+
+    func testDevicePtrRoundTrip() {
+        let name = DeviceNameDns.reverseName([192, 168, 1, 23])
+        XCTAssertEqual(name, "23.1.168.192.in-addr.arpa")
+        let request = DeviceNameDns.request(name, id: 0x1234)
+        // Reply: same question, one PTR answer pointing back at the question name, target "printer.lan".
+        var reply = request
+        reply[2] = 0x81; reply[3] = 0x80; reply[7] = 1
+        reply += [0xc0, 0x0c, 0, 12, 0, 1, 0, 0, 0, 60]
+        let target: [UInt8] = [7] + Array("printer".utf8) + [3] + Array("lan".utf8) + [0]
+        reply += [0, UInt8(target.count)] + target
+        XCTAssertEqual(DeviceNameDns.response(reply, length: reply.count, query: name, id: 0x1234), "printer.lan")
+        XCTAssertEqual(DeviceNameDns.response(reply, length: reply.count, query: name, id: 0x9999), "")
+    }
+
+    func testOuiTableFromTheSharedAsset() throws {
+        let text = try String(contentsOf: WiFiClearTests.repo.appendingPathComponent("app/src/main/assets/oui.tsv"), encoding: .utf8)
+        let table = OuiTable.read(text)
+        XCTAssertGreaterThan(table.count, 30000)
+        var out: [String: Any] = [:]
+        table.identity(into: &out, bssid: "06:11:22:33:44:55")
+        XCTAssertEqual(out["addressKind"] as? String, "local")
+        XCTAssertNil(out["manufacturer"])
+    }
+
+    func testRadioRecordMapping() {
+        let record: [String: Any] = ["SSID_STR": "Lab", "BSSID": "a0:b:c:d:e:f", "RSSI": -61, "CHANNEL": 36, "CHANNEL_FLAGS": 0x10 | 0x400,
+                                     "RSN_IE": ["IE_KEY_RSN_AUTHSELS": [2, 8]], "RATE": 866]
+        let n = RadioRecord.network(record)!
+        XCTAssertEqual(n["bssid"] as? String, "a0:0b:0c:0d:0e:0f")
+        XCTAssertEqual(n["frequency"] as? Int, 5180)
+        XCTAssertEqual(n["width"] as? Int, 80)
+        XCTAssertEqual(n["center0"] as? Int, 5210)
+        XCTAssertEqual(n["capabilities"] as? String, "[RSN-PSK][RSN-SAE]")
+        XCTAssertEqual(RadioRecord.rate(record), 866)
+        let six = RadioRecord.network(["BSSID": "00:11:22:33:44:55", "CHANNEL": 37, "CHANNEL_FLAGS": 0x2000 | 0x800])!
+        XCTAssertEqual(six["frequency"] as? Int, 6135)
+        XCTAssertEqual(six["center0"] as? Int, 5950 + 5 * 47)
+        XCTAssertEqual(RadioRecord.network(["BSSID": "11:22:33:44:55:66", "CHANNEL": 6])?["frequency"] as? Int, 2437)
+        XCTAssertNil(RadioRecord.network(["SSID_STR": "no bssid"]))
+    }
+
+    func testProvisioningProfileParsing() throws {
+        let plist: [String: Any] = ["Name": "Test", "Entitlements": ["com.apple.developer.networking.wifi-info": true, "application-identifier": "TEAM.cn.wificlear.app.ios"]]
+        let xml = try PropertyListSerialization.data(fromPropertyList: plist, format: .xml, options: 0)
+        let wrapped = Data([0x30, 0x80, 0x06]) + xml + Data([0x00, 0x00])
+        let profile = try XCTUnwrap(Provision.parse(wrapped))
+        XCTAssertEqual(profile.name, "Test")
+        XCTAssertEqual(profile.entitlements["com.apple.developer.networking.wifi-info"] as? Bool, true)
+        XCTAssertEqual(Provision.describe(true), "true")
+        XCTAssertEqual(Provision.describe("TEAM.cn.wificlear.app.ios"), "(text)")
+        XCTAssertNil(Provision.parse(Data("no plist".utf8)))
+    }
+}
