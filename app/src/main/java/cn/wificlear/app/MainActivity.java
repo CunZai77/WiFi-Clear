@@ -125,28 +125,29 @@ public final class MainActivity extends Activity {
                 }
                 return new WebResourceResponse("text/plain","UTF-8",403,"Blocked",Collections.emptyMap(),new ByteArrayInputStream(new byte[0]));
             }
-            @Override public void onPageFinished(WebView v,String url){pageReady=true;publishAppearance();publish();loadSurveys();handler.postDelayed(()->showStartupError(),8000);}
+            // Insets that changed while the page loaded may have gone to the document it replaced: publish them again.
+            @Override public void onPageFinished(WebView v,String url){pageReady=true;publishInsets();publishAppearance();publish();loadSurveys();handler.postDelayed(()->showStartupError(),8000);}
             @Override public void onReceivedError(WebView v,WebResourceRequest request,WebResourceError error){if(request.isForMainFrame())showStartupError();}
         });
     }
 
-    private void loadPage(){if(pageLoadStarted||web==null)return;pageLoadStarted=true;web.loadUrl("https://"+HOST+"/index.html");}
+    private void loadPage(){if(pageLoadStarted||web==null||isDestroyed())return;pageLoadStarted=true;web.loadUrl("https://"+HOST+"/index.html");}
     // Insets in CSS px (1 CSS px = density px in this WebView). While the keyboard is open the WebView already ends at the
     // keyboard, so the bottom inset is 0 and ime-open hides the floating tab bar.
-    private String insetsStyle(){
-        int[] i=insetsPx;if(i==null)return "";float d=getResources().getDisplayMetrics().density;
+    private String insetsStyle(int[] i){
+        if(i==null)return "";float d=getResources().getDisplayMetrics().density;
         return String.format(Locale.ROOT,"--sys-left:%.1fpx;--sys-top:%.1fpx;--sys-right:%.1fpx;--sys-bottom:%.1fpx",i[0]/d,i[1]/d,i[2]/d,(i[4]>0?0:i[3])/d);
     }
     private void publishInsets(){
-        int[] i=insetsPx;if(web==null||i==null||!pageLoadStarted)return;
-        web.evaluateJavascript("(function(s,ime){var r=document.documentElement;if(!r)return;s.split(';').forEach(function(p){var k=p.split(':');r.style.setProperty(k[0],k[1]);});r.classList.add('native-insets');r.classList.toggle('ime-open',ime);try{window.dispatchEvent(new Event('insets-change'));}catch(e){}})("+JSONObject.quote(insetsStyle())+","+(i[4]>0)+")",null);
+        int[] i=insetsPx;if(web==null||i==null||!pageLoadStarted||isDestroyed())return;
+        web.evaluateJavascript("(function(s,ime){var r=document.documentElement;if(!r)return;s.split(';').forEach(function(p){var k=p.split(':');r.style.setProperty(k[0],k[1]);});r.classList.add('native-insets');r.classList.toggle('ime-open',ime);try{window.dispatchEvent(new Event('insets-change'));}catch(e){}})("+JSONObject.quote(insetsStyle(i))+","+(i[4]>0)+")",null);
     }
     // index.html carries the current insets on its root element, so they apply before the first paint.
     private InputStream indexWithInsets() throws IOException{
         ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] buf=new byte[8192];int n;
         try(InputStream in=getAssets().open("index.html")){while((n=in.read(buf))>0)out.write(buf,0,n);}
         int[] i=insetsPx;String html=out.toString("UTF-8");
-        if(i!=null)html=html.replaceFirst("<html>","<html class=\"native-insets"+(i[4]>0?" ime-open":"")+"\" style=\""+insetsStyle()+"\">");
+        if(i!=null)html=html.replaceFirst("<html>","<html class=\"native-insets"+(i[4]>0?" ime-open":"")+"\" style=\""+insetsStyle(i)+"\">");
         return new ByteArrayInputStream(html.getBytes("UTF-8"));
     }
 
