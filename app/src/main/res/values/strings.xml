@@ -81,8 +81,6 @@
     <string name="session_stopped">Session stopped</string>
     <string name="hostkey_mismatch">The server\'s host key fingerprint does not match; check the device\'s identity and confirm again</string>
     <string name="terminal_connected">[%1$s connected to %2$s:%3$d]</string>
-    <string name="local_admin_vendor">Locally administered address; no vendor lookup</string>
-    <string name="not_in_oui">Not in the offline vendor database</string>
     <string name="mlo_active">Active</string>
     <string name="mlo_idle">Associated · idle</string>
     <string name="mlo_unassociated">Not associated</string>
@@ -90,8 +88,7 @@
     <string name="source_connection">System connection API</string>
     <string name="source_scan">System scan API</string>
     <string name="subnet_24_30">Only /24 to /30 is probed here, at most 254 addresses</string>
-    <string name="scan_timeout">This scan timed out; earlier records are kept and marked with their age. Try again later.</string>
-    <string name="scan_no_new">Android returned no new scan results; showing cached records.</string>
+    <string name="scan_no_new">Android returned no new scan results this time; the last results stay on screen, marked with their age.</string>
     <string name="startup_title">The interface could not start</string>
     <string name="startup_body">This WebView could not run the app\'s scripts. Update Android System WebView and your browser, then close the app completely and try again.</string>
     <string name="startup_help">If it still does not open, please share your phone model and WebView version so support can be added.</string>
@@ -118,8 +115,6 @@
     <string name="project_empty">The project is empty</string>
     <string name="project_missing">The project no longer exists</string>
     <string name="file_path_bad">Unusual file path</string>
-    <string name="scan_cooldown">Scanning is cooling down; try again in %1$d s. Older records are marked with their age.</string>
-    <string name="scan_not_accepted">Android did not accept the scan request yet; showing existing records. Try again later.</string>
     <string name="location_settings">Turn on precise location permission in system settings, then scan again.</string>
     <string name="location_needed">Precise location permission is off. Turn it on in the app settings and try again.</string>
     <string name="read_incomplete">Reading did not finish; refresh and try again.</string>

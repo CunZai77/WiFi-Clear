@@ -1,4 +1,4 @@
-(function(root,factory){const api=factory(typeof module==='object'&&module.exports?require('./core.js'):root.WifiCore,typeof module==='object'&&module.exports?require('./advanced.js'):root.WifiAdvanced);if(typeof module==='object'&&module.exports)module.exports=api;else root.WifiDetails=api;})(typeof globalThis!=='undefined'?globalThis:this,function(C,A){
+(function(root,factory){const node=typeof module==='object'&&module.exports;const api=factory(node?require('./core.js'):root.WifiCore,node?require('./advanced.js'):root.WifiAdvanced,node?require('./vendors.js'):root.WifiVendors);if(typeof module==='object'&&module.exports)module.exports=api;else root.WifiDetails=api;})(typeof globalThis!=='undefined'?globalThis:this,function(C,A,V){
 'use strict';const I18N=typeof WifiI18n!=='undefined'?WifiI18n:require('./i18n.js'),T=I18N.t;
 const missing=()=>T('common.notAvailable'),privateValue=()=>T('details.noPerPacket');
 const present=v=>v!==null&&v!==undefined&&v!=='';
@@ -6,7 +6,6 @@ const width=w=>w?(w===8080?'80+80':w)+' MHz':missing();
 const rate=v=>Number.isFinite(v)&&v>0?v+' Mbps':missing();
 const row=(label,code,value,note='')=>({label,code,value:present(value)?String(value):missing(),note});
 const group=(name,description,rows)=>({name,description,rows});
-function manufacturer(s){if(!s)return missing();const aliases=[[/Tp-Link/i,T('vendor.tplink')],[/Xiaomi/i,T('vendor.xiaomi')],[/Huawei/i,T('vendor.huawei')],[/Apple/i,T('vendor.apple')],[/Samsung/i,T('vendor.samsung')],[/ASUSTek/i,T('vendor.asus')],[/H3C/i,T('vendor.h3c')]];const alias=aliases.find(([re])=>re.test(s));return alias?alias[1]+'\n'+s:s;}
 const technicalCodes=new Set(['SSID','BSSID','OUI','BSS Color','HT MCS','VHT MCS','HE MCS','EHT MCS','SU-MIMO','MU-MIMO','RSSI','OFDMA / OFDM','RU / MRU','MCS','NSS','GI','MLD','Link ID','PHY Rx','PHY Tx','BTM · 802.11v','FT · 802.11r','RM · 802.11k','PMF / MFP · 802.11w','FTM · 802.11mc','MLO · 802.11be','TPE / EIRP']);
 function term(code){return ({'Modulation / QAM':'QAM','Tx power':'Tx','AP capability':'AP','Device Rx capability':'Rx','Device Tx capability':'Tx'})[code]||(technicalCodes.has(code)?code:'');}
 function securityLabel(cap){
@@ -37,13 +36,15 @@ function modelRows(n,a,dir,current){
 }
 function estimate(p){return p?T('details.mbpsEstimated',{value:p.mbps.toFixed(1)}):missing();}
 function estimateNote(p){return p?T('details.candidateNote',{tech:p.tech,width:width(p.width),nss:p.nss,mcs:p.mcs,gi:p.gi}):T('details.needMcs');}
-function model(n={},current=false){
+// The registry line and, on its own line, the guess from the network name (vendors.js); the guess is never merged in.
+function vendorRows(n,networks){const v=V.describe(n,networks),rows=[row(T('details.vendor'),'Manufacturer',v.vendor,T('details.vendorNote'))];if(v.guess)rows.push(row(T('details.nameGuess'),'',v.guess,T('details.nameGuessNote')));return rows;}
+function model(n={},current=false,networks=[]){
  const a=A.analyze(n),m=a.mlo,g=C.geometry(n);const radioWidth=g.width?width(g.width):missing();
  const warn=n.ies?.length?T('details.parsedFromBeacon'):n.iesStatus==='api'?T('details.noIeApi'):T('details.waitIe');
  const nativeMlo=!!m?.address;
  const info=[
  group(T('details.identity'),T('details.identityDesc'),[
- row(T('common.networkName'),'SSID',n.ssid||T('details.hiddenOrNoPermission')),row(T('common.bssid'),'BSSID',n.bssid),row(T('common.ouiPrefix'),'OUI',n.oui||(/^([0-9a-f]{2}:){5}[0-9a-f]{2}$/i.test(n.bssid||'')?n.bssid.slice(0,8).replaceAll(':','-').toUpperCase():null)),row(T('details.vendor'),'Manufacturer',manufacturer(n.manufacturer),T('details.vendorNote'))]),
+ row(T('common.networkName'),'SSID',n.ssid||T('details.hiddenOrNoPermission')),row(T('common.bssid'),'BSSID',n.bssid),row(T('common.ouiPrefix'),'OUI',n.oui||(/^([0-9a-f]{2}:){5}[0-9a-f]{2}$/i.test(n.bssid||'')?n.bssid.slice(0,8).replaceAll(':','-').toUpperCase():null)),...vendorRows(n,networks)]),
  group(T('details.security'),T('details.securityDesc'),[
  row(T('details.authType'),'Security type',securityLabel(n.capabilities)),row(T('details.securityReading'),'',capabilityText(n.capabilities)),row(T('details.rawFlags'),'Capabilities',n.capabilities,T('details.rawFlagsNote'))]),
  group(T('details.spectrum'),T('details.spectrumDesc'),[

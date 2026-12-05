@@ -27,6 +27,9 @@ public final class MainActivity extends Activity {
     private ConnectivityManager connectivity;
     private WebView web;
     private FrameLayout root;
+    // Last window insets in px {left, top, right, bottom, ime}; read by the request thread that serves index.html.
+    private volatile int[] insetsPx;
+    private boolean pageLoadStarted;
     private RadioDetails radio;
     private RoamingMonitor roaming;
     private ProfessionalTools professional;
@@ -37,7 +40,6 @@ public final class MainActivity extends Activity {
     private android.media.ToneGenerator signalTone;
     private long lastTone;
     private boolean visible, pageReady, receiverRegistered, scanning;
-    private long lastScanRequest = -32000;
     private String scanState = "idle";
     /** The scan status line, resolved on every publish so a language change applies to it too. */
     private java.util.function.Supplier<String> message = () -> "";
@@ -50,15 +52,15 @@ public final class MainActivity extends Activity {
         @Override public void run() { if (visible) { publish(); handler.postDelayed(this, 3000); } }
     };
     private final Runnable scanTimeout = () -> {
-        if (scanning) { scanning=false; scanState="timeout"; message=()->L10n.s(R.string.scan_timeout); publish(); }
+        if (scanning) { scanning=false; scanState="ready"; message=()->""; publish(); error(L10n.s(R.string.scan_no_new)); }
     };
     private final BroadcastReceiver receiver = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent intent) {
             if (WifiManager.SCAN_RESULTS_AVAILABLE_ACTION.equals(intent.getAction())) {
-                scanning=false; handler.removeCallbacks(scanTimeout);
-                if(intent.getBooleanExtra(WifiManager.EXTRA_RESULTS_UPDATED,false)) {
-                    scanState="ready"; message=()->"";
-                } else { scanState="failed"; message=()->L10n.s(R.string.scan_no_new); }
+                // Android also delivers this broadcast for scans other apps or the system asked for; only the app's own request gets a note.
+                boolean ours=scanning; scanning=false; handler.removeCallbacks(scanTimeout);
+                scanState="ready"; message=()->"";
+                if(ours&&!intent.getBooleanExtra(WifiManager.EXTRA_RESULTS_UPDATED,false))error(L10n.s(R.string.scan_no_new));
             }
             publish();
         }
@@ -76,19 +78,24 @@ public final class MainActivity extends Activity {
         });
         professional=new ProfessionalTools(this,event->{if("start".equals(event.optString("type")))getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);if("done".equals(event.optString("type")))getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);if(pageReady&&web!=null)web.evaluateJavascript("window.onProEvent && window.onProEvent("+event.toString()+")",null);});
         suite=new SuiteRunner(this,event->{if("start".equals(event.optString("type")))getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);if("done".equals(event.optString("type")))getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);if(pageReady&&web!=null)web.evaluateJavascript("window.onSuiteEvent && window.onSuiteEvent("+event.toString()+")",null);});
-        root=new FrameLayout(this); root.setBackgroundColor(Color.rgb(255,252,240));
-        web=new WebView(this); web.setBackgroundColor(Color.rgb(255,252,240));
+        // Edge to edge: the WebView fills the whole window, behind the transparent status and navigation bars and into
+        // the cutout. The page places its content with the insets it receives as CSS custom properties (insetsStyle).
+        EdgeToEdge.enable(this);
+        root=new FrameLayout(this);
+        web=new WebView(this); web.setBackgroundColor(Color.TRANSPARENT);
         root.addView(web,new FrameLayout.LayoutParams(-1,-1)); setContentView(root);
         root.setOnApplyWindowInsetsListener((v,insets)->{
-            if(Build.VERSION.SDK_INT>=30) {
-                android.graphics.Insets i=insets.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout());
-                v.setPadding(i.left,i.top,i.right,i.bottom);
-            } else { v.setPadding(insets.getSystemWindowInsetLeft(),insets.getSystemWindowInsetTop(),insets.getSystemWindowInsetRight(),insets.getSystemWindowInsetBottom()); }
+            int[] i=EdgeToEdge.insets(insets);
+            // The window is no longer resized for the keyboard: shrink the WebView above it instead, so a focused field
+            // scrolls into view and the bottom action bar rests on the keyboard.
+            v.setPadding(0,0,0,i[4]);
+            insetsPx=i;publishInsets();
+            if(!pageLoadStarted)loadPage();
             return insets;
         });
-        getWindow().setStatusBarColor(Color.rgb(255,252,240));
-        getWindow().setNavigationBarColor(Color.rgb(255,252,240));
-        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+        root.requestApplyInsets();
+        // The page waits for the first insets so its first paint already has them; this only guards a missing dispatch.
+        handler.postDelayed(this::loadPage,600);
         applyAppearanceBars();
         WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setCacheMode(WebSettings.LOAD_NO_CACHE);
         s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
@@ -109,19 +116,39 @@ public final class MainActivity extends Activity {
                 String p=u.getPath();
                 if ("https".equals(u.getScheme()) && HOST.equals(u.getHost()) && p!=null) {
                     if(p.equals("/"))p="/index.html";
-                    if(Arrays.asList("/index.html","/style.css","/compat.js","/i18n.js","/i18n/zh-CN.js","/i18n/zh-TW.js","/i18n/en.js","/i18n/ja.js","/i18n/ko.js","/i18n/tr.js","/i18n/ru.js","/i18n/de.js","/appearance.js","/core.js","/advanced.js","/details.js","/selection.js","/roaming.js","/roaming-view.js","/professional.js","/professional-ui.js","/survey.js","/video-tools.js","/fieldwork.js","/fieldwork-ui.js","/suite.js","/suite-ui.js","/reports.js","/tool-history.js","/app.js","/fonts/barlow-semi-condensed-500.woff2","/fonts/barlow-semi-condensed-600.woff2").contains(p)) {
+                    if(Arrays.asList("/index.html","/style.css","/compat.js","/i18n.js","/i18n/zh-CN.js","/i18n/zh-TW.js","/i18n/en.js","/i18n/ja.js","/i18n/ko.js","/i18n/tr.js","/i18n/ru.js","/i18n/de.js","/appearance.js","/ui-controls.js","/core.js","/advanced.js","/vendors.js","/details.js","/selection.js","/roaming.js","/roaming-view.js","/professional.js","/professional-ui.js","/survey.js","/video-tools.js","/fieldwork.js","/fieldwork-ui.js","/suite.js","/suite-ui.js","/reports.js","/tool-history.js","/app.js","/fonts/geist-latin.woff2").contains(p)) {
                         boolean font=p.endsWith(".woff2");
                         try {String mime=p.endsWith(".css")?"text/css":p.endsWith(".js")?"text/javascript":font?"font/woff2":"text/html";
-                            return new WebResourceResponse(mime,font?null:"UTF-8",getAssets().open(p.substring(1)));
+                            return new WebResourceResponse(mime,font?null:"UTF-8",p.equals("/index.html")?indexWithInsets():getAssets().open(p.substring(1)));
                         } catch(IOException ignored) {}
                     }
                 }
                 return new WebResourceResponse("text/plain","UTF-8",403,"Blocked",Collections.emptyMap(),new ByteArrayInputStream(new byte[0]));
             }
-            @Override public void onPageFinished(WebView v,String url){pageReady=true;publishAppearance();publish();loadSurveys();handler.postDelayed(()->showStartupError(),8000);}
+            // Insets that changed while the page loaded may have gone to the document it replaced: publish them again.
+            @Override public void onPageFinished(WebView v,String url){pageReady=true;publishInsets();publishAppearance();publish();loadSurveys();handler.postDelayed(()->showStartupError(),8000);}
             @Override public void onReceivedError(WebView v,WebResourceRequest request,WebResourceError error){if(request.isForMainFrame())showStartupError();}
         });
-        web.loadUrl("https://"+HOST+"/index.html");
+    }
+
+    private void loadPage(){if(pageLoadStarted||web==null||isDestroyed())return;pageLoadStarted=true;web.loadUrl("https://"+HOST+"/index.html");}
+    // Insets in CSS px (1 CSS px = density px in this WebView). While the keyboard is open the WebView already ends at the
+    // keyboard, so the bottom inset is 0 and ime-open hides the floating tab bar.
+    private String insetsStyle(int[] i){
+        if(i==null)return "";float d=getResources().getDisplayMetrics().density;
+        return String.format(Locale.ROOT,"--sys-left:%.1fpx;--sys-top:%.1fpx;--sys-right:%.1fpx;--sys-bottom:%.1fpx",i[0]/d,i[1]/d,i[2]/d,(i[4]>0?0:i[3])/d);
+    }
+    private void publishInsets(){
+        int[] i=insetsPx;if(web==null||i==null||!pageLoadStarted||isDestroyed())return;
+        web.evaluateJavascript("(function(s,ime){var r=document.documentElement;if(!r)return;s.split(';').forEach(function(p){var k=p.split(':');r.style.setProperty(k[0],k[1]);});r.classList.add('native-insets');r.classList.toggle('ime-open',ime);try{window.dispatchEvent(new Event('insets-change'));}catch(e){}})("+JSONObject.quote(insetsStyle(i))+","+(i[4]>0)+")",null);
+    }
+    // index.html carries the current insets on its root element, so they apply before the first paint.
+    private InputStream indexWithInsets() throws IOException{
+        ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] buf=new byte[8192];int n;
+        try(InputStream in=getAssets().open("index.html")){while((n=in.read(buf))>0)out.write(buf,0,n);}
+        int[] i=insetsPx;String html=out.toString("UTF-8");
+        if(i!=null)html=html.replaceFirst("<html>","<html class=\"native-insets"+(i[4]>0?" ime-open":"")+"\" style=\""+insetsStyle(i)+"\">");
+        return new ByteArrayInputStream(html.getBytes("UTF-8"));
     }
 
     private void showStartupError(){
@@ -135,14 +162,17 @@ public final class MainActivity extends Activity {
     private void applyAppearanceBars(){
         String mode=getPreferences(MODE_PRIVATE).getString("appearance-mode","system");
         boolean dark="dark".equals(mode)||("system".equals(mode)&&systemDark());
-        // Flexoki: paper / black behind the status bar; in dark mode the navigation bar matches the bottom navigation card.
-        int color=dark?Color.rgb(16,15,15):Color.rgb(255,252,240);
-        if(root!=null)root.setBackgroundColor(color);
-        if(web!=null)web.setBackgroundColor(color);
-        getWindow().setStatusBarColor(color);getWindow().setNavigationBarColor(dark?Color.rgb(28,27,26):color);
-        int mask=View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
-        int flags=getWindow().getDecorView().getSystemUiVisibility();
-        getWindow().getDecorView().setSystemUiVisibility(dark?(flags & ~mask):(flags | mask));
+        // The window background is the page's own ground (style.css: --mist-a, --mist-b, then --bg), so the frames before
+        // the page paints, and the strip behind the keyboard, already look like the page. Bar icons follow the theme.
+        getWindow().setBackgroundDrawable(windowBackground(dark));
+        EdgeToEdge.lightBars(this,!dark);
+    }
+    private android.graphics.drawable.Drawable windowBackground(boolean dark){
+        int bg=dark?Color.rgb(12,16,14):Color.rgb(243,247,244);
+        android.graphics.drawable.GradientDrawable mist=new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,new int[]{dark?Color.rgb(21,40,27):Color.rgb(216,240,214),dark?Color.rgb(16,23,18):Color.rgb(234,246,234),bg});
+        android.graphics.drawable.LayerDrawable layers=new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{new android.graphics.drawable.ColorDrawable(bg),mist});
+        layers.setLayerGravity(1,Gravity.TOP|Gravity.FILL_HORIZONTAL);layers.setLayerHeight(1,Math.round(310*getResources().getDisplayMetrics().density));
+        return layers;
     }
     private void publishAppearance(){
         applyAppearanceBars();
@@ -232,16 +262,17 @@ public final class MainActivity extends Activity {
     private void scan(){
         if(!finePermission()){publish();requestScanPermissions();return;}
         if(!wifi.isWifiEnabled()||!locationEnabled()){publish();return;}
-        long elapsed=SystemClock.elapsedRealtime()-lastScanRequest;
-        if(elapsed<32000){scanState="throttled";message=()->L10n.s(R.string.scan_cooldown,(int)((32000-elapsed+999)/1000));publish();return;}
-        lastScanRequest=SystemClock.elapsedRealtime();
+        // No cooldown of the app's own: every press asks Android at once. Android may still refuse (its own limit is
+        // four scans in two minutes in the foreground); the last results stay on screen with their age and a short note says so.
+        boolean refused=false;
         try{
-            scanning=wifi.startScan();
-            scanState=scanning?"scanning":"throttled";
-            message=scanning?()->"":()->L10n.s(R.string.scan_not_accepted);
-            if(scanning){handler.removeCallbacks(scanTimeout);handler.postDelayed(scanTimeout,18000);}
+            // A refused request while an earlier scan is still out leaves that scan running: its results (or its
+            // timeout) end it. Only a refusal with nothing in flight returns to ready with the note.
+            if(wifi.startScan()){scanning=true;scanState="scanning";message=()->"";handler.removeCallbacks(scanTimeout);handler.postDelayed(scanTimeout,18000);}
+            else if(!scanning){refused=true;scanState="ready";message=()->"";}
         }catch(SecurityException e){scanState="failed";message=()->L10n.s(R.string.location_settings);}
         publish();
+        if(refused)error(L10n.s(R.string.scan_no_new));
     }
     private void requestScanPermissions(){
         ArrayList<String> permissions=new ArrayList<>();

@@ -10,14 +10,11 @@ import java.util.*;
 
 /** Public Android APIs only; raw beacon fields are decoded in advanced.js. */
 final class RadioDetails {
-    private JSONObject vendors=new JSONObject();
+    private OuiTable vendors;
     private final Map<String,JSONObject> cached=new HashMap<>();
     private final Map<String,Long> stamps=new HashMap<>();
     RadioDetails(Context context){
-        try(InputStream in=context.getAssets().open("oui.json");ByteArrayOutputStream out=new ByteArrayOutputStream()){
-            byte[] b=new byte[8192];int n;while((n=in.read(b))!=-1)out.write(b,0,n);
-            vendors=new JSONObject(new String(out.toByteArray(),"UTF-8"));
-        }catch(Exception ignored){}
+        try(InputStream in=context.getAssets().open("oui.tsv")){vendors=OuiTable.read(in);}catch(Exception ignored){}
     }
     JSONObject scan(ScanResult r){
         if(cached.containsKey(r.BSSID)&&stamps.get(r.BSSID)==r.timestamp)return cached.get(r.BSSID);
@@ -44,9 +41,12 @@ final class RadioDetails {
         String hex=bssid.replace(":","").toUpperCase(Locale.ROOT);
         if(!hex.matches("[0-9A-F]{12}")||hex.equals("020000000000"))return;
         out.put("oui",bssid.substring(0,8).replace(':','-').toUpperCase(Locale.ROOT));
-        if((Integer.parseInt(hex.substring(0,2),16)&2)!=0){out.put("manufacturer",L10n.s(R.string.local_admin_vendor));return;}
-        String name="";for(int len:new int[]{9,7,6}){name=vendors.optString(hex.substring(0,len),"");if(!name.isEmpty())break;}
-        out.put("manufacturer",name.isEmpty()?L10n.s(R.string.not_in_oui):name);
+        // The page words the result: a registry name, a locally administered address, or a prefix the table lacks.
+        if(OuiTable.multicast(hex)){out.put("addressKind","multicast");return;}
+        if(OuiTable.locallyAdministered(hex)){out.put("addressKind","local");return;}
+        out.put("addressKind","global");
+        OuiTable.Match m=vendors==null?null:vendors.lookup(hex);
+        if(m!=null){out.put("manufacturer",m.name);out.put("registry",m.registry);out.put("registryPrefix",m.prefix);}
     }
     static JSONArray elements(List<ScanResult.InformationElement> list)throws JSONException{
         JSONArray result=new JSONArray();if(list==null)return result;

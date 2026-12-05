@@ -81,8 +81,6 @@
     <string name="session_stopped">세션이 중지되었습니다</string>
     <string name="hostkey_mismatch">서버의 호스트 키 지문이 일치하지 않습니다. 기기를 확인한 뒤 다시 확정하세요</string>
     <string name="terminal_connected">[%1$s, %2$s:%3$d에 연결됨]</string>
-    <string name="local_admin_vendor">로컬 관리 주소라 제조사를 판단하지 않습니다</string>
-    <string name="not_in_oui">오프라인 제조사 목록에 없습니다</string>
     <string name="mlo_active">활성</string>
     <string name="mlo_idle">연결됨·유휴</string>
     <string name="mlo_unassociated">연결 안 됨</string>
@@ -90,8 +88,7 @@
     <string name="source_connection">시스템 연결 API</string>
     <string name="source_scan">시스템 스캔 API</string>
     <string name="subnet_24_30">여기서는 /24~/30만 확인하며 최대 254개 주소입니다</string>
-    <string name="scan_timeout">이번 스캔은 시간이 초과되었습니다. 기존 기록은 경과 시간을 표시해 유지합니다. 잠시 후 다시 시도하세요.</string>
-    <string name="scan_no_new">Android가 새 스캔 결과를 반환하지 않아 캐시된 기록을 표시합니다.</string>
+    <string name="scan_no_new">이번에는 Android가 새 스캔 결과를 반환하지 않았습니다. 이전 결과를 경과 시간과 함께 계속 표시합니다.</string>
     <string name="startup_title">화면을 시작하지 못했습니다</string>
     <string name="startup_body">이 WebView에서 앱 스크립트를 실행하지 못했습니다. Android System WebView와 브라우저를 업데이트한 뒤 앱을 완전히 닫고 다시 시도하세요.</string>
     <string name="startup_help">그래도 열리지 않으면 지원을 위해 휴대전화 모델과 WebView 버전을 알려 주세요.</string>
@@ -118,8 +115,6 @@
     <string name="project_empty">프로젝트가 비어 있습니다</string>
     <string name="project_missing">프로젝트가 더 이상 없습니다</string>
     <string name="file_path_bad">파일 경로가 올바르지 않습니다</string>
-    <string name="scan_cooldown">스캔 대기 시간입니다. %1$d초 후 다시 시도하세요. 이전 기록에는 경과 시간이 표시됩니다.</string>
-    <string name="scan_not_accepted">Android가 아직 스캔 요청을 받지 않아 기존 기록을 표시합니다. 잠시 후 다시 시도하세요.</string>
     <string name="location_settings">시스템 설정에서 정확한 위치 권한을 켠 뒤 다시 스캔하세요.</string>
     <string name="location_needed">정확한 위치 권한이 꺼져 있습니다. 앱 설정에서 켠 뒤 다시 시도하세요.</string>
     <string name="read_incomplete">읽기를 마치지 못했습니다. 새로 고친 뒤 다시 시도하세요.</string>

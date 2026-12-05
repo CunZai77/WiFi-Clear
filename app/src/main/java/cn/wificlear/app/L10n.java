@@ -70,14 +70,22 @@ final class L10n {
         return args.length==0?r.getString(id):r.getString(id,args);
     }
 
-    /** For activities that build their own screens: their resources follow the chosen language too. */
+    /**
+     * For activities that build their own screens: their resources follow the chosen language, and their theme
+     * (values / values-night) the appearance chosen in the app's settings, which MainActivity stores.
+     */
     static Context wrap(Context base){
         init(base);
         Locale l=locale();
-        if(l==null)return base;
-        Configuration config=new Configuration(base.getResources().getConfiguration());config.setLocale(l);
+        String mode=base.getSharedPreferences("MainActivity",Context.MODE_PRIVATE).getString("appearance-mode","system");
+        int night="dark".equals(mode)?Configuration.UI_MODE_NIGHT_YES:"light".equals(mode)?Configuration.UI_MODE_NIGHT_NO:-1;
+        if(l==null&&night<0)return base;
+        Configuration config=new Configuration(base.getResources().getConfiguration());
+        if(l!=null)config.setLocale(l);
+        if(night>=0)config.uiMode=(config.uiMode&~Configuration.UI_MODE_NIGHT_MASK)|night;
         return base.createConfigurationContext(config);
     }
+    static boolean dark(Context c){return (c.getResources().getConfiguration().uiMode&Configuration.UI_MODE_NIGHT_MASK)==Configuration.UI_MODE_NIGHT_YES;}
 
     /** The device's own language list (not the app's override), as comma-separated BCP 47 tags. */
     static String systemLanguages(){
