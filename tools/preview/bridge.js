@@ -2,6 +2,7 @@
    Query parameters: signal=good|fair|weak|none  theme=light|dark  page=overview|channels|networks|professional|roaming|learn
    band=2.4|5|6 (channels)  filter=all|2.4|5|6 and q=<search> (networks)  history=1 (seed tool history)
    click=<CSS selector> (press it after load)
+   insets=<top>,<bottom> (window insets in CSS px with a mock status bar and gesture handle, e.g. 42,24 or 28,48)
    tool=<tool id> and run=1 (open a tool and simulate a result: ping, health, subnet, poe, trace, ssh, speedtest, discovery, cameras)  series=long (Ping: 24 probes, one timeout)
    sheet=details|settings|export|help  bssid=<BSSID> (details: open this network)
    vendors=1 (add a CPE whose prefix is in no registry, and a ZTE hotspot)  scan=refused (Android refuses every scan)
@@ -15,6 +16,20 @@
  var lang=q.get('lang'),syslang=q.get('syslang');
  if(lang&&/^(system|zh-CN|zh-TW|en|ja|ko|tr|ru|de)$/.test(lang)){try{localStorage.setItem('language',lang);}catch(e){}}
  var tool=q.get('tool'),run=q.get('run')==='1',filter=q.get('filter'),search=q.get('q'),sheet=q.get('sheet');
+ // insets=<top>,<bottom> (CSS px): the window insets MainActivity passes on a phone, plus a mock status bar and gesture
+ // handle (a three-button bar when the bottom inset is 40 px or more) drawn on top, as on the device.
+ var insets=(q.get('insets')||'').split(',').map(Number);
+ if(insets.length===2&&insets.every(function(n){return isFinite(n)&&n>=0;})){
+  var root=document.documentElement;root.classList.add('native-insets');
+  root.style.setProperty('--sys-top',insets[0]+'px');root.style.setProperty('--sys-bottom',insets[1]+'px');root.style.setProperty('--sys-left','0px');root.style.setProperty('--sys-right','0px');
+  document.addEventListener('DOMContentLoaded',function(){
+   var dark=root.dataset.theme==='dark',ink=dark?'#eef3ef':'#141c17',bar=document.createElement('div');
+   bar.setAttribute('aria-hidden','true');bar.className='preview-mock-bars';
+   bar.innerHTML=(insets[0]?'<div style="position:fixed;left:0;right:0;top:0;height:'+insets[0]+'px;z-index:1000;pointer-events:none;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font:600 14px/1 system-ui,sans-serif;color:'+ink+'"><span>9:41</span><span style="display:flex;gap:5px;align-items:center"><i style="display:block;width:16px;height:10px;border-radius:2px;background:'+ink+';opacity:.85"></i><i style="display:block;width:22px;height:11px;border-radius:3px;border:1.5px solid '+ink+'"></i></span></div>':'')+
+    (insets[1]?'<div style="position:fixed;left:0;right:0;bottom:0;height:'+insets[1]+'px;z-index:1000;pointer-events:none;display:flex;align-items:center;justify-content:'+(insets[1]>=40?'space-around':'center')+';color:'+ink+'">'+(insets[1]>=40?'<i style="width:14px;height:14px;border:2px solid;border-radius:2px;opacity:.7"></i><i style="width:16px;height:16px;border:2px solid;border-radius:50%;opacity:.7"></i><i style="width:0;height:0;border:8px solid transparent;border-right:12px solid;opacity:.7"></i>':'<i style="display:block;width:108px;height:4px;border-radius:2px;background:'+ink+';opacity:.55;margin-top:4px"></i>')+'</div>':'');
+   document.body.appendChild(bar);
+  });
+ }
  // Tool history lives in localStorage; reset it per frame so each view is deterministic.
  try{
   ['tool-history-v1','tool-recent-v1','suite-v1','professional-v1'].forEach(function(k){localStorage.removeItem(k);});

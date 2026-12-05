@@ -22,6 +22,7 @@ Serve the output folder over HTTP (the page's CSP blocks `file://` scripts), for
 | `vendors` | `1`: add a CPE whose prefix is in no registry (`5c:a0:02:b0:db:38`, "CPE-DB38") and a ZTE hotspot |
 | `scan` | `refused`: Android refuses every scan, as when its own limit is reached |
 | `click` | a CSS selector to press after load, e.g. `%23content%20.picker-button` opens a tool's first picker |
+| `insets` | `<top>,<bottom>` in CSS px: the window insets the phone passes (`--sys-top` / `--sys-bottom` on `<html>`), with a mock status bar and gesture handle (a three-button bar from 40 px) drawn on top; e.g. `42,24`, `28,48`, `0,0` |
 | `glass` | `flat`: the tab bar keeps its blur but skips the displacement filter (as on low-end phones) |
 
 Only the calls Overview and Channels need are mocked (`refresh`, `scan`, appearance). Manufacturer fields are looked up in the real `oui.tsv` the way the phone does; `build.cjs` embeds it as `preview-oui.js` because the page's CSP blocks fetches. With `tool=<id>&run=1`, Ping, health check, subnet, PoE, traceroute, SSH, speed test, device discovery and camera clues show a simulated result. Other professional tools, roaming, survey and export calls are logged no-ops.
@@ -52,7 +53,7 @@ node tools/preview/compare.cjs <design-dir> build/preview
 
 ## Width check
 
-`overflow.cjs` loads the primary pages, six tools and two sheets in all eight languages at 360×800 (the test phone's width) and fails when `document.documentElement.scrollWidth` exceeds `clientWidth` or an element ends beyond the right edge. Run it after `build.cjs`; a second argument checks another size:
+`overflow.cjs` loads the primary pages, six tools and two sheets in all eight languages at 360×800 (the test phone's width) and fails when `document.documentElement.scrollWidth` exceeds `clientWidth`, an element ends beyond the right edge, or a row of chips, pills, tabs or buttons fits but leaves more room on one side than the other. A second pass repeats the views in four languages with `insets=42,24`; `OVERFLOW_ONLY=<text>` limits the run to matching views. Run it after `build.cjs`; a second argument checks another size:
 
 ```sh
 PLAYWRIGHT_MODULE=/path/to/node_modules/playwright node tools/preview/overflow.cjs build/preview [390x844]
