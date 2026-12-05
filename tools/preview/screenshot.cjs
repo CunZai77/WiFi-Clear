@@ -15,9 +15,17 @@ const http=require('http'),fs=require('fs'),path=require('path');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const dir=path.resolve(process.argv[2]||'build/preview'),shots=path.resolve(process.argv[3]||path.join(dir,'shots')),filter=process.argv[4]||'';
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.woff2':'font/woff2','.png':'image/png','.svg':'image/svg+xml'};
-const views=[],I18N=filter==='i18n',FIXES=filter==='fixes',RESTYLE=filter==='restyle';
+const views=[],I18N=filter==='i18n',FIXES=filter==='fixes',RESTYLE=filter==='restyle',INSETS=filter==='insets';
 // PREVIEW_SIZE=360x800 shoots the standard set at another viewport (the test phone renders 360 CSS px wide).
 const [SW,SH]=(process.env.PREVIEW_SIZE||'390x844').split('x').map(Number);
+if(INSETS){
+ // Edge to edge: the phone's insets with a mock status bar and gesture handle (42,24 as on the test phone), plus three-button
+ // navigation (28,48) and no insets (0,0), light and dark at 360x800. Written to <shots>/restyle/insets/.
+ const pages=[['overview',''],['toolbox','&page=professional'],['tool-ping','&page=professional&tool=ping&run=1'],['sheet-settings','&sheet=settings'],['picker','&page=professional&tool=speedtest&click=%23content%20.picker-button']];
+ for(const ins of ['42,24','28,48','0,0'])for(const theme of ['light','dark'])for(const [name,extra] of pages){if(ins!=='42,24'&&!/overview|tool-ping/.test(name))continue;
+  views.push({name:`restyle/insets/${name}-${ins.replace(',','x')}-${theme}`,q:`signal=good&lang=zh-CN&theme=${theme}&insets=${ins}${extra}`,w:360,h:800});}
+}
+else
 if(RESTYLE){
  // The data-dashboard restyle: every page, the sheets and ten tools, light and dark, at the test phone's 360x800 and at
  // 390x844, in Simplified Chinese; overview, channels, toolbox and Ping in English, German and Russian.
@@ -89,12 +97,12 @@ for(const theme of ['light','dark']){
   {name:'details-sheet'+t,q:q+'&sheet=details'},
   {name:'settings'+t,q:q+'&sheet=settings'});
 }
-if(!I18N&&!FIXES&&!RESTYLE)views.push({name:'wide-overview-light',q:'signal=good&theme=light',w:1280,h:860},{name:'wide-toolbox-light',q:'signal=good&theme=light&page=professional',w:1280,h:860},{name:'wide-tool-ping-light',q:'signal=good&theme=light&page=professional&tool=ping&run=1',w:1280,h:860},{name:'wide-networks-light',q:'signal=good&theme=light&page=networks',w:1280,h:860});
+if(!I18N&&!FIXES&&!RESTYLE&&!INSETS)views.push({name:'wide-overview-light',q:'signal=good&theme=light',w:1280,h:860},{name:'wide-toolbox-light',q:'signal=good&theme=light&page=professional',w:1280,h:860},{name:'wide-tool-ping-light',q:'signal=good&theme=light&page=professional&tool=ping&run=1',w:1280,h:860},{name:'wide-networks-light',q:'signal=good&theme=light&page=networks',w:1280,h:860});
 const server=http.createServer((req,res)=>{const p=path.join(dir,decodeURIComponent(new URL(req.url,'http://x').pathname));if(!p.startsWith(dir)||!fs.existsSync(p)||fs.statSync(p).isDirectory()){res.writeHead(404);res.end();return;}res.writeHead(200,{'content-type':types[path.extname(p)]||'application/octet-stream'});fs.createReadStream(p).pipe(res);});
 server.listen(0,'127.0.0.1',async()=>{
  const port=server.address().port,browser=await chromium.launch();fs.mkdirSync(shots,{recursive:true});
  const errors=[];
- for(const v of views.filter(v=>I18N||RESTYLE&&v.name.includes(process.env.PREVIEW_ONLY||'')||!RESTYLE&&(FIXES?v.name.includes(process.env.PREVIEW_ONLY||''):v.name.includes(filter)))){
+ for(const v of views.filter(v=>I18N||INSETS||RESTYLE&&v.name.includes(process.env.PREVIEW_ONLY||'')||!RESTYLE&&(FIXES?v.name.includes(process.env.PREVIEW_ONLY||''):v.name.includes(filter)))){
   const page=await browser.newPage({viewport:{width:v.w||SW,height:v.h||SH},deviceScaleFactor:2});
   page.on('pageerror',e=>errors.push(v.name+': '+e.message));page.on('console',m=>{if(m.type()==='error')errors.push(v.name+': '+m.text());});
   await page.clock.setFixedTime(new Date('2026-12-01T09:41:00'));

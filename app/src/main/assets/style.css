@@ -864,6 +864,7 @@ html:not([lang|="zh"]):not([lang="ja"]):not([lang="ko"]) .detail-tabs button{fon
 .ui-dialog{max-width:420px;--sheet-pad:8px;padding:20px 8px 8px}
 .ui-dialog-head{position:relative;display:flex;align-items:center;justify-content:center;min-height:32px;margin:0 44px 10px}
 .ui-dialog-head h2{font-size:17px;font-weight:700;line-height:1.35;text-align:center;overflow-wrap:anywhere}
+[data-theme="dark"] .ui-dialog-close{background:none}
 .ui-dialog-close{position:absolute;right:-40px;top:-12px;width:44px;height:44px;border-radius:50%;background:none;color:var(--muted);font-size:15px}
 .ui-options{list-style:none;margin:0;padding:0}
 .ui-options [role=option]{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:10px 16px;border-radius:16px;font-size:16px;line-height:1.35;color:var(--ink);cursor:pointer}

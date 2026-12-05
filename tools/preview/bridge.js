@@ -118,7 +118,7 @@
    if(sheet==='help'){var h=document.querySelector('#content [data-help]');if(h)h.click();}
    if(sheet==='settings'){var g=document.querySelector('.mobile-settings');if(g)g.click();}
    // click=<selector>: press one control after load (compare.html opens the speed-test picker this way).
-   if(q.get('click')){var c=document.querySelector(q.get('click'));if(c)setTimeout(function(){c.click();},tool?120:0);}
+   if(q.get('click'))setTimeout(function(){var c=document.querySelector(q.get('click'));if(c)c.click();},tool?450:0);
   },0);
  });
 
