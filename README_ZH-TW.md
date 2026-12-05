@@ -4,7 +4,7 @@
 
 <p align="center">在 Android 上比較 Wi-Fi 頻道、追蹤每次 Ping，並在平面圖上標記訊號強度。</p>
 
-<p align="center">Android 8.0+ · <a href="https://github.com/CunZai77/WiFi-Clear/releases/tag/v1.1.5">v1.1.5</a> · <a href="https://github.com/CunZai77">CunZai77</a></p>
+<p align="center">Android 8.0+ · <a href="https://github.com/CunZai77/WiFi-Clear/releases/tag/v1.2.0">v1.2.0</a> · <a href="https://github.com/CunZai77">CunZai77</a></p>
 
 <p align="center"><a href="#download">下載</a> · <a href="#start">快速入門</a> · <a href="#features">主要功能</a> · <a href="#faq">常見問題</a> · <a href="#credits">參考與致謝</a> · <a href="CHANGELOG.md">更新紀錄</a></p>
 
@@ -24,7 +24,7 @@
 
 ## 下載
 
-[**下載 · WiFi-Clear-1.1.5.apk**](https://github.com/CunZai77/WiFi-Clear/releases/download/v1.1.5/WiFi-Clear-1.1.5.apk)
+[**下載 · WiFi-Clear-1.2.0.apk**](https://github.com/CunZai77/WiFi-Clear/releases/download/v1.2.0/WiFi-Clear-1.2.0.apk)
 
 下載已簽署的 APK，支援 Android 8.0 以上版本。應用程式介面跟隨手機語言，支援簡體中文、繁體中文、English、日本語、한국어、Türkçe、Русский 與 Deutsch，其他語言顯示英文，也可在設定中切換。AR 勘測需要相容的手機及 Google Play Services for AR。
 

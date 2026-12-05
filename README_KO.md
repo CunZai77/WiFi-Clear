@@ -4,7 +4,7 @@
 
 <p align="center">Android에서 Wi-Fi 채널을 비교하고 각 Ping의 응답을 확인하며 평면도에 신호 세기를 기록하세요.</p>
 
-<p align="center">Android 8.0+ · <a href="https://github.com/CunZai77/WiFi-Clear/releases/tag/v1.1.5">v1.1.5</a> · <a href="https://github.com/CunZai77">CunZai77</a></p>
+<p align="center">Android 8.0+ · <a href="https://github.com/CunZai77/WiFi-Clear/releases/tag/v1.2.0">v1.2.0</a> · <a href="https://github.com/CunZai77">CunZai77</a></p>
 
 <p align="center"><a href="#download">다운로드</a> · <a href="#start">빠른 시작</a> · <a href="#features">주요 기능</a> · <a href="#faq">자주 묻는 질문</a> · <a href="#credits">참고한 프로젝트</a> · <a href="CHANGELOG.md">변경 기록</a></p>
 
@@ -24,7 +24,7 @@
 
 ## 다운로드
 
-[**다운로드 · WiFi-Clear-1.1.5.apk**](https://github.com/CunZai77/WiFi-Clear/releases/download/v1.1.5/WiFi-Clear-1.1.5.apk)
+[**다운로드 · WiFi-Clear-1.2.0.apk**](https://github.com/CunZai77/WiFi-Clear/releases/download/v1.2.0/WiFi-Clear-1.2.0.apk)
 
 서명된 APK는 Android 8.0 이상을 지원합니다. 앱의 표시 언어는 휴대전화 언어를 따르며 简体中文, 繁體中文, English, 日本語, 한국어, Türkçe, Русский, Deutsch를 지원합니다. 그 밖의 언어에서는 영어로 표시되며, 설정에서 바꿀 수도 있습니다. AR 측정에는 호환 기기와 Google Play Services for AR이 필요합니다.
 

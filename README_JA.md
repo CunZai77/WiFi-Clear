@@ -4,7 +4,7 @@
 
 <p align="center">Android で Wi-Fi チャンネルを比較し、Ping の応答を追跡しながら、電波強度を平面図に記録できます。</p>
 
-<p align="center">Android 8.0+ · <a href="https://github.com/CunZai77/WiFi-Clear/releases/tag/v1.1.5">v1.1.5</a> · <a href="https://github.com/CunZai77">CunZai77</a></p>
+<p align="center">Android 8.0+ · <a href="https://github.com/CunZai77/WiFi-Clear/releases/tag/v1.2.0">v1.2.0</a> · <a href="https://github.com/CunZai77">CunZai77</a></p>
 
 <p align="center"><a href="#download">ダウンロード</a> · <a href="#start">はじめに</a> · <a href="#features">主な機能</a> · <a href="#faq">よくある質問</a> · <a href="#credits">参考にしたプロジェクト</a> · <a href="CHANGELOG.md">変更履歴</a></p>
 
@@ -24,7 +24,7 @@
 
 ## ダウンロード
 
-[**ダウンロード · WiFi-Clear-1.1.5.apk**](https://github.com/CunZai77/WiFi-Clear/releases/download/v1.1.5/WiFi-Clear-1.1.5.apk)
+[**ダウンロード · WiFi-Clear-1.2.0.apk**](https://github.com/CunZai77/WiFi-Clear/releases/download/v1.2.0/WiFi-Clear-1.2.0.apk)
 
 Android 8.0 以降に署名済み APK をインストールできます。アプリの表示言語は端末の言語に合わせて、简体中文・繁體中文・English・日本語・한국어・Türkçe・Русский・Deutsch から選ばれます。それ以外の言語では英語で表示され、設定から変更することもできます。AR 調査には対応端末と Google Play Services for AR が必要です。
 

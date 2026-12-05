@@ -95,7 +95,7 @@
  function time(value,options){var d=value instanceof Date?value:new Date(value);try{return d.toLocaleTimeString(locale(),options);}catch(e){return d.toLocaleTimeString(LOCALES[active],options);}}
 
  var doc=root.document;
- var scriptVersion='1.1.5';
+ var scriptVersion='1.2.0';
  function load(lang,done){
   if(catalogs[lang]||!doc){done();return;}
   var src='i18n/'+lang+'.js?v='+scriptVersion;

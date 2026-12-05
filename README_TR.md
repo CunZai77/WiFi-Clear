@@ -4,7 +4,7 @@
 
 <p align="center">Android’de Wi-Fi kanallarını karşılaştırın, her ping sonucunu izleyin ve sinyal gücünü kat planına işleyin.</p>
 
-<p align="center">Android 8.0+ · <a href="https://github.com/CunZai77/WiFi-Clear/releases/tag/v1.1.5">v1.1.5</a> · <a href="https://github.com/CunZai77">CunZai77</a></p>
+<p align="center">Android 8.0+ · <a href="https://github.com/CunZai77/WiFi-Clear/releases/tag/v1.2.0">v1.2.0</a> · <a href="https://github.com/CunZai77">CunZai77</a></p>
 
 <p align="center"><a href="#download">İndir</a> · <a href="#start">Hızlı başlangıç</a> · <a href="#features">Özellikler</a> · <a href="#faq">Sık sorulan sorular</a> · <a href="#credits">Teşekkürler</a> · <a href="CHANGELOG.md">Sürüm notları</a></p>
 
@@ -24,7 +24,7 @@ Ekran görüntüleri örnek verilerle hazırlanmıştır. Ağ adları, adresler 
 
 ## İndir
 
-[**İndir · WiFi-Clear-1.1.5.apk**](https://github.com/CunZai77/WiFi-Clear/releases/download/v1.1.5/WiFi-Clear-1.1.5.apk)
+[**İndir · WiFi-Clear-1.2.0.apk**](https://github.com/CunZai77/WiFi-Clear/releases/download/v1.2.0/WiFi-Clear-1.2.0.apk)
 
 İmzalı APK Android 8.0 ve sonraki sürümlerde çalışır. Uygulama arayüzü telefonun dilini izler: 简体中文, 繁體中文, English, 日本語, 한국어, Türkçe, Русский veya Deutsch; diğer dillerde İngilizce gösterilir ve dili Ayarlar'dan değiştirebilirsiniz. AR ölçümleri için uyumlu bir telefon ve Google Play Services for AR gerekir.
 
