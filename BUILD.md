@@ -14,7 +14,7 @@ npm test
 python build.py
 ```
 
-The output is `output/WiFi-Clear-unsigned.apk`. Sign it with your own Android signing key using the SDK's `apksigner` before installation. Android requires the same signing identity to update an existing installation. The signed package published by the maintainer is available on the [release page](https://github.com/CunZai77/WiFi-Clear/releases/tag/v1.1.5).
+The output is `output/WiFi-Clear-unsigned.apk`. Sign it with your own Android signing key using the SDK's `apksigner` before installation. Android requires the same signing identity to update an existing installation. The signed package published by the maintainer is available on the [release page](https://github.com/CunZai77/WiFi-Clear/releases/tag/v1.2.0).
 
 For a split SDK installation, use `python build.py --help` to set the build-tools directory, platform JAR and D8 JAR individually.
 
@@ -23,7 +23,7 @@ For a split SDK installation, use `python build.py --help` to set the build-tool
 The same sources can be packaged as a separate app that installs next to the official one. `--application-id` renames the manifest package with aapt2, so the Java package, `R` and the JNI symbols stay `cn.wificlear.app`. `--version-name` replaces the version name and keeps the version code. `--label-suffix` is appended to the launcher label; `QUALIFIER=TEXT` sets it for one `res/values-QUALIFIER` folder (`default=` for `res/values`). `--output-name` names the file in `output/`. Without these options the build is unchanged.
 
 ```sh
-python build.py --application-id cn.wificlear.app.test --version-name "1.1.5-test.$(git rev-parse --short HEAD)" \
+python build.py --application-id cn.wificlear.app.test --version-name "1.2.0-test.$(git rev-parse --short HEAD)" \
   --label-suffix " Test" --label-suffix "zh= 测试" --label-suffix "b+zh+Hant= 測試" --label-suffix "ja= テスト" \
   --label-suffix "ko= 테스트" --label-suffix "ru= Тест" --output-name WiFi-Clear-test-unsigned.apk
 ```

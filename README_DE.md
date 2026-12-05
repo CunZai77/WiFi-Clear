@@ -4,7 +4,7 @@
 
 <p align="center">WLAN-Kanäle vergleichen, jeden Ping verfolgen und die Signalstärke auf einem Grundriss erfassen – direkt auf Android.</p>
 
-<p align="center">Android 8.0+ · <a href="https://github.com/CunZai77/WiFi-Clear/releases/tag/v1.1.5">v1.1.5</a> · <a href="https://github.com/CunZai77">CunZai77</a></p>
+<p align="center">Android 8.0+ · <a href="https://github.com/CunZai77/WiFi-Clear/releases/tag/v1.2.0">v1.2.0</a> · <a href="https://github.com/CunZai77">CunZai77</a></p>
 
 <p align="center"><a href="#download">Download</a> · <a href="#start">Erste Schritte</a> · <a href="#features">Funktionen</a> · <a href="#faq">Häufige Fragen</a> · <a href="#credits">Danksagung</a> · <a href="CHANGELOG.md">Änderungen</a></p>
 
@@ -24,7 +24,7 @@ Die Ansichten zeigen Beispieldaten. Netzwerknamen, Adressen und Messwerte sind f
 
 ## Download
 
-[**Download · WiFi-Clear-1.1.5.apk**](https://github.com/CunZai77/WiFi-Clear/releases/download/v1.1.5/WiFi-Clear-1.1.5.apk)
+[**Download · WiFi-Clear-1.2.0.apk**](https://github.com/CunZai77/WiFi-Clear/releases/download/v1.2.0/WiFi-Clear-1.2.0.apk)
 
 Die signierte APK läuft ab Android 8.0. Die App-Oberfläche folgt der Sprache des Handys: 简体中文, 繁體中文, English, 日本語, 한국어, Türkçe, Русский oder Deutsch, bei anderen Sprachen Englisch; in den Einstellungen lässt sie sich ändern. Für AR-Messungen sind ein kompatibles Gerät und Google Play Services for AR erforderlich.
 

@@ -1,7 +1,10 @@
 # Changelog
 
-## Unreleased
+## 1.2.0
 
+- A new interface: overview, channels, networks and the toolbox use one data-dashboard layout with a floating tab bar, and every tool page follows the same pattern. The launcher icon is new.
+- The interface is available in 简体中文, 繁體中文, English, 日本語, 한국어, Türkçe, Русский and Deutsch. It follows the phone's language and can be changed in settings; native screens and dialogs use the same language.
+- The app draws edge to edge on every screen and keeps its content clear of the status bar, navigation bar and display cutout.
 - Refresh scan always asks Android at once; the app no longer adds a cooldown. When Android refuses or returns nothing new, the last results stay with their age and a short note says so. Settings explain how to turn off Android's own scan limit in developer options.
 - The offline manufacturer table is rebuilt from the current IEEE registries and now includes 28-bit (MA-M) and 36-bit (MA-S) blocks. Locally administered addresses are named as such and point to the likely same device; more Chinese CPE, ONT, hotspot and module makers have local names; a separate line guesses the brand or operator from default network names.
 - Every sheet and dialog opens centred with equal margins; the details tab bar no longer lets content show above it; the 6 GHz chart no longer cuts a channel label at its edge.

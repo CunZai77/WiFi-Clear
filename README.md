@@ -4,7 +4,7 @@
 
 <p align="center">Compare Wi-Fi channels, watch every ping and map signal strength on Android.</p>
 
-<p align="center">Android 8.0+ · <a href="https://github.com/CunZai77/WiFi-Clear/releases/tag/v1.1.5">v1.1.5</a> · <a href="https://github.com/CunZai77">CunZai77</a></p>
+<p align="center">Android 8.0+ · <a href="https://github.com/CunZai77/WiFi-Clear/releases/tag/v1.2.0">v1.2.0</a> · <a href="https://github.com/CunZai77">CunZai77</a></p>
 
 <p align="center"><a href="#download">Download</a> · <a href="#start">Quick start</a> · <a href="#features">Features</a> · <a href="#faq">FAQ</a> · <a href="#credits">Credits</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
@@ -24,7 +24,7 @@ Screenshots use sample data. The network names, addresses and readings are made 
 
 ## Download
 
-[**Download · WiFi-Clear-1.1.5.apk**](https://github.com/CunZai77/WiFi-Clear/releases/download/v1.1.5/WiFi-Clear-1.1.5.apk)
+[**Download · WiFi-Clear-1.2.0.apk**](https://github.com/CunZai77/WiFi-Clear/releases/download/v1.2.0/WiFi-Clear-1.2.0.apk)
 
 Install the signed APK on Android 8.0 or later. The app interface follows the phone's language: 简体中文, 繁體中文, English, 日本語, 한국어, Türkçe, Русский or Deutsch, with English for any other language; you can change it in Settings. AR surveys require a compatible phone and Google Play Services for AR.
 
