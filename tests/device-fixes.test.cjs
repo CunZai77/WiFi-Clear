@@ -24,6 +24,13 @@ t('a refused or empty scan is a short note, never a countdown or a banner',()=>{
   A(!/scan_cooldown|scan_not_accepted|scan_timeout/.test(x),f);A(!/%1\$d/.test((x.match(/name="scan_no_new">([^<]*)/)||[])[1]||''),f+' has no countdown');
  }
 });
+t('a refused request while a scan is in flight keeps that scan in progress',()=>{
+ const s=java('MainActivity.java'),scan=s.slice(s.indexOf('private void scan(){'),s.indexOf('private void requestScanPermissions'));
+ A(!/scanning=wifi\.startScan\(\)/.test(scan),'the result of startScan() must not overwrite an in-flight scan');
+ A(/if\(wifi\.startScan\(\)\)\{scanning=true;scanState="scanning";/.test(scan),'an accepted request starts (or restarts) the scan');
+ A(/else if\(!scanning\)\{refused=true;scanState="ready";/.test(scan),'only a refusal with no scan in flight returns to ready and shows the note');
+ A(!/lastScanRequest|scanCooldown|SystemClock\.elapsedRealtime\(\)-/.test(scan),'no cooldown or throttle of the app\'s own');
+});
 t('settings explain how to turn the system limit off, in every language, with Android\'s own wording',()=>{
  const words={'zh-CN':['开发者选项','WLAN 扫描调节'],'zh-TW':['開發人員選項','Wi-Fi 掃描調節'],en:['Developer options','Wi-Fi scan throttling'],ja:['開発者向けオプション','Wi-Fi スキャン スロットリング'],ko:['개발자 옵션','Wi-Fi 검색 제한'],tr:['Geliştirici seçenekleri','Kablosuz ağ taramasını sınırlandır'],ru:['Для разработчиков','Ограничивать поиск сетей Wi-Fi'],de:['Entwickleroptionen','Drosselung der WLAN-Suche']};
  for(const [l,ws] of Object.entries(words))for(const w of ws)A(catalogs[l]['settings.scanThrottle'].includes(w),l+': '+w);

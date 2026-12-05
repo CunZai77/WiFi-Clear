@@ -266,9 +266,10 @@ public final class MainActivity extends Activity {
         // four scans in two minutes in the foreground); the last results stay on screen with their age and a short note says so.
         boolean refused=false;
         try{
-            scanning=wifi.startScan();refused=!scanning;
-            scanState=scanning?"scanning":"ready";message=()->"";
-            if(scanning){handler.removeCallbacks(scanTimeout);handler.postDelayed(scanTimeout,18000);}
+            // A refused request while an earlier scan is still out leaves that scan running: its results (or its
+            // timeout) end it. Only a refusal with nothing in flight returns to ready with the note.
+            if(wifi.startScan()){scanning=true;scanState="scanning";message=()->"";handler.removeCallbacks(scanTimeout);handler.postDelayed(scanTimeout,18000);}
+            else if(!scanning){refused=true;scanState="ready";message=()->"";}
         }catch(SecurityException e){scanState="failed";message=()->L10n.s(R.string.location_settings);}
         publish();
         if(refused)error(L10n.s(R.string.scan_no_new));

@@ -33,3 +33,10 @@ test('test variant renames the package, replaces the version name and labels eve
     'values-tr': 'WiFi Clear Test', 'values-zh': 'WiFi 明白 测试',
   });
 });
+
+test('the APK is aligned for 16 KB pages and the build checks it', () => {
+  const src = require('node:fs').readFileSync(path.join(root, 'build.py'), 'utf8');
+  assert.match(src, /"zipalign" \+ suffix\), "-f", "-P", "16", "4", base, result\)/);
+  assert.match(src, /"zipalign" \+ suffix\), "-c", "-P", "16", "-v", "4", result\)/);
+  assert.doesNotMatch(src, /"-p", "4"/, 'no 4 KB page alignment left');
+});

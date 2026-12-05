@@ -134,7 +134,10 @@ def main():
                     if name.startswith("jni/") and name.endswith(".so") and "/x86/" not in name:
                         apk.writestr("lib/" + name[4:], dep.read(name), ZIP_STORED)
         result = output / args.output_name
-        run(bt / ("zipalign" + suffix), "-f", "-p", "4", base, result)
+        # Uncompressed native libraries start on 16 KB page boundaries (Android 15+ devices with 16 KB pages, and
+        # Play's requirement); the check fails the build if any entry is off. apksigner keeps this alignment.
+        run(bt / ("zipalign" + suffix), "-f", "-P", "16", "4", base, result)
+        run(bt / ("zipalign" + suffix), "-c", "-P", "16", "-v", "4", result)
         print(result)
 
 

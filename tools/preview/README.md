@@ -58,3 +58,11 @@ node tools/preview/compare.cjs <design-dir> build/preview
 ```sh
 PLAYWRIGHT_MODULE=/path/to/node_modules/playwright node tools/preview/overflow.cjs build/preview [390x844]
 ```
+
+## Tool page top check
+
+`tool-top.cjs` opens every tool (all 25) from the toolbox with a real click, under window insets `0,0`, `42,24` and `28,48`, waits for the scroll that follows to settle, and fails when any part of the top bar starts above the status bar or the back button is not fully inside the safe area. `TOOLTOP_ONLY=<id>` limits it to one tool; a second argument checks another size:
+
+```sh
+PLAYWRIGHT_MODULE=/path/to/node_modules/playwright node tools/preview/tool-top.cjs build/preview [390x844]
+```
