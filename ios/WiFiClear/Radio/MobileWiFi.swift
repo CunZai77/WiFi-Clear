@@ -154,7 +154,7 @@ final class MobileWiFiProbe {
     var scanError: String?
     var skipped: String?
     var usable: Bool { client != nil && (currentReading?.rssi != nil || (scanCount ?? 0) > 0) }
-    var summary: String { (skipped.map { [$0] } ?? []) + notes + (scanError.map { ["scan: " + $0] } ?? []) }.joined(separator: "; ")
+    var summary: String { ((skipped.map { [$0] } ?? []) + notes + (scanError.map { ["scan: " + $0] } ?? [])).joined(separator: "; ") }
 
     static let guardKey = "mobilewifi-probe-in-progress"
 
