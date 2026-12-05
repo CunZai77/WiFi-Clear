@@ -17,7 +17,7 @@ final class WifiState: NSObject, CLLocationManagerDelegate {
     private(set) var identity: Identity?
     private(set) var identityNote = "not read yet"
     private(set) var lastReading: RadioReading?
-    private(set) var wifiPath: NWPath?
+    private(set) var wifiPath: Network.NWPath?
     private(set) var locationServices = true
     private let monitor = NWPathMonitor(requiredInterfaceType: .wifi)
     private let location = CLLocationManager()
@@ -121,7 +121,8 @@ final class WifiState: NSObject, CLLocationManagerDelegate {
     static var deviceModel: String {
         var info = utsname()
         uname(&info)
-        return withUnsafeBytes(of: &info.machine) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
+        let bytes = withUnsafeBytes(of: &info.machine) { raw in Array(raw) }
+        return String(decoding: bytes.prefix(while: { byte in byte != 0 }), as: UTF8.self)
     }
 
     /// The page payload; the slow parts (routing table, resolver) run off the main thread.
