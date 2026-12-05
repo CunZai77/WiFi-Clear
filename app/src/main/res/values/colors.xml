@@ -12,4 +12,6 @@
     <color name="wc_accent_text">#276D2C</color>
     <color name="wc_on_accent">#FFFFFF</color>
     <color name="wc_highlight">#1F141C17</color>
+    <color name="wc_mist_a">#D8F0D6</color>
+    <color name="wc_mist_b">#EAF6EA</color>
 </resources>
