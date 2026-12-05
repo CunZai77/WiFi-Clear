@@ -36,7 +36,11 @@
   --radius:18px;--radius-sm:14px;--radius-btn:12px;
   --font:"Geist",system-ui,-apple-system,"Segoe UI",Roboto,"MiSans","HarmonyOS Sans SC","PingFang SC","Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
   --font-mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,"Roboto Mono",monospace;
-  --tabbar-h:66px;--tab-gap:20px;
+  --tabbar-h:66px;
+  /* Window insets. The app draws edge to edge and passes the system bars plus cutout as --sys-* (CSS px, set on <html>
+     by MainActivity before the first paint and on every change). WebViews differ in whether env(safe-area-inset-*)
+     includes the bars, so the two are combined with max(), never added. */
+  --safe-top:var(--sys-top,0px);--safe-right:var(--sys-right,0px);--safe-bottom:var(--sys-bottom,0px);--safe-left:var(--sys-left,0px);
   color-scheme:light;
   font-family:var(--font);
   font-size:15px;
@@ -62,6 +66,9 @@
   --shadow:0 8px 22px -14px rgba(0,0,0,.7);--shadow-lg:0 24px 60px rgba(0,0,0,.6);
   color-scheme:dark;
 }
+@supports (padding:max(0px,1px)){:root{
+  --safe-top:max(var(--sys-top,0px),env(safe-area-inset-top,0px));--safe-right:max(var(--sys-right,0px),env(safe-area-inset-right,0px));
+  --safe-bottom:max(var(--sys-bottom,0px),env(safe-area-inset-bottom,0px));--safe-left:max(var(--sys-left,0px),env(safe-area-inset-left,0px))}}
 /* Turkish letters (ğ ş İ) are outside Geist's Latin subset: the whole text uses the phone's font so words never mix. */
 html[lang="tr"]{--font:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif}
 
@@ -185,6 +192,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   border:1px solid var(--card-border);background:var(--surface);font-size:13px;color:var(--ink);white-space:nowrap;
 }
 .chip .chip-count{color:var(--muted);font-weight:500}
+/* A chip row spans the width of the cards: when the chips fit they share it equally, otherwise the row scrolls from
+   its leading edge (each chip keeps at least its own width). */
+.chip-row>.chip{flex:1 0 0;min-width:-webkit-max-content;min-width:max-content;justify-content:center}
 .chip.active{background:var(--chip-active-bg);color:var(--chip-active-ink);border-color:var(--chip-active-bg);font-weight:600}
 .chip.active .chip-count{color:inherit;opacity:.8}
 .tag{
@@ -318,7 +328,7 @@ input:-webkit-autofill,input:-webkit-autofill:focus{-webkit-text-fill-color:var(
 
 /* ---------- Shell ---------- */
 .app-shell{display:flex;min-height:100vh}
-main{flex:1;min-width:0;padding:0 34px 40px;max-width:1340px}
+main{flex:1;min-width:0;padding:var(--safe-top) calc(34px + var(--safe-right)) calc(40px + var(--safe-bottom)) 34px;max-width:1340px}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:12px 0}
 .breadcrumb{min-width:0;font-size:13px;color:var(--muted)}
 /* The page title never wraps, in any language. When the title and the scan button's text do not both fit (and always
@@ -346,7 +356,7 @@ main{flex:1;min-width:0;padding:0 34px 40px;max-width:1340px}
 #status-banner:empty{display:none}
 
 /* Wide layout: sidebar */
-.sidebar{width:236px;flex-shrink:0;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:24px;padding:28px 18px 22px;border-right:1px solid var(--line);background:var(--surface)}
+.sidebar{width:calc(236px + var(--safe-left));flex-shrink:0;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:24px;padding:calc(28px + var(--safe-top)) 18px calc(22px + var(--safe-bottom)) calc(18px + var(--safe-left));border-right:1px solid var(--line);background:var(--surface)}
 .brand{display:flex;align-items:center;gap:12px;font-size:16px;font-weight:700}
 .brand-icon{width:40px;height:40px;border-radius:13px;background:var(--ink);color:var(--surface);display:grid;place-items:center}
 .brand small{display:block;font-size:11px;font-weight:400;color:var(--muted);margin-top:2px}
@@ -363,14 +373,17 @@ main{flex:1;min-width:0;padding:0 34px 40px;max-width:1340px}
 .settings-link>span:last-child{margin-left:auto;color:var(--muted)}
 .version{font-size:11px;color:var(--muted)}
 .ov-head .ov-actions{display:none}
-@media(min-width:1550px){main{padding:0 48px 48px}}
-@media(max-width:1150px){.sidebar{width:206px;padding:24px 14px 20px}main{padding:0 24px 34px}}
+@media(min-width:1550px){main{padding:var(--safe-top) calc(48px + var(--safe-right)) calc(48px + var(--safe-bottom)) 48px}}
+@media(max-width:1150px){.sidebar{width:calc(206px + var(--safe-left));padding:calc(24px + var(--safe-top)) 14px calc(20px + var(--safe-bottom)) calc(14px + var(--safe-left))}main{padding:var(--safe-top) calc(24px + var(--safe-right)) calc(34px + var(--safe-bottom)) 24px}}
 
 /* Phone layout (≤850px): no sidebar; a floating glass capsule carries the four primary pages. */
 @media(max-width:850px){
-  main{padding:0 16px calc(var(--tabbar-h) + var(--tab-gap) + 44px + env(safe-area-inset-bottom,0px));max-width:none}
-  body.in-tool main{padding-bottom:32px}
-  body.has-dock main{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+  main{padding:var(--safe-top) calc(16px + var(--safe-right)) calc(var(--tabbar-h) + 60px + var(--safe-bottom)) calc(16px + var(--safe-left));max-width:none}
+  body.in-tool main{padding-bottom:calc(32px + var(--safe-bottom))}
+  body.has-dock main{padding-bottom:calc(104px + var(--safe-bottom))}
+  /* While the keyboard is open the WebView ends at the keyboard: the floating bar and its fade step aside. */
+  html.ime-open .sidebar,html.ime-open body:after{display:none!important}
+  html.ime-open main{padding-bottom:24px}
   .topbar{min-height:60px;padding:8px 0 4px;gap:8px}
   .breadcrumb{font-size:19px;line-height:26px;font-weight:700;color:var(--ink);flex:1}
   .breadcrumb b{font-weight:700}
@@ -394,7 +407,8 @@ main{flex:1;min-width:0;padding:0 34px 40px;max-width:1340px}
 
   /* Floating liquid-glass tab bar */
   .sidebar{
-    position:fixed;left:22px;right:22px;top:auto;bottom:calc(var(--tab-gap) + env(safe-area-inset-bottom,0px));z-index:40;
+    /* Just above the gesture handle or three-button bar: the inset plus a small gap. */
+    position:fixed;left:calc(22px + var(--safe-left));right:calc(22px + var(--safe-right));top:auto;bottom:calc(var(--safe-bottom) + 10px);z-index:40;
     width:auto;height:66px;min-height:66px;padding:0;border:0;border-radius:33px;background:none;gap:0;isolation:isolate;
     box-shadow:0 12px 32px rgba(10,30,15,.16),0 2px 6px rgba(10,30,15,.08);
   }
@@ -416,7 +430,7 @@ main{flex:1;min-width:0;padding:0 34px 40px;max-width:1340px}
   .sidebar nav button.active [data-icon]{color:var(--accent-text)}
   .sidebar nav button.nav-secondary{display:none}
   /* Content fades out under the capsule so text never collides with the labels. */
-  body:not(.in-tool):after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(124px + env(safe-area-inset-bottom,0px));z-index:39;pointer-events:none;background:linear-gradient(180deg,rgba(243,247,244,0) 0%,var(--bg) 58%)}
+  body:not(.in-tool):after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(124px + var(--safe-bottom));z-index:39;pointer-events:none;background:linear-gradient(180deg,rgba(243,247,244,0) 0%,var(--bg) 58%)}
   [data-theme="dark"] body:not(.in-tool):after{background:linear-gradient(180deg,rgba(12,16,14,0) 0%,var(--bg) 58%)}
   body.dialog-open:after{display:none}
 }
@@ -436,7 +450,7 @@ main{flex:1;min-width:0;padding:0 34px 40px;max-width:1340px}
 @media(max-width:850px){
   .dock,.pro-actions.dock,.roam-actions.dock{
     position:fixed;left:0;right:0;bottom:0;z-index:35;display:flex;flex-wrap:nowrap;align-items:stretch;gap:10px;margin:0!important;
-    padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line);
+    padding:12px calc(16px + var(--safe-right)) calc(12px + var(--safe-bottom)) calc(16px + var(--safe-left));background:var(--surface);border-top:1px solid var(--line);
     box-shadow:0 -10px 24px -18px rgba(0,0,0,.25);
   }
   .dock>*{flex:0 1 auto;min-width:0;margin:0!important}
@@ -757,12 +771,12 @@ details[open]>summary:after{transform:rotate(45deg)!important}
 
 /* ---------- Dialogs: centred, restyled as the picker in the approved set ---------- */
 /* The reset at the top (*{margin:0}) also removed the browser's margin:auto that centres a modal dialog, so every
-   sheet sat in the top-left corner. Centre all of them in the WebView, which Android already insets by the system
-   bars; tall content scrolls inside the dialog. */
+   sheet sat in the top-left corner. Centre all of them in the area between the system bars (the insets, see :root); tall content scrolls inside the dialog. */
 dialog{
   --sheet-pad:20px;
-  position:fixed;top:0;right:0;bottom:0;left:0;margin:auto;padding:var(--sheet-pad);
-  width:calc(100% - 32px);max-width:560px;height:-webkit-fit-content;height:fit-content;max-height:calc(100% - 32px);
+  position:fixed;top:var(--safe-top);right:var(--safe-right);bottom:var(--safe-bottom);left:var(--safe-left);margin:auto;padding:var(--sheet-pad);
+  width:calc(100% - 32px - var(--safe-left) - var(--safe-right));max-width:560px;height:-webkit-fit-content;height:fit-content;
+  max-height:calc(100% - 32px - var(--safe-top) - var(--safe-bottom));
   overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
   border:0;border-radius:26px;background:var(--surface);color:var(--ink);box-shadow:var(--shadow-lg);
 }
@@ -867,7 +881,7 @@ html:not([lang|="zh"]):not([lang="ja"]):not([lang="ko"]) .detail-tabs button{fon
 .ui-confirm-actions{justify-content:flex-end}
 /* Toast: centred above the tab bar */
 #toast{
-  position:fixed;left:50%;bottom:calc(110px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;
+  position:fixed;left:50%;bottom:calc(88px + var(--safe-bottom));transform:translateX(-50%);z-index:60;
   width:-webkit-max-content;width:max-content;max-width:calc(100% - 32px);padding:10px 18px;border-radius:999px;background:var(--ink);color:var(--bg);
   font-size:13px;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s ease;box-shadow:0 8px 30px rgba(0,0,0,.18);
 }

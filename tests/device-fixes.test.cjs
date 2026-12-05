@@ -81,10 +81,10 @@ t('the offline table records its source, date and counts and keeps 24, 28 and 36
 });
 
 // ---- 3. Dialog placement ----
-t('dialogs are centred: margin:auto comes back after the global reset, with a maximum height and inner scrolling',()=>{
+t('dialogs are centred between the system bars: margin:auto comes back after the global reset, with a maximum height and inner scrolling',()=>{
  const css=read('style.css'),reset=css.indexOf('*{box-sizing:border-box;margin:0;padding:0}'),rule=css.lastIndexOf('\ndialog{');
  A(reset>=0&&rule>reset);const body=css.slice(rule,css.indexOf('}',rule));
- for(const p of ['margin:auto','top:0;right:0;bottom:0;left:0','max-height:calc(100% - 32px)','overflow-y:auto','width:calc(100% - 32px)'])A(body.includes(p),p);
+ for(const p of ['margin:auto','top:var(--safe-top);right:var(--safe-right);bottom:var(--safe-bottom);left:var(--safe-left)','max-height:calc(100% - 32px - var(--safe-top) - var(--safe-bottom))','overflow-y:auto','width:calc(100% - 32px - var(--safe-left) - var(--safe-right))'])A(body.includes(p),p);
  A(/\.detail-tabs\.stuck\{box-shadow:[^}]*var\(--surface\)/.test(css),'the stuck tab bar covers what scrolls above it');
 });
 
