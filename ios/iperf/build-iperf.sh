@@ -18,13 +18,16 @@ case "$PLATFORM_NAME" in
 esac
 CC="$(xcrun -sdk "$PLATFORM_NAME" -f clang)"
 LIBS=""
+FAILED=""
 for ARCH in $ARCHS; do
   OBJ="$WORK/obj-$ARCH"
   mkdir -p "$OBJ"
   FLAGS="-target ${ARCH}-apple-ios${IPHONEOS_DEPLOYMENT_TARGET}${SUFFIX} -isysroot ${SDKROOT} -O2 -fPIC -w"
   for m in $MODULES; do
-    "$CC" $FLAGS -I"$WORK/src" -Dsocket=wf_socket -Dclose=wf_close -Dwrite=wf_write -c "$WORK/src/$m.c" -o "$OBJ/$m.o"
+    "$CC" $FLAGS -I"$WORK/src" -Dsocket=wf_socket -Dclose=wf_close -Dwrite=wf_write -c "$WORK/src/$m.c" -o "$OBJ/$m.o" || FAILED="$FAILED $m"
   done
+  # Report every module that fails in one build, not only the first.
+  if [ -n "$FAILED" ]; then echo "error: iPerf3 modules failed to compile:$FAILED" >&2; exit 1; fi
   "$CC" $FLAGS -I"$WORK/src" -I"$HERE" -c "$HERE/wf_iperf_ios.c" -o "$OBJ/wf_iperf_ios.o"
   xcrun libtool -static -o "$OBJ/libwfiperf.a" "$OBJ"/*.o
   LIBS="$LIBS $OBJ/libwfiperf.a"

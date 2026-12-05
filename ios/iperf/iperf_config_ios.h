@@ -127,3 +127,8 @@
 
 #define HAVE_PTHREAD 1
 #define HAVE_PTHREAD_H 1
+
+/* Linux headers pull these in indirectly; Darwin's do not, and iperf.h uses FILE and the string functions. */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
