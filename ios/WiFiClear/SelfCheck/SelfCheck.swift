@@ -320,8 +320,9 @@ enum HotspotDiagnosis {
         let eLaunch = c("evaluation.launch"), aLaunch = c("authentication.launch")
         let eStarts = report?.evaluation.starts ?? 0, aStarts = report?.authentication.starts ?? 0
         let started = eLaunch + aLaunch + eStarts + aStarts > 0
-        var p = started
-            ? "yes: evaluation launched \(eLaunch)× (last \(ago(counts["evaluation.launch"]?.lastMs))), authentication launched \(aLaunch)× (last \(ago(counts["authentication.launch"]?.lastMs)))"
+        let eLast: String = ago(counts["evaluation.launch"]?.lastMs), aLast: String = ago(counts["authentication.launch"]?.lastMs)
+        var p: String = started
+            ? "yes: evaluation launched \(eLaunch)× (last \(eLast)), authentication launched \(aLaunch)× (last \(aLast))"
             : "no: neither extension has launched since the counters were reset"
         if !started {
             p += enabled ? ". Reason: the configuration is saved and enabled, so the system has not had a reason to start an extension yet (see the steps above), or it does not start them for this profile"
@@ -349,7 +350,9 @@ enum HotspotDiagnosis {
             default: e += ". Reason: Apple DTS says an evaluation provider needs com.apple.developer.networking.HotspotHelper, which this profile does not have; the docs say Evaluate comes when a network is joined and FilterScanList at any time"
             }
         } else if let log = report?.evaluation, log.lastListAt != nil {
-            e += ". Last list: \(log.lastList.count) networks (\(log.lastListCommand ?? "?"), \(ago(log.lastListAt))), fields: " + (log.fields.isEmpty ? "none" : log.fields.joined(separator: ", "))
+            let fields: String = log.fields.isEmpty ? "none" : log.fields.joined(separator: ", ")
+            let command: String = log.lastListCommand ?? "?"
+            e += ". Last list: \(log.lastList.count) networks (\(command), \(ago(log.lastListAt))), fields: \(fields)"
         } else {
             e += ". No network list reached the app. Reason: Apple DTS says the evaluation extension runs in a sandbox that cannot export scan results (it may read an app group but not write it)"
         }
@@ -366,8 +369,11 @@ enum HotspotDiagnosis {
                 : ". Reason: the current SSID is not in evaluatedSSIDs (connected to another network?); switch on the auth-only experiment again on this Wi-Fi"
             }
         } else if let n = report?.authentication.lastNetwork {
-            a += ". Last network: signalStrength=" + (n.signal.map { String(format: "%.2f", $0) } ?? "none") + ", isSecure=" + (n.secure.map { "\($0)" } ?? "none") +
-                " (\(ago(report?.authentication.lastNetworkAt))), fields: " + (report?.authentication.fields.joined(separator: ", ") ?? "none")
+            let signal: String = n.signal.map { String(format: "%.2f", $0) } ?? "none"
+            let secure: String = n.secure.map { $0 ? "true" : "false" } ?? "none"
+            let when: String = ago(report?.authentication.lastNetworkAt)
+            let fields: String = report?.authentication.fields.joined(separator: ", ") ?? "none"
+            a += ". Last network: signalStrength=\(signal), isSecure=\(secure) (\(when)), fields: \(fields)"
         } else {
             a += ". The callbacks happened but no record reached the app: see the sharing row"
         }
@@ -377,25 +383,35 @@ enum HotspotDiagnosis {
         let app = HotspotEntitlementSet.current()
         let probe = HotspotStore.appProbe()
         let okCount = probe.filter { $0.result == "write+read ok" }.count
-        var s = probe.isEmpty ? "no channel: the app has no application-groups or keychain-access-groups entitlement"
-            : "app: \(okCount) of \(probe.count) channels write+read ok (" + probe.map { "\($0.label) \(HotspotChannels.mask($0.group)) \($0.result)" }.joined(separator: "; ") + ")"
+        let probeText: String = probe.map { "\($0.label) \(HotspotChannels.mask($0.group)) \($0.result)" }.joined(separator: "; ")
+        var s: String = probe.isEmpty ? "no channel: the app has no application-groups or keychain-access-groups entitlement"
+            : "app: \(okCount) of \(probe.count) channels write+read ok (\(probeText))"
         let found = [report?.evaluationSource.map { "evaluation record from \($0)" }, report?.authenticationSource.map { "authentication record from \($0)" }].compactMap { $0 }
         s += found.isEmpty ? "; no extension record on any channel" : "; " + found.joined(separator: ", ")
         if found.isEmpty && started { s += ". Reason: an extension ran but its record is not on any channel the app can read: compare the groups below (re-signing may have given the extension different groups), and the evaluation extension cannot write at all" }
         for (name, record) in [("evaluation", report?.evaluationRecord), ("authentication", report?.authenticationRecord)] {
-            if let w = record?.lastWrite, !w.isEmpty { s += "; \(name) last write: " + w.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value ? "ok" : "failed")" }.joined(separator: ", ") }
+            guard let w = record?.lastWrite, !w.isEmpty else { continue }
+            let items: [String] = w.keys.sorted().map { key in key + "=" + (w[key] == true ? "ok" : "failed") }
+            s += "; \(name) last write: " + items.joined(separator: ", ")
         }
         rows.append(["id": "hotspotChannel", "available": okCount > 0 && !found.isEmpty, "detail": s])
 
         // Entitlements side by side: the app (signed), each extension as it reported (signed) and its profile.
         func describe(_ set: HotspotEntitlementSet?) -> JSON {
             guard let set else { return [:] }
-            return ["appGroups": set.appGroups.map(HotspotChannels.mask), "keychainGroups": set.keychainGroups.map(HotspotChannels.mask),
-                    "networkExtension": set.networkExtension, "readable": set.readable]
+            var out: JSON = [:]
+            out["appGroups"] = set.appGroups.map(HotspotChannels.mask)
+            out["keychainGroups"] = set.keychainGroups.map(HotspotChannels.mask)
+            out["networkExtension"] = set.networkExtension
+            out["readable"] = set.readable
+            return out
         }
-        let ent: JSON = ["app": describe(app),
-                         "evaluation": describe(report?.evaluationRecord?.entitlements), "evaluationProfile": describe(profileEntitlements(kindSuffix: HotspotManagerControl.evaluationSuffix)),
-                         "authentication": describe(report?.authenticationRecord?.entitlements), "authenticationProfile": describe(profileEntitlements(kindSuffix: HotspotManagerControl.authenticationSuffix))]
+        var ent: JSON = [:]
+        ent["app"] = describe(app)
+        ent["evaluation"] = describe(report?.evaluationRecord?.entitlements)
+        ent["evaluationProfile"] = describe(profileEntitlements(kindSuffix: HotspotManagerControl.evaluationSuffix))
+        ent["authentication"] = describe(report?.authenticationRecord?.entitlements)
+        ent["authenticationProfile"] = describe(profileEntitlements(kindSuffix: HotspotManagerControl.authenticationSuffix))
         return (rows, ent, signals)
     }
 }
