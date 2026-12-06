@@ -59,7 +59,23 @@ jobs:
             for h in "$NE"/Headers/NEHotspot*.h; do echo "---- $h"; cat "$h"; done
             echo "== swiftinterface (hotspot)"
             find "$NE" -name "*.swiftinterface" | head -3
-            for f in $(find "$NE" -name "arm64-apple-ios.swiftinterface" | head -1); do grep -n -i -B3 -A30 "hotspot" "$f" | head -600; done
+            for f in $(find "$NE" -name "arm64e-apple-ios.swiftinterface" | head -1); do
+              grep -n -i -E "NEHotspotManager|EvaluationProvider|AuthenticationProvider" "$f" | head -80
+              awk 'tolower($0) ~ /nehotspotmanager|nehotspotevaluationprovider|nehotspotauthenticationprovider|appextension/ {p=60} p>0 {print NR": "$0; p--}' "$f" | head -700
+            done
+            echo "== portal capability catalog"
+            CAT="$(xcode-select -p)/../SharedFrameworks/DVTPortal.framework/Versions/A/Resources/DVTPortalCachedPortalCapabilities.json"
+            python3 - "$CAT" <<'PY'
+          import json, sys, re
+          text = open(sys.argv[1]).read()
+          for m in re.finditer(r'.{0,600}hotspot-provider.{0,600}', text, re.S | re.I):
+              print(re.sub(r'\s+', ' ', m.group(0)))
+              print('----')
+          PY
+            echo "== ExtensionKit extension points mentioning hotspot"
+            grep -rIl -i "hotspot" "$SDK/System/Library/ExtensionKit" "$SDK/System/Library/Frameworks/NetworkExtension.framework" 2>/dev/null | head -20 || true
+            find "$SDK/System/Library" -path "*ExtensionKit*" -iname "*hotspot*" 2>/dev/null | head; find "$SDK" -iname "*.appextensionpoint" 2>/dev/null | grep -i -E "network|hotspot" | head
+            for f in $(find "$SDK" -iname "*.appextensionpoint" 2>/dev/null | grep -i hotspot | head -4); do echo "-- $f"; plutil -p "$f" 2>/dev/null || cat "$f"; done
             echo "== Info.plist extension points"
             grep -rIl -i "hotspot" "$SDK/System/Library" 2>/dev/null | head -40 || true
           } > "$RUNNER_TEMP/sdk-hotspot.log" 2>&1
