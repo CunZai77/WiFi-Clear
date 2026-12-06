@@ -69,6 +69,8 @@ final class HotspotHelperProbe {
 /// authentication provider extensions. Nothing is enabled until the user does so on the self-check page.
 enum HotspotManagerControl {
     static let evaluationSuffix = ".hotspot-evaluation"
+    /// Outcome of the last enable / disable in this run, shown on the self-check page.
+    static var lastAction: String?
     static let authenticationSuffix = ".hotspot-authentication"
 
     /// Bundle identifiers of the extensions shipped inside the app (Extensions/*.appex), by kind.

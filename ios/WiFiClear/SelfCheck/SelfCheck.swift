@@ -206,7 +206,8 @@ enum SelfCheck {
             sources.append(multicast)
             out["sources"] = sources
             out["hotspot"] = ["supported": manager["supported"] as? Bool ?? false, "enabled": manager["enabled"] as? Bool ?? false,
-                              "embedded": (manager["embeddedEvaluation"] as? Bool ?? false) || (manager["embeddedAuthentication"] as? Bool ?? false)]
+                              "embedded": (manager["embeddedEvaluation"] as? Bool ?? false) || (manager["embeddedAuthentication"] as? Bool ?? false),
+                              "lastAction": HotspotManagerControl.lastAction ?? ""]
             completion(out)
         }
     }

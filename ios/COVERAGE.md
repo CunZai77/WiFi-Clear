@@ -7,27 +7,33 @@ The iOS app shows the same pages as Android (`app/src/main/assets`, loaded in a 
 - **Partly**: the parts iOS allows work. The missing readings say "此设备不提供" (Not provided on this device) and are never estimated.
 - **No**: impossible through public interfaces.
 
-**Optional system Wi-Fi source.** Nearby networks, RSSI, channel and link rate go through a replaceable `RadioSource`.
-- The default source is `UnavailableRadioSource`.
-- If the signed app can use the system Wi-Fi manager (`MobileWiFi.framework`, opened at run time with `dlopen`/`dlsym`), `MobileWiFiRadioSource` feeds the same fields Android uses.
-- That needs the system Wi-Fi entitlements in `WiFiClear-SystemWiFi.entitlements` and a provisioning profile that carries them.
-- Whether a real device returns data is **unverified**. Open Settings → 权限与数据来源 on the phone to see the actual result.
+**Replaceable radio source.** Nearby networks, signal, channel and link rate go through `RadioSource`:
+- `MobileWiFiRadioSource` (MobileWiFi.framework via `dlopen`/`dlsym`) when the system Wi-Fi manager answers. On the owner's phone (test build 1) every symbol resolved, but `WiFiManagerClientCopyDevices` returned no device: the profile has no `com.apple.wifi.manager-access`.
+- Otherwise `HotspotRadioSource` (test build 2). It feeds what the iOS hotspot interfaces hand over: SSID, BSSID, relative `signalStrength` (0–1, shown as %, not dBm) and `isSecure`. There is never a channel, band, width or rate in `NEHotspotNetwork`. Until the system hands something over, every reading says "此设备不提供".
+
+**Hotspot interfaces (test build 2).**
+- `hotspot-provider` (a value of `com.apple.developer.networking.networkextension`) = iOS 26 hotspot helper app extensions: `NEHotspotManager` plus an `NEHotspotEvaluationProvider` and an `NEHotspotAuthenticationProvider` ExtensionKit extension (points `com.apple.networkextension.hotspot-evaluation` / `-authentication`).
+- The evaluation provider may get `filterScanList` (the nearby list, typically while Settings > Wi-Fi is open) and `evaluate`. Apple DTS says on the forums that it also needs `com.apple.developer.networking.HotspotHelper`, which this profile lacks, so the list is expected to stay empty.
+- The authentication provider gets `authenticate` / `maintain` for SSIDs in `evaluatedSSIDs` (the current network, added when the user turns the extensions on). That is the realistic source of a relative signal for the current network with this profile. Unverified until the owner tries it.
+- `NEHotspotHelper.register` (deprecated in iOS 26) needs `com.apple.developer.networking.HotspotHelper`. With this profile it returns false; it is probed only.
+- `NEHotspotConfigurationManager` (HotspotConfiguration) only lists networks the app itself configured: no nearby data.
 
 ## Pages
 
 | Android page | iOS interface | Entitlement / Info.plist | Status |
 | --- | --- | --- | --- |
-| Overview: Wi-Fi name, BSSID | `NEHotspotNetwork.fetchCurrent` | `com.apple.developer.networking.wifi-info`; precise location permission (`NSLocationWhenInUseUsageDescription`) | Yes, with both. Without them: "Wi-Fi 名称读不到". |
+| Overview: Wi-Fi name, BSSID, security type | `NEHotspotNetwork.fetchCurrent` (Apple: fills SSID, BSSID and security type only) | `com.apple.developer.networking.wifi-info`; precise location permission (`NSLocationWhenInUseUsageDescription`) | Yes, confirmed on the owner's phone (test build 1). Without them: "Wi-Fi 名称读不到". |
 | Overview: IP, gateway, DNS, connectivity | `getifaddrs` (en0), `sysctl(NET_RT_FLAGS)`, `res_getservers` (libresolv), `NWPathMonitor(.wifi)` | none | Yes. "Validated" means the Wi-Fi path is satisfied. iOS has no captive-portal or validation flag for apps. |
-| Overview: manufacturer (OUI) | bundled `oui.tsv` | none | Yes (needs a BSSID). |
-| Overview: signal, link rate, channel, band, width | none public | (optional source: system Wi-Fi entitlements) | Partly: "此设备不提供". |
+| Overview: manufacturer (OUI) | bundled `oui.tsv`, looked up from the fetchCurrent BSSID | none | Yes: shown in the header line and the connection details. |
+| Overview: signal | hotspot authentication / evaluation extension or NEHotspotHelper (`signalStrength` 0–1) | `networkextension: hotspot-provider` (+ HotspotHelper for the evaluation list) | Partly: a relative % once an extension has reported the current BSSID; never dBm. Otherwise "此设备不提供". |
+| Overview: link rate, channel, band, width | none public (MobileWiFi with `com.apple.wifi.manager-access`) | not in this profile | No: "此设备不提供". |
 | Overview: channel suggestion | needs a scan | (optional source) | Partly: explains that iOS gives no scan results. |
-| Channels | needs a scan | (optional source) | No (public API). The page shows an explanation and a self-check button, not an empty chart. |
-| Networks (nearby list, details) | needs a scan | (optional source) | No (public API). Same explanation. |
+| Channels | needs a scan with frequencies | (MobileWiFi only) | No. The hotspot list has no channel; the page says so and links to the self-check. |
+| Networks (nearby list, details) | evaluation extension `filterScanList` or NEHotspotHelper | hotspot-provider (+ HotspotHelper per Apple DTS) | Partly at best: name, BSSID, relative %, secure, no channel. Expected empty with this profile; otherwise the explanation. |
 | Roaming monitor | `fetchCurrent` BSSID every 1 s, plus ping probes to the gateway | wifi-info + location | Partly: detects BSSID changes and probe loss or latency. No RSSI trend. |
 | Settings: appearance, 8 languages, author | `overrideUserInterfaceStyle`, `traitCollection`, `Locale.preferredLanguages` | none | Yes |
 | Settings: system settings | `UIApplication.openSettingsURLString` (the app's own page) | none | Yes |
-| Settings: 权限与数据来源 (self-check) | `embedded.mobileprovision` parsing; `SecTaskCopyValueForEntitlement` (looked up at run time); `fetchCurrent`; radio source probe; SSDP send | none (shows what is present) | Yes (iOS only) |
+| Settings: 权限与数据来源 (self-check) | `embedded.mobileprovision` parsing; `SecTaskCopyValueForEntitlement` (looked up at run time); `fetchCurrent` with every field; MobileWiFi step by step; NEHotspotHelper, NEHotspotManager, both extensions, HotspotConfiguration; SSDP send | none (shows what is present) | Yes (iOS only); also turns the hotspot extensions on and off |
 | Report export / share | `UIActivityViewController`, `UIDocumentPickerViewController(forExporting:)` | none | Yes |
 | Safe area / edge to edge | `safeAreaInsets` passed to the page as `--sys-top/--sys-bottom` | none | Yes |
 | Dark / light following the system | `traitCollectionDidChange` → `WifiAppearance.systemChanged` | none | Yes |
@@ -66,6 +72,7 @@ The iOS app shows the same pages as Android (`app/src/main/assets`, loaded in a 
 ## Summary
 
 - **Public interfaces are enough for** the connection details (name and BSSID with wifi-info and location), IP / gateway / DNS, every network tool (Ping, traceroute, ports, DNS / reverse DNS, public IP, iPerf3 speed test, SSH, Telnet, discovery with Bonjour, site check), every calculator, vendor lookup, export / share, 8 languages, dark / light.
-- **The public API cannot do** a Wi-Fi scan, RSSI, channel, band, width or link rate. That affects Channels, Networks, the signal parts of Overview and Roaming, and the radio tools. Without a working system source they say "此设备不提供".
+- **The public API cannot do** a Wi-Fi scan with channels, RSSI in dBm, channel, band, width or link rate. That affects Channels, the signal parts of Overview and Roaming, and the radio tools; they say "此设备不提供".
+- **With the owner's profile (`hotspot-provider`)** the iOS 26 hotspot extensions may add a relative signal for the current network and, if Apple allows the evaluation provider without HotspotHelper, a nearby list without channels. Unverified on a device.
 - **Needs an extra entitlement:** SSDP (`com.apple.developer.networking.multicast`). The Wi-Fi name needs `com.apple.developer.networking.wifi-info`.
 - **Not implemented in this phase:** the AR survey (ARKit).

@@ -44,60 +44,6 @@ jobs:
             git diff --exit-code -- WiFiClear.xcodeproj/project.pbxproj WiFiClear.xcodeproj/xcshareddata
           fi
 
-      - name: SDK facts (hotspot extension)
-        run: |
-          # Records what the SDK says about hotspot-provider and the hotspot helper extension, for the README.
-          SDK=$(xcrun -sdk iphoneos --show-sdk-path)
-          NE="$SDK/System/Library/Frameworks/NetworkExtension.framework"
-          {
-            echo "SDK: $SDK"
-            echo "== grep hotspot-provider in SDK and Xcode"
-            grep -rIl "hotspot-provider" "$NE" "$(xcode-select -p)/../PlugIns" "$(xcode-select -p)/../SharedFrameworks" 2>/dev/null | head -20 || true
-            grep -rIoh ".\{0,200\}hotspot-provider.\{0,200\}" "$NE" 2>/dev/null | head -20 || true
-            echo "== headers"
-            ls "$NE/Headers" | grep -i hotspot || true
-            for h in "$NE"/Headers/NEHotspot*.h; do echo "---- $h"; cat "$h"; done
-            echo "== swiftinterface (hotspot)"
-            find "$NE" -name "*.swiftinterface" | head -3
-            for f in $(find "$NE" -name "arm64e-apple-ios.swiftinterface" | head -1); do
-              grep -n -i -E "NEHotspotManager|EvaluationProvider|AuthenticationProvider" "$f" | head -80
-              awk 'tolower($0) ~ /nehotspotmanager|nehotspotevaluationprovider|nehotspotauthenticationprovider|appextension/ {p=60} p>0 {print NR": "$0; p--}' "$f" | head -700
-            done
-            echo "== portal capability catalog"
-            CAT="$(xcode-select -p)/../SharedFrameworks/DVTPortal.framework/Versions/A/Resources/DVTPortalCachedPortalCapabilities.json"
-            python3 - "$CAT" <<'PY'
-          import json, sys, re
-          text = open(sys.argv[1]).read()
-          for m in re.finditer(r'.{0,600}hotspot-provider.{0,600}', text, re.S | re.I):
-              print(re.sub(r'\s+', ' ', m.group(0)))
-              print('----')
-          PY
-            echo "== Xcode templates mentioning hotspot"
-            T="$(xcode-select -p)/../Developer/Platforms/iPhoneOS.platform/Developer/Library/Xcode/Templates"
-            for d in "$(xcode-select -p)/Library/Xcode/Templates" "$(xcode-select -p)/Platforms/iPhoneOS.platform/Developer/Library/Xcode/Templates" "$(xcode-select -p)/../Developer/Library/Xcode/Templates"; do
-              [ -d "$d" ] || continue
-              grep -rIl -i "hotspot" "$d" 2>/dev/null | head -20 | while read -r f; do echo "-- $f"; head -c 4000 "$f"; echo; done
-            done
-            echo "== simulator runtime extension points and strings"
-            for r in /Library/Developer/CoreSimulator/Volumes/*/Library/Developer/CoreSimulator/Profiles/Runtimes/*.simruntime /Library/Developer/CoreSimulator/Profiles/Runtimes/*.simruntime; do
-              [ -d "$r" ] || continue
-              ROOT="$r/Contents/Resources/RuntimeRoot"
-              echo "runtime $r"
-              find "$ROOT" -iname "*hotspot*" 2>/dev/null | head -20
-              find "$ROOT" -name "*.appextensionpoint" 2>/dev/null | grep -i -E "network|hotspot" | while read -r f; do echo "-- $f"; plutil -p "$f" 2>/dev/null | head -60; done
-              NEB="$ROOT/System/Library/Frameworks/NetworkExtension.framework/NetworkExtension"
-              [ -f "$NEB" ] && strings "$NEB" | grep -i -E "hotspot.*(extension|provider|entitle)|extension.*hotspot|com\.apple\.networkextension\.hotspot" | sort -u | head -60
-            done
-            echo "== ExtensionKit extension points mentioning hotspot"
-            grep -rIl -i "hotspot" "$SDK/System/Library/ExtensionKit" "$SDK/System/Library/Frameworks/NetworkExtension.framework" 2>/dev/null | head -20 || true
-            find "$SDK/System/Library" -path "*ExtensionKit*" -iname "*hotspot*" 2>/dev/null | head; find "$SDK" -iname "*.appextensionpoint" 2>/dev/null | grep -i -E "network|hotspot" | head
-            for f in $(find "$SDK" -iname "*.appextensionpoint" 2>/dev/null | grep -i hotspot | head -4); do echo "-- $f"; plutil -p "$f" 2>/dev/null || cat "$f"; done
-            echo "== Info.plist extension points"
-            grep -rIl -i "hotspot" "$SDK/System/Library" 2>/dev/null | head -40 || true
-          } > "$RUNNER_TEMP/sdk-hotspot.log" 2>&1
-          wc -l "$RUNNER_TEMP/sdk-hotspot.log"
-          grep -c "hotspot-provider" "$RUNNER_TEMP/sdk-hotspot.log" || true
-
       - name: Pick a simulator
         run: |
           UDID=$(xcrun simctl list devices available -j | python3 -c '
@@ -188,7 +134,7 @@ jobs:
           for SCREEN in overview toolbox ping settings selfcheck selfcheck-hotspot selfcheck-enable channels networks; do
             xcrun simctl terminate "$UDID" cn.wificlear.app.ios >/dev/null 2>&1 || true
             xcrun simctl launch "$UDID" cn.wificlear.app.ios -screen "$SCREEN" -AppleLanguages "(zh-Hans)" -AppleLocale zh_CN
-            if [ "$SCREEN" = selfcheck-enable ]; then sleep 16; else sleep 12; fi
+            if [ "$SCREEN" = selfcheck-enable ]; then sleep 20; else sleep 12; fi
             xcrun simctl io "$UDID" screenshot "$SHOTS/$SCREEN.png"
             # The app must still be running: no crash at start-up or while the view opened.
             xcrun simctl spawn "$UDID" launchctl list | grep -q "cn.wificlear.app.ios" || { echo "App is not running after $SCREEN"; exit 1; }

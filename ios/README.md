@@ -10,12 +10,16 @@ Platform differences live in the page's code: `window.Android.platform === 'ios'
 
 ## Build
 
-There is no need for a Mac locally. `.github/workflows/ios.yml` runs on GitHub's macOS runners for pushes to `ios/**` branches and for manual runs. It does not run for Android branches. Each run:
+There is no need for a Mac locally. `.github/workflows/ios.yml` runs on GitHub's macOS runners for pushes to `ios/**` branches and for manual runs. It does not run for Android branches. It uses the newest Xcode on the runner (26.3 at the time of writing), because the hotspot extension APIs need the iOS 26 SDK. The app itself still runs on iOS 16; the extensions only load on iOS 26 or later.
+
+Each run:
 
 1. Generates the Xcode project from `ios/project.yml` with XcodeGen. If `ios/WiFiClear.xcodeproj` is committed, the run checks that it matches the generated one.
 2. Runs the unit tests on an iPhone simulator.
-3. Builds Release for devices with `CODE_SIGNING_ALLOWED=NO` and packages `Payload/WiFiClear.app` as an **unsigned IPA**. The artifact `WiFi-Clear-iOS-unsigned-ipa` contains the IPA, its SHA-256 and both entitlements files.
-4. Builds Debug for the simulator, launches it and saves screenshots: overview, toolbox, Ping, settings, self-check, channels, networks (artifact `WiFi-Clear-iOS-simulator-screenshots`).
+3. Builds Release for devices with `CODE_SIGNING_ALLOWED=NO` and packages two **unsigned IPAs** (artifact `WiFi-Clear-iOS-unsigned-ipa`, with SHA-256 files and the entitlements files):
+   - `WiFi-Clear-iOS-<version>-<build>-<sha>-unsigned.ipa`: the app alone. One provisioning profile signs it, as before.
+   - `…-hotspot-ext-unsigned.ipa`: the app plus the two iOS 26 hotspot extensions in `WiFiClear.app/Extensions/`. See "Hotspot extensions" below before signing it.
+4. Builds Debug for the simulator, launches it and saves screenshots: overview, toolbox, Ping, settings, self-check (top, hotspot section, and after tapping "turn on hotspot extensions"), channels, networks (artifact `WiFi-Clear-iOS-simulator-screenshots`).
 
 On a Mac: `brew install xcodegen && cd ios && xcodegen generate && open WiFiClear.xcodeproj`.
 
@@ -23,32 +27,65 @@ The iPerf3 client is compiled from `libs/iperf` by a build phase (`ios/iperf/bui
 
 ## Signing with an enterprise certificate
 
-The IPA is unsigned. Sign it with your tool (for example a re-sign script, `fastlane resign`, or a signing service) using the enterprise certificate and a provisioning profile for the bundle ID. The signing tool takes the entitlements from the provisioning profile; the entitlements files here tell you what to ask the profile to contain.
+The IPAs are unsigned. Sign them with your tool (for example a re-sign script, `fastlane resign`, or a signing service) using the enterprise certificate and a provisioning profile for the bundle ID. The signing tool takes the entitlements from the provisioning profile; the entitlements files here tell you what to ask the profile to contain.
 
 | File | Contains | When to use |
 | --- | --- | --- |
-| `WiFiClear/WiFiClear.entitlements` | `com.apple.developer.networking.wifi-info` | Default. Any enterprise profile with "Access WiFi Information" enabled. |
-| `WiFiClear/WiFiClear-SystemWiFi.entitlements` | the above plus `com.apple.developer.networking.multicast`, `com.apple.developer.networking.HotspotHelper`, `com.apple.wifi.manager-access` | Only if your profile really carries these. Multicast and HotspotHelper are granted by Apple on request; `com.apple.wifi.manager-access` is a system entitlement that ordinary profiles do not have. |
+| `WiFiClear/WiFiClear.entitlements` | `wifi-info`, `HotspotConfiguration`, `networkextension: [hotspot-provider]`, `keychain-access-groups: TEAMID.cn.wificlear.shared` | Default. Every item is in the owner's current profile (keychain groups come from its `TEAMID.*`). |
+| `WiFiClear/WiFiClear-SystemWiFi.entitlements` | the above plus `HotspotHelper`, `multicast`, `com.apple.wifi.manager-access` | Only with a profile that really carries these. Multicast and HotspotHelper are granted by Apple on request; `com.apple.wifi.manager-access` is a system entitlement that ordinary profiles do not have. The owner's current profile has none of the three. |
+| `HotspotExtensions/HotspotExtension.entitlements` | `networkextension: [hotspot-provider]`, `keychain-access-groups: TEAMID.cn.wificlear.shared` | For both extensions in the hotspot-ext IPA (the value Xcode's "Hotspot Evaluation / Authentication Provider" templates use). |
 
 - **Wi-Fi name and BSSID:** the profile must include *Access WiFi Information* (`com.apple.developer.networking.wifi-info`), and the user must allow precise location. Without either, the app still starts and works; the overview says the Wi-Fi name cannot be read.
-- **Multicast:** without `com.apple.developer.networking.multicast`, SSDP discovery is refused by the system; Bonjour and the LAN sweep still run.
-- **If the app will not install or crashes at launch after signing with the system Wi-Fi file:** the profile does not allow one of those entitlements. Re-sign with `WiFiClear.entitlements`.
+- **Multicast:** without `com.apple.developer.networking.multicast`, SSDP discovery is refused by the system (errno 65 on the owner's phone); Bonjour and the LAN sweep still run.
+- **If the app will not install after signing:** the profile does not allow one of the entitlements you applied. Re-sign with `WiFiClear.entitlements`, or install the main IPA instead of the hotspot-ext one.
 - Never commit certificates, provisioning profiles or private keys to this repository.
 
-## System Wi-Fi data source (optional, unverified on devices)
+## Data sources for nearby networks and signal
 
-Nearby networks, RSSI, channel and link rate have no public iOS API. They go through a replaceable interface (`WiFiClear/Radio/RadioSource.swift`):
+None of these has a public API on iOS. They go through a replaceable interface (`WiFiClear/Radio/RadioSource.swift`), and every page says "此设备不提供" (Not provided on this device) for what is missing. No estimates, no blank screens.
 
-- `UnavailableRadioSource` (default): every page says "此设备不提供" (Not provided on this device). No estimates, no blank screens.
-- `MobileWiFiRadioSource`: at launch, on a background thread with a 6-second timeout, the app opens `/System/Library/PrivateFrameworks/MobileWiFi.framework` with `dlopen` and looks up the `WiFiManagerClient…` / `WiFiDevice…` functions with `dlsym`. No private framework is linked and no private header is included. If every step works and returns data, the pages get the same fields Android uses. Any missing symbol, refusal or timeout falls back to the default source.
-- A flag in `UserDefaults` marks a probe in progress. If the app ever stops during the probe, the next launch skips it.
-- There is no jailbreak detection bypass, sandbox escape, signature bypass or exploit; the app only calls functions the system already ships.
+### MobileWiFi (system Wi-Fi framework, unverified)
 
-In the simulator this source is always unavailable. CI therefore only shows that the fallback works and the self-check opens. **Whether a real device returns data has not been verified.** After signing, open Settings → 权限与数据来源 (Permissions and data sources):
+At launch, on a background thread with a 6-second timeout, the app opens `/System/Library/PrivateFrameworks/MobileWiFi.framework` with `dlopen` and looks up the `WiFiManagerClient…` / `WiFiDevice…` functions with `dlsym`. No private framework is linked and no private header is included. Any missing symbol, refusal or timeout falls back. A flag in `UserDefaults` skips the probe after an interrupted one. There is no jailbreak detection bypass, sandbox escape, signature bypass or exploit.
 
-- It lists the entitlements in `embedded.mobileprovision` (or says it is missing) and which of the four Wi-Fi keys the running app actually has.
-- For each source (Wi-Fi name/BSSID, scan, RSSI, channel, link rate, multicast) it shows available or not, with the system's answer.
-- "复制结果" copies a plain-text report without location or device identifiers. The Wi-Fi name and BSSID are masked.
+On the owner's phone (iOS 27.3, test build 1) all 8 symbols resolved but `WiFiManagerClientCopyDevices` returned no device, as expected without `com.apple.wifi.manager-access`. The self-check now lists each step (`dlopen`, symbols, client creation, `CopyDevices` result and device count, current record, scan) so another profile can be compared.
+
+### Hotspot extensions (`hotspot-provider`, iOS 26+)
+
+What the value is, from Apple's sources:
+- Xcode 26.3's capability catalog (`DVTPortalCachedPortalCapabilities.json`) lists `hotspot-provider` under Network Extensions as "Hotspot Provider: Provide custom authentication for Wi-Fi hotspots" (iOS, visionOS).
+- Xcode 26.3 ships "Hotspot Evaluation Provider Extension" and "Hotspot Authentication Provider Extension" templates. They are ExtensionKit extensions with `EXExtensionPointIdentifier` `com.apple.networkextension.hotspot-evaluation` / `com.apple.networkextension.hotspot-authentication`, and their only entitlement is `com.apple.developer.networking.networkextension = [hotspot-provider]`.
+- The iOS 26.2 SDK (`NetworkExtension.swiftinterface`) declares `NEHotspotManager` (`isEnabled`, `evaluationProviderBundleIdentifier`, `authenticationProviderBundleIdentifier`, `evaluatedSSIDs`, `safariDomains`, `load/save/removeFromPreferences`) and the protocols `NEHotspotEvaluationProvider` / `NEHotspotAuthenticationProvider` (`start`, `stop`, `handleCommand(NEHotspotHelperCommand)`), all iOS 26.0+.
+- `NEHotspotHelper.h` marks `registerWithOptions:queue:handler:` "Use NEHotspotManager API" (deprecated in iOS 26) and says registration needs `com.apple.developer.networking.HotspotHelper`.
+- Apple docs: [Hotspot helper](https://developer.apple.com/documentation/networkextension/hotspot-helper), [NEHotspotManager](https://developer.apple.com/documentation/networkextension/nehotspotmanager), [NEHotspotEvaluationProvider](https://developer.apple.com/documentation/networkextension/nehotspotevaluationprovider), [NEHotspotNetwork](https://developer.apple.com/documentation/networkextension/nehotspotnetwork) (`signalStrength` is 0.0–1.0), [fetchCurrent](https://developer.apple.com/documentation/networkextension/nehotspotnetwork/fetchcurrent(completionhandler:)) (fills only SSID, BSSID and security type), [TN3111](https://developer.apple.com/documentation/technotes/tn3111-ios-wifi-api-overview).
+- Apple DTS on the developer forums (not in the docs): an authentication-only hotspot helper works without `HotspotHelper`; an evaluation provider still needs it.
+
+What the app does with it:
+- The evaluation extension records `filterScanList` lists and `evaluate` networks and claims nothing: confidence none, empty filtered list.
+- The authentication extension records `authenticate` / `maintain` networks and answers "success" at once.
+- Each record holds SSID, BSSID, `signalStrength` and `isSecure`. The report goes to the app through an App Group container if the profile has one, otherwise a keychain item in `TEAMID.cn.wificlear.shared`.
+- Nothing is enabled by default. Settings → 权限与数据来源 → "启用热点扩展（实验）" saves an `NEHotspotManager` configuration with both extensions and the current SSID in `evaluatedSSIDs`. "停用热点扩展" removes it.
+- How to trigger callbacks: open Settings > Wi-Fi for a few seconds (scan list), or disconnect and rejoin the current Wi-Fi (authenticate). The page says the same.
+- Pages: a relative signal for the current network shows as "%" with the note "not dBm". A nearby list shows name, BSSID, % and security, never a channel. The Channels page says that the system gave no channels.
+
+Signing the hotspot-ext IPA: each extension is its own bundle and needs its own App ID and provisioning profile:
+- `cn.wificlear.app.ios.hotspot-evaluation` and `cn.wificlear.app.ios.hotspot-authentication`, both with Network Extensions → Hotspot Provider.
+- If the signing tool re-signs the extensions with the app's profile, iOS will refuse to install. Use the main IPA then.
+
+The extensions are compiled and packaged in CI but have never run: the simulator cannot deliver hotspot commands. Whether the system calls them with this profile is unverified until the owner tries it on the phone.
+
+### NEHotspotHelper and HotspotConfiguration
+
+`NEHotspotHelper.register` is called once at launch and only reports its result. It is expected to be false without `HotspotHelper`. If it ever registers, its `filterScanList` lists feed the same source.
+
+`NEHotspotConfigurationManager.getConfiguredSSIDs` (HotspotConfiguration) lists only networks this app configured. The self-check shows its count.
+
+### Self-check
+
+Settings → 权限与数据来源 (Permissions and data sources):
+- **Entitlements:** those in `embedded.mobileprovision` and which ones the running app actually has. That covers the five Wi-Fi keys, the two sharing keys and every `networkextension` value, one row each.
+- **Data sources**, one row each: fetchCurrent with every `NEHotspotNetwork` field as returned, MobileWiFi step by step, NEHotspotHelper, NEHotspotManager, each extension, HotspotConfiguration, scan, signal, channel, rate and multicast. The extension rows show registration, callbacks, the size of the last list and its fields.
+- **"复制结果"** copies a plain-text report without location or device identifiers. Wi-Fi names and BSSIDs are masked.
 
 ## Known limits
 
@@ -72,6 +109,8 @@ ios/
     Radio/                   RadioSource interface, MobileWiFi probe
     SelfCheck/               permissions and data sources
     Pure/                    platform-free code shared with the unit tests
+  Shared/                    hotspot report format and store (app, extensions, tests)
+  HotspotExtensions/         iOS 26 hotspot evaluation / authentication provider extensions
   iperf/                     iOS build of libs/iperf
   WiFiClearTests/            unit tests
 ```

@@ -98,6 +98,7 @@ enum Bridge {
             SelfCheck.run(state: c.state) { result in c.evaluate("window.onSelfCheck && window.onSelfCheck(\(Js.encode(result)))") }
         case "hotspotExtensions":
             let done: (String?) -> Void = { failure in
+                HotspotManagerControl.lastAction = (str(0) ?? "") + ": " + (failure ?? "ok") + " (" + ISO8601DateFormatter().string(from: Date()) + ")"
                 c.refreshHotspotState {
                     if let failure { c.error(failure) } else { c.pageMessage(str(0) == "enable" ? "ios.hotspot.enabledToast" : "ios.hotspot.disabledToast") }
                     SelfCheck.run(state: c.state) { result in c.evaluate("window.onSelfCheck && window.onSelfCheck(\(Js.encode(result)))") }

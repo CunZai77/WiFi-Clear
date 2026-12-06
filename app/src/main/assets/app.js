@@ -385,7 +385,7 @@ function hotspotSection(r){
  const h=r.hotspot||{};
  const body=!h.supported?T('ios.hotspot.unsupported'):!h.embedded?T('ios.hotspot.notInBuild'):`${T('ios.hotspot.note')}</p><p>${T('ios.hotspot.howTo')}`;
  const button=h.supported&&h.embedded?(h.enabled?`<button class="secondary" data-action="hotspot-disable">${T('ios.hotspot.disable')}</button>`:`<button class="primary" data-action="hotspot-enable">${T('ios.hotspot.enable')}</button>`):'';
- return `<h3>${T('ios.hotspot.title')}</h3><p>${body}</p>${button?`<div class="sheet-actions">${button}</div>`:''}`;
+ return `<h3>${T('ios.hotspot.title')}</h3><p>${body}</p>${button?`<div class="sheet-actions">${button}</div>`:''}${h.lastAction?`<p class="setting-tip"><code>${esc(h.lastAction)}</code></p>`:''}`;
 }
 function selfCheckText(r){
  const mask=v=>{v=String(v||'');return v?v.slice(0,1)+'***':'';},maskMac=m=>String(m||'').split(':').map((x,i)=>i<3?x:'**').join(':'),p=r.profile||{};
