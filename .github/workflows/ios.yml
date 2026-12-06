@@ -26,7 +26,13 @@ jobs:
 
       - name: Tools
         run: |
+          # The hotspot extension APIs (NEHotspotManager and its providers) need the iOS 26 SDK or later:
+          # use the newest Xcode installed on the runner.
+          ls -d /Applications/Xcode*.app
+          XCODE=$(ls -d /Applications/Xcode_*.app | grep -v -i beta | sort -V | tail -1)
+          sudo xcode-select -s "$XCODE/Contents/Developer"
           xcodebuild -version
+          xcodebuild -showsdks | grep -i ios
           brew install xcodegen
           xcodegen --version
 
@@ -37,6 +43,28 @@ jobs:
           if git ls-files --error-unmatch WiFiClear.xcodeproj/project.pbxproj >/dev/null 2>&1; then
             git diff --exit-code -- WiFiClear.xcodeproj/project.pbxproj WiFiClear.xcodeproj/xcshareddata
           fi
+
+      - name: SDK facts (hotspot extension)
+        run: |
+          # Records what the SDK says about hotspot-provider and the hotspot helper extension, for the README.
+          SDK=$(xcrun -sdk iphoneos --show-sdk-path)
+          NE="$SDK/System/Library/Frameworks/NetworkExtension.framework"
+          {
+            echo "SDK: $SDK"
+            echo "== grep hotspot-provider in SDK and Xcode"
+            grep -rIl "hotspot-provider" "$NE" "$(xcode-select -p)/../PlugIns" "$(xcode-select -p)/../SharedFrameworks" 2>/dev/null | head -20 || true
+            grep -rIoh ".\{0,200\}hotspot-provider.\{0,200\}" "$NE" 2>/dev/null | head -20 || true
+            echo "== headers"
+            ls "$NE/Headers" | grep -i hotspot || true
+            for h in "$NE"/Headers/NEHotspot*.h; do echo "---- $h"; cat "$h"; done
+            echo "== swiftinterface (hotspot)"
+            find "$NE" -name "*.swiftinterface" | head -3
+            for f in $(find "$NE" -name "arm64-apple-ios.swiftinterface" | head -1); do grep -n -i -B3 -A30 "hotspot" "$f" | head -600; done
+            echo "== Info.plist extension points"
+            grep -rIl -i "hotspot" "$SDK/System/Library" 2>/dev/null | head -40 || true
+          } > "$RUNNER_TEMP/sdk-hotspot.log" 2>&1
+          wc -l "$RUNNER_TEMP/sdk-hotspot.log"
+          grep -c "hotspot-provider" "$RUNNER_TEMP/sdk-hotspot.log" || true
 
       - name: Pick a simulator
         run: |
