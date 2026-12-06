@@ -252,10 +252,14 @@ enum BundleInventory {
             let appex = names.map { item -> JSON in
                 let url = dir.appendingPathComponent(item)
                 let info = NSDictionary(contentsOf: url.appendingPathComponent("Info.plist"))
+                let signed = CodeSignatureEntitlements.of(bundle: url)
                 return ["name": item,
                         "bundleId": info?["CFBundleIdentifier"] as? String ?? "",
                         "provision": fm.fileExists(atPath: url.appendingPathComponent("embedded.mobileprovision").path),
-                        "codeSignature": fm.fileExists(atPath: url.appendingPathComponent("_CodeSignature").path)]
+                        "codeSignature": fm.fileExists(atPath: url.appendingPathComponent("_CodeSignature").path),
+                        // Entitlement keys the executable was really signed with, read from its own code signature.
+                        "signedStatus": signed.status,
+                        "signedKeys": (signed.entitlements ?? [:]).keys.sorted()]
             }
             return ["name": name, "exists": exists, "appex": appex]
         }
@@ -287,6 +291,26 @@ enum HotspotDiagnosis {
     static func ago(_ ms: Double?) -> String {
         guard let ms else { return "never" }
         return ISO8601DateFormatter().string(from: Date(timeIntervalSince1970: ms / 1000))
+    }
+
+    /// Entitlements an extension's executable was signed with, read from its code signature (no need for it to run).
+    static func fileEntitlements(kindSuffix: String) -> HotspotEntitlementSet? {
+        let dir = Bundle.main.bundleURL.appendingPathComponent("Extensions")
+        let items = (try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)) ?? []
+        for url in items where url.pathExtension == "appex" {
+            let info = NSDictionary(contentsOf: url.appendingPathComponent("Info.plist"))
+            guard (info?["CFBundleIdentifier"] as? String)?.hasSuffix(kindSuffix) == true,
+                  let e = CodeSignatureEntitlements.of(bundle: url).entitlements else { continue }
+            return set(from: e)
+        }
+        return nil
+    }
+
+    static func set(from e: [String: Any]) -> HotspotEntitlementSet {
+        func list(_ key: String) -> [String] { ((e[key] as? [String]) ?? (e[key] as? String).map { [$0] } ?? []).sorted() }
+        return HotspotEntitlementSet(readable: true, appGroups: list(HotspotEntitlementSet.appGroupsKey),
+                                     keychainGroups: list(HotspotEntitlementSet.keychainGroupsKey),
+                                     networkExtension: list(HotspotEntitlementSet.networkExtensionKey))
     }
 
     /// Entitlements in an extension's embedded.mobileprovision (what its profile allows, before signing).
@@ -414,6 +438,8 @@ enum HotspotDiagnosis {
         var ent: JSON = [:]
         ent["app"] = describe(app)
         ent["evaluation"] = describe(report?.evaluationRecord?.entitlements)
+        ent["evaluationFile"] = describe(fileEntitlements(kindSuffix: HotspotManagerControl.evaluationSuffix))
+        ent["authenticationFile"] = describe(fileEntitlements(kindSuffix: HotspotManagerControl.authenticationSuffix))
         ent["evaluationProfile"] = describe(profileEntitlements(kindSuffix: HotspotManagerControl.evaluationSuffix))
         ent["authentication"] = describe(report?.authenticationRecord?.entitlements)
         ent["authenticationProfile"] = describe(profileEntitlements(kindSuffix: HotspotManagerControl.authenticationSuffix))

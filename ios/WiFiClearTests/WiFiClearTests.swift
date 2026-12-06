@@ -211,4 +211,29 @@ final class WiFiClearTests: XCTestCase {
         XCTAssertEqual(HotspotSignal.unpack(s).seconds, 1_765_000_000)
         XCTAssertEqual(HotspotSignal.unpack(0).count, 0)
     }
+
+    // Entitlements read from a Mach-O code signature: thin arm64 file, then the same inside a fat wrapper.
+    func testEntitlementsComeFromTheCodeSignature() throws {
+        func le(_ v: UInt32) -> [UInt8] { withUnsafeBytes(of: v.littleEndian, Array.init) }
+        func be(_ v: UInt32) -> [UInt8] { withUnsafeBytes(of: v.bigEndian, Array.init) }
+        let xml = Array(#"<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>com.apple.developer.networking.networkextension</key><array><string>hotspot-provider</string></array></dict></plist>"#.utf8)
+        let entBlob = be(0xFADE_7171) + be(UInt32(8 + xml.count)) + xml
+        let superBlob = be(0xFADE_0CC0) + be(UInt32(12 + 8 + entBlob.count)) + be(1) + be(5) + be(20) + entBlob
+        let sigOffset: UInt32 = 32 + 16
+        var thin = le(0xFEED_FACF) + le(0x0100_000C) + le(0) + le(2) + le(1) + le(16) + le(0) + le(0) // mach_header_64
+        thin += le(0x1D) + le(16) + le(sigOffset) + le(UInt32(superBlob.count))                         // LC_CODE_SIGNATURE
+        thin += superBlob
+        func dict(_ r: CodeSignatureEntitlements.Result) throws -> [String: Any] {
+            guard case .entitlements(let data) = r else { XCTFail("\(r)"); return [:] }
+            return try XCTUnwrap(PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
+        }
+        XCTAssertEqual(try dict(CodeSignatureEntitlements.read(Data(thin)))["com.apple.developer.networking.networkextension"] as? [String], ["hotspot-provider"])
+        let fat = be(0xCAFE_BABE) + be(1) + be(0x0100_000C) + be(0) + be(4096) + be(UInt32(thin.count)) + be(12)
+        let padded = fat + [UInt8](repeating: 0, count: 4096 - fat.count) + thin
+        XCTAssertEqual(try dict(CodeSignatureEntitlements.read(Data(padded)))["com.apple.developer.networking.networkextension"] as? [String], ["hotspot-provider"])
+        // No LC_CODE_SIGNATURE: unsigned. Not Mach-O at all: notMachO.
+        let unsigned = le(0xFEED_FACF) + le(0x0100_000C) + le(0) + le(2) + le(0) + le(0) + le(0) + le(0)
+        XCTAssertEqual(CodeSignatureEntitlements.read(Data(unsigned)), .unsigned)
+        XCTAssertEqual(CodeSignatureEntitlements.read(Data("hello".utf8)), .notMachO)
+    }
 }

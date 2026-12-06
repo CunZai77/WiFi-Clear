@@ -399,7 +399,7 @@ function hotspotCard(r){
 // What the app and each extension were really signed with (group names masked), next to the extension profiles.
 function hotspotEntitlements(r){
  const e=r.hotspot?.entitlements;if(!e)return '';
- const cols=[['App',e.app],['evaluation · signed',e.evaluation],['evaluation · profile',e.evaluationProfile],['authentication · signed',e.authentication],['authentication · profile',e.authenticationProfile]];
+ const cols=[['App',e.app],['evaluation · file signature',e.evaluationFile],['evaluation · reported',e.evaluation],['evaluation · profile',e.evaluationProfile],['authentication · file signature',e.authenticationFile],['authentication · reported',e.authentication],['authentication · profile',e.authenticationProfile]];
  const cell=(v,k)=>v&&Object.keys(v).length?((v[k]||[]).length?(v[k]||[]).map(esc).join(', '):'—'):T('ios.hotspot.entNone');
  const rows=[['application-groups','appGroups'],['keychain-access-groups','keychainGroups'],['networkextension','networkExtension']];
  return `<h3>${T('ios.hotspot.entTitle')}</h3>${rows.map(([name,k])=>`<div class="setting-row"><div><h3><code>${name}</code></h3><ul class="self-check-list">${cols.map(([c,v])=>`<li>${esc(c)}: ${cell(v,k)}</li>`).join('')}</ul></div></div>`).join('')}`;
@@ -407,7 +407,7 @@ function hotspotEntitlements(r){
 function hotspotEntitlementLines(r){
  const e=r.hotspot?.entitlements;if(!e)return [];
  const fmt=v=>v&&Object.keys(v).length?['appGroups','keychainGroups','networkExtension'].map(k=>k+'=['+(v[k]||[]).join(',')+']').join(' '):'not reported';
- return [['app',e.app],['evaluation signed',e.evaluation],['evaluation profile',e.evaluationProfile],['authentication signed',e.authentication],['authentication profile',e.authenticationProfile]].map(([n,v])=>'entitlements '+n+': '+fmt(v));
+ return [['app',e.app],['evaluation file signature',e.evaluationFile],['evaluation reported',e.evaluation],['evaluation profile',e.evaluationProfile],['authentication file signature',e.authenticationFile],['authentication reported',e.authentication],['authentication profile',e.authenticationProfile]].map(([n,v])=>'entitlements '+n+': '+fmt(v));
 }
 function selfCheckView(r){
  if(!r)return `<div id="self-check"><h2>${T('ios.selfCheck.title')}</h2><p>${T('ios.selfCheck.intro')}</p><p>${T('ios.selfCheck.running')}</p></div>`;
@@ -431,7 +431,7 @@ function buildVariantName(v){return v==='with-extensions'?T('ios.build.with'):v=
 function bundleSection(r){
  const b=r.build||{},flag=v=>v?T('ios.selfCheck.yes'):T('ios.selfCheck.no');
  const head=`<div class="setting-row"><div><h3>${T('ios.build.variant')}: ${esc(buildVariantName(b.variant))}</h3><p>${esc((b.version||'')+' ('+(b.build||'?')+')')} · <code>${esc(b.commit||'—')}</code></p>${signingHint(r)?`<p><b>${signingHint(r)}</b></p>`:''}</div></div>`;
- const dirs=(r.bundle||[]).map(d=>`<div class="setting-row"><div><h3><code>${esc(d.name)}/</code> · ${d.exists?T('ios.build.folderPresent'):T('ios.build.folderMissing')}</h3>${d.exists?((d.appex||[]).length?`<ul class="self-check-list">${d.appex.map(x=>`<li><code>${esc(x.name)}</code> · <code>${esc(x.bundleId||'?')}</code><br>embedded.mobileprovision: ${flag(x.provision)} · _CodeSignature: ${flag(x.codeSignature)}</li>`).join('')}</ul>`:`<p>${T('ios.build.noAppex')}</p>`):''}</div></div>`).join('');
+ const dirs=(r.bundle||[]).map(d=>`<div class="setting-row"><div><h3><code>${esc(d.name)}/</code> · ${d.exists?T('ios.build.folderPresent'):T('ios.build.folderMissing')}</h3>${d.exists?((d.appex||[]).length?`<ul class="self-check-list">${d.appex.map(x=>`<li><code>${esc(x.name)}</code> · <code>${esc(x.bundleId||'?')}</code><br>embedded.mobileprovision: ${flag(x.provision)} · _CodeSignature: ${flag(x.codeSignature)}<br>${esc(x.signedStatus||'')}${(x.signedKeys||[]).length?': <code>'+x.signedKeys.map(esc).join(', ')+'</code>':''}</li>`).join('')}</ul>`:`<p>${T('ios.build.noAppex')}</p>`):''}</div></div>`).join('');
  return `<h3>${T('ios.build.title')}</h3>${head}${dirs}`;
 }
 // Short report for chat: time, system, build, the key entitlements, one line per data source, hotspot state.
@@ -447,7 +447,7 @@ function selfCheckText(r){
   'signing: '+({extensionsMissing:'extensions not in the package (removed by the signing tool)',extensionsNoProfile:'extensions present but without embedded.mobileprovision (the signing tool gave Extensions/ no profiles: no app group, no hotspot-provider)',extensionsUnverified:'extensions have profiles; signed entitlements not verified yet (no extension has run and reported)',ok:'ok'}[h.verdict]||h.verdict||'-'),
   ...['auth-only','evaluation','disable'].map(k=>'last tap '+k+': '+((h.lastActions||{})[k]||T('ios.hotspot.neverTapped'))),
   'hotspot signals: '+Object.entries(h.signals||{}).map(([k,v])=>k+'='+v.count+(v.last?'@'+v.last:'')).join(', '),...hotspotEntitlementLines(r));
- for(const d of r.bundle||[])lines.push(d.name+'/: '+(d.exists?(d.appex||[]).map(x=>x.name+' '+x.bundleId+' mobileprovision='+(x.provision?1:0)+' _CodeSignature='+(x.codeSignature?1:0)).join('; ')||'no .appex':'missing'));
+ for(const d of r.bundle||[])lines.push(d.name+'/: '+(d.exists?(d.appex||[]).map(x=>x.name+' '+x.bundleId+' mobileprovision='+(x.provision?1:0)+' _CodeSignature='+(x.codeSignature?1:0)+' '+(x.signedStatus||'')+((x.signedKeys||[]).length?' ['+x.signedKeys.join(', ')+']':'')).join('; ')||'no .appex':'missing'));
  return lines.join('\n');
 }
 function toast(s){$('#toast').textContent=s;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),3500);}

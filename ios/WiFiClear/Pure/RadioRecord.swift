@@ -130,3 +130,83 @@ enum Provision {
         return "(set)"
     }
 }
+
+/// Reads the entitlements a Mach-O executable was signed with, straight from its code signature
+/// (LC_CODE_SIGNATURE → SuperBlob → entitlements blob, slot 5, an XML property list). Read-only, used only on files
+/// inside this app's own bundle, so the self-check can show what a signing tool gave each extension without the
+/// extension having to run.
+enum CodeSignatureEntitlements {
+    enum Result: Equatable {
+        case notMachO
+        case unsigned            // no LC_CODE_SIGNATURE
+        case noEntitlements      // signed, but no entitlements blob
+        case unreadable(String)
+        case entitlements(Data)  // the XML property list
+    }
+
+    private static func be32(_ d: Data, _ o: Int) -> UInt32? {
+        guard o >= 0, o + 4 <= d.count else { return nil }
+        let s = d.startIndex + o
+        return UInt32(d[s]) << 24 | UInt32(d[s + 1]) << 16 | UInt32(d[s + 2]) << 8 | UInt32(d[s + 3])
+    }
+    private static func le32(_ d: Data, _ o: Int) -> UInt32? { be32(d, o).map { $0.byteSwapped } }
+
+    static func read(_ file: Data) -> Result {
+        guard let magic = be32(file, 0) else { return .notMachO }
+        var slice = 0
+        if magic == 0xCAFE_BABE { // fat: prefer arm64, else the first slice
+            guard let n = be32(file, 4), n > 0, n < 16 else { return .unreadable("fat header") }
+            var chosen: Int?
+            for i in 0..<Int(n) {
+                let base = 8 + i * 20
+                guard let cpu = be32(file, base), let off = be32(file, base + 8) else { return .unreadable("fat arch") }
+                if chosen == nil || cpu == 0x0100_000C { chosen = Int(off) }
+                if cpu == 0x0100_000C { break }
+            }
+            slice = chosen ?? 0
+        }
+        guard le32(file, slice) == 0xFEED_FACF else { return .notMachO }
+        guard let ncmds = le32(file, slice + 16) else { return .unreadable("header") }
+        var at = slice + 32
+        for _ in 0..<min(Int(ncmds), 4096) {
+            guard let cmd = le32(file, at), let size = le32(file, at + 4), size >= 8 else { return .unreadable("load commands") }
+            if cmd == 0x1D { // LC_CODE_SIGNATURE
+                guard let off = le32(file, at + 8) else { return .unreadable("LC_CODE_SIGNATURE") }
+                return superBlob(file, slice + Int(off))
+            }
+            at += Int(size)
+        }
+        return .unsigned
+    }
+
+    private static func superBlob(_ d: Data, _ base: Int) -> Result {
+        guard be32(d, base) == 0xFADE_0CC0, let count = be32(d, base + 8), count < 64 else { return .unreadable("SuperBlob") }
+        for i in 0..<Int(count) {
+            guard let type = be32(d, base + 12 + i * 8), let off = be32(d, base + 16 + i * 8) else { return .unreadable("blob index") }
+            guard type == 5 else { continue } // CSSLOT_ENTITLEMENTS
+            let blob = base + Int(off)
+            guard be32(d, blob) == 0xFADE_7171, let length = be32(d, blob + 4), length >= 8, blob + Int(length) <= d.count else {
+                return .unreadable("entitlements blob")
+            }
+            let s = d.startIndex + blob + 8
+            return .entitlements(d.subdata(in: s..<(s + Int(length) - 8)))
+        }
+        return .noEntitlements
+    }
+
+    /// Entitlements of the executable of a bundle (.app / .appex) as a dictionary, or why there are none.
+    static func of(bundle url: URL) -> (entitlements: [String: Any]?, status: String) {
+        let info = NSDictionary(contentsOf: url.appendingPathComponent("Info.plist"))
+        guard let name = info?["CFBundleExecutable"] as? String,
+              let data = try? Data(contentsOf: url.appendingPathComponent(name), options: .alwaysMapped) else { return (nil, "executable not readable") }
+        switch read(data) {
+        case .notMachO: return (nil, "not a Mach-O file")
+        case .unsigned: return (nil, "not signed")
+        case .noEntitlements: return ([:], "signed without entitlements")
+        case .unreadable(let why): return (nil, "signature unreadable (\(why))")
+        case .entitlements(let xml):
+            guard let dict = (try? PropertyListSerialization.propertyList(from: xml, format: nil)) as? [String: Any] else { return (nil, "entitlements unreadable") }
+            return (dict, "signed with \(dict.count) entitlements")
+        }
+    }
+}

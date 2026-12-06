@@ -83,6 +83,11 @@ For the hotspot-ext IPA. The main IPA has no extensions and needs only the app's
 Signing tools differ in whether they handle `Extensions/`:
 - [fastlane's `resign.sh`](https://github.com/fastlane/fastlane/blob/master/sigh/lib/assets/resign.sh) (checked at commit 7600ee9, 2026-11-30) re-signs every nested `*.app` / `*.appex` at any depth, `Extensions/` included, before the app. It stops with an error if a nested bundle has no profile. Pass one profile per bundle ID: `-p cn.wificlear.app.ios=app.mobileprovision -p cn.wificlear.app.ios.hotspot-authentication=auth.mobileprovision -p cn.wificlear.app.ios.hotspot-evaluation=eval.mobileprovision` (via `fastlane sigh resign` or the script).
 - A tool that only assigns profiles under `PlugIns/` will produce exactly what test build 4 showed.
+- **One-tap signing apps on the phone.** These pick one certificate and change one bundle ID, with no place to choose a profile per extension. They sign the whole package with a single profile.
+  - On the owner's phone (test build 4) such a tool signed both `.appex` (they have `_CodeSignature`) but embedded no profile in them.
+  - Which entitlements it gave them is now visible without the extensions running: the self-check reads each `.appex` executable's code signature (LC_CODE_SIGNATURE → entitlements blob, read-only, own bundle only) and lists the keys. The entitlement table has a "file signature" column for each extension.
+  - Whether a single wildcard profile embedded in each `.appex` would make the system accept them: no source found. TN3125 only says each piece of code must be authorized by a profile and the profile must allow the bundle ID and every entitlement.
+  - What these tools do with `Extensions/` cannot be changed from this side. If the next self-check shows the extensions signed without `networkextension` or without a profile, use a signing path that takes one profile per bundle ID (for example fastlane on a Mac, above).
 
 **Why the extensions stay in `Extensions/`:**
 - Apple's bundle layout table lists `PlugIns/` for iOS app extensions ([Placing content in a bundle](https://developer.apple.com/documentation/bundleresources/placing-content-in-a-bundle)).
