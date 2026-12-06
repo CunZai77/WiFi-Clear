@@ -128,6 +128,14 @@ What the app does with it (test build 4; mechanism and sources in [COVERAGE.md](
 - The app reads all of its own groups and keeps the newest record. No group name from the project is used: `TEAMID.*` becomes `TEAMID.cn.wificlear.shared`.
 - Pages: a relative signal for the current network shows as "%" with the note "not dBm". The Channels page says that the system gave no channels.
 
+Test build 6:
+- **C, both extensions with the current SSID listed:** the configuration test build 3 saved. Each experiment shows whether its last save succeeded.
+- Saving is a transaction: if `saveToPreferences` fails, the previous values are put back and the configuration is loaded again, so the self-check only shows what the system saved. This app's notes (mode, entries it added to `evaluatedSSIDs`) change only after a successful save; the mode shown is derived from the saved values.
+- **配置矩阵 / configuration matrix:** one tap tries a–g below with `saveToPreferences`, records "saved" (with the values read back) or the full error (domain, code, userInfo, underlying errors), then restores the configuration from before the tap (or removes it if there was none). The lines go into the copied report. a auth only, list empty; b auth only, current SSID listed (A); c both, list empty (B); d both, current SSID listed (C); e evaluation only, list empty; f as b with `isEnabled=false`; g as d with `safariDomains=[apple.com]`.
+- Why A fails with `configurationInvalid` (`NEHotspotManager.Error` 2) is not documented: the docs, the iOS 26 SDK header and swiftinterface give the three error cases with no conditions. The matrix is the evidence.
+- Counts are attributed to the saved mode in effect (a note is taken whenever it changes), and the report says per event whether it happened since the last Wi-Fi reconnect (NWPathMonitor and BSSID changes seen by the app, or en0's `ifi_lastchange`).
+- Signing: the self-check tells apart "signed with entitlements (hotspot-provider in the signature) but no embedded profile" from "no profile and no such entitlement", and condenses each extension's signed keys into one line: app group count, keychain group count, hotspot-provider yes/no, application-identifier match / wildcard / mismatch against the bundle ID (never printed), total keys.
+
 Signing the hotspot-ext IPA: each extension is its own bundle and needs its own App ID and provisioning profile:
 - `cn.wificlear.app.ios.hotspot-evaluation` and `cn.wificlear.app.ios.hotspot-authentication`, both with Network Extensions → Hotspot Provider.
 - If the signing tool re-signs the extensions with the app's profile, iOS will refuse to install. Use the main IPA then.

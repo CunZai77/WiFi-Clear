@@ -381,7 +381,7 @@ window.onAppForeground=()=>{if(native&&window.Android.selfCheck&&(selfCheckResul
 // each with what it triggers and its own last result, and what to do after switching one on.
 // The experiments can always be started: a signing hint is shown above them, never a block, because a missing
 // embedded profile does not prove the system will refuse the extensions.
-const SIGNING_HINTS={extensionsMissing:'ios.build.signingMissing',extensionsNoProfile:'ios.build.signingNoProfile',extensionsUnverified:'ios.build.signingUnverified'};
+const SIGNING_HINTS={extensionsMissing:'ios.build.signingMissing',extensionsSignedNoProfile:'ios.build.signingSignedNoProfile',extensionsNoProfile:'ios.build.signingNoProfile',extensionsUnverified:'ios.build.signingUnverified'};
 function signingHint(r){const k=SIGNING_HINTS[r.hotspot?.verdict];return k?T(k):'';}
 function hotspotCard(r){
  const h=r.hotspot||{};
@@ -390,11 +390,14 @@ function hotspotCard(r){
  const results=h.lastActions||{},mode=h.enabled?h.mode:'off';
  const exp=(id,title,body,button,primary)=>{
   const active=mode===id,busy=hotspotBusy===id,res=String(results[id]||''),failed=res&&!/^(ok|tapped)/.test(res);
-  return `<div class="hotspot-exp${active?' active':''}"><h4>${T(title)}${active?` · ${T('ios.hotspot.active')}`:''}</h4><p>${T(body)}</p>${active?'':`<div class="sheet-actions"><button class="${primary?'primary':'secondary'}" data-action="hotspot-mode" data-mode="${id}" ${hotspotBusy?'disabled':''}>${busy?T('ios.hotspot.enabling'):T(button)}</button></div>`}${res?`<p class="setting-tip">${failed?T('ios.hotspot.enableFailed'):T('ios.hotspot.lastResult')} <code>${esc(res)}</code></p>`:''}</div>`;
+  const save=!res?T('ios.hotspot.neverTapped'):/^ok/.test(res)?T('ios.hotspot.saveOk'):/^tapped/.test(res)?T('ios.hotspot.saveWaiting'):T('ios.hotspot.saveFailed');
+  return `<div class="hotspot-exp${active?' active':''}"><h4>${T(title)}${active?` · ${T('ios.hotspot.active')}`:''}</h4><p>${T(body)}</p><p class="setting-tip">${T('ios.hotspot.lastSave')} <b>${save}</b></p>${active?'':`<div class="sheet-actions"><button class="${primary?'primary':'secondary'}" data-action="hotspot-mode" data-mode="${id}" ${hotspotBusy?'disabled':''}>${busy?T('ios.hotspot.enabling'):T(button)}</button></div>`}${res?`<p class="setting-tip">${failed?T('ios.hotspot.enableFailed'):T('ios.hotspot.lastResult')} <code>${esc(res)}</code></p>`:''}</div>`;
  };
- const steps=mode==='auth-only'?T('ios.hotspot.stepsAuth'):mode==='evaluation'?T('ios.hotspot.stepsEval'):'';
+ const steps=mode==='auth-only'||mode==='both-listed'?T('ios.hotspot.stepsAuth'):mode==='evaluation'?T('ios.hotspot.stepsEval'):'';
+ const mres=String(results.matrix||''),mlines=h.matrix||[];
+ const matrix=`<div class="hotspot-exp"><h4>${T('ios.hotspot.matrixTitle')}</h4><p>${T('ios.hotspot.matrixBody')}</p><div class="sheet-actions"><button class="secondary" data-action="hotspot-mode" data-mode="matrix" ${hotspotBusy?'disabled':''}>${hotspotBusy==='matrix'?T('ios.hotspot.matrixRunning'):T('ios.hotspot.matrixButton')}</button></div>${mlines.length?`<ul class="self-check-list">${mlines.map(l=>`<li><code>${esc(l)}</code></li>`).join('')}</ul>`:''}${mres&&!/^ok/.test(mres)?`<p class="setting-tip"><code>${esc(mres)}</code></p>`:''}</div>`;
  const list=h.enabled||h.evaluatedSSIDs?`<p class="setting-tip">${T('ios.hotspot.listInfo',{count:h.evaluatedSSIDs||0,value:h.evaluatedSSIDsOurs||0})}${h.migration&&h.migration!=='none'?'<br>'+esc(h.migration):''}</p>`:'';
- return `<div class="self-check-card" id="hotspot-card"><h3>${h.enabled?T('ios.hotspot.enabledTitle'):T('ios.hotspot.cardTitle')}</h3>${steps?`<p><b>${steps}</b></p>`:`<p>${T('ios.hotspot.cardBody')}</p>`}${hint?`<p class="setting-tip"><b>${hint}</b> ${T('ios.hotspot.tryAnyway')}</p>`:''}${exp('auth-only','ios.hotspot.expAuthTitle','ios.hotspot.expAuthBody','ios.hotspot.expAuthButton',true)}${exp('evaluation','ios.hotspot.expEvalTitle','ios.hotspot.expEvalBody','ios.hotspot.expEvalButton',false)}${list}<div class="sheet-actions">${h.enabled?`<button class="secondary" data-action="hotspot-mode" data-mode="disable" ${hotspotBusy?'disabled':''}>${T('ios.hotspot.disable')}</button>`:''}<button class="secondary" data-action="hotspot-mode" data-mode="reset" ${hotspotBusy?'disabled':''}>${T('ios.hotspot.resetCounters')}</button></div>${results.disable?`<p class="setting-tip">${T('ios.hotspot.disable')}: <code>${esc(results.disable)}</code></p>`:''}</div>`;
+ return `<div class="self-check-card" id="hotspot-card"><h3>${h.enabled?T('ios.hotspot.enabledTitle'):T('ios.hotspot.cardTitle')}</h3>${steps?`<p><b>${steps}</b></p>`:`<p>${T('ios.hotspot.cardBody')}</p>`}${hint?`<p class="setting-tip"><b>${hint}</b> ${T('ios.hotspot.tryAnyway')}</p>`:''}${exp('auth-only','ios.hotspot.expAuthTitle','ios.hotspot.expAuthBody','ios.hotspot.expAuthButton',true)}${exp('evaluation','ios.hotspot.expEvalTitle','ios.hotspot.expEvalBody','ios.hotspot.expEvalButton',false)}${exp('both-listed','ios.hotspot.expBothTitle','ios.hotspot.expBothBody','ios.hotspot.expBothButton',false)}${list}${matrix}<div class="sheet-actions">${h.enabled?`<button class="secondary" data-action="hotspot-mode" data-mode="disable" ${hotspotBusy?'disabled':''}>${T('ios.hotspot.disable')}</button>`:''}<button class="secondary" data-action="hotspot-mode" data-mode="reset" ${hotspotBusy?'disabled':''}>${T('ios.hotspot.resetCounters')}</button></div>${results.disable?`<p class="setting-tip">${T('ios.hotspot.disable')}: <code>${esc(results.disable)}</code></p>`:''}</div>`;
 }
 // What the app and each extension were really signed with (group names masked), next to the extension profiles.
 function hotspotEntitlements(r){
@@ -431,7 +434,7 @@ function buildVariantName(v){return v==='with-extensions'?T('ios.build.with'):v=
 function bundleSection(r){
  const b=r.build||{},flag=v=>v?T('ios.selfCheck.yes'):T('ios.selfCheck.no');
  const head=`<div class="setting-row"><div><h3>${T('ios.build.variant')}: ${esc(buildVariantName(b.variant))}</h3><p>${esc((b.version||'')+' ('+(b.build||'?')+')')} · <code>${esc(b.commit||'—')}</code></p>${signingHint(r)?`<p><b>${signingHint(r)}</b></p>`:''}</div></div>`;
- const dirs=(r.bundle||[]).map(d=>`<div class="setting-row"><div><h3><code>${esc(d.name)}/</code> · ${d.exists?T('ios.build.folderPresent'):T('ios.build.folderMissing')}</h3>${d.exists?((d.appex||[]).length?`<ul class="self-check-list">${d.appex.map(x=>`<li><code>${esc(x.name)}</code> · <code>${esc(x.bundleId||'?')}</code><br>embedded.mobileprovision: ${flag(x.provision)} · _CodeSignature: ${flag(x.codeSignature)}<br>${esc(x.signedStatus||'')}${(x.signedKeys||[]).length?': <code>'+x.signedKeys.map(esc).join(', ')+'</code>':''}</li>`).join('')}</ul>`:`<p>${T('ios.build.noAppex')}</p>`):''}</div></div>`).join('');
+ const dirs=(r.bundle||[]).map(d=>`<div class="setting-row"><div><h3><code>${esc(d.name)}/</code> · ${d.exists?T('ios.build.folderPresent'):T('ios.build.folderMissing')}</h3>${d.exists?((d.appex||[]).length?`<ul class="self-check-list">${d.appex.map(x=>`<li><code>${esc(x.name)}</code> · <code>${esc(x.bundleId||'?')}</code><br>embedded.mobileprovision: ${flag(x.provision)} · _CodeSignature: ${flag(x.codeSignature)}<br>${esc(x.signedStatus||'')}${x.signedSummary?': <code>'+esc(x.signedSummary)+'</code>':''}</li>`).join('')}</ul>`:`<p>${T('ios.build.noAppex')}</p>`):''}</div></div>`).join('');
  return `<h3>${T('ios.build.title')}</h3>${head}${dirs}`;
 }
 // Short report for chat: time, system, build, the key entitlements, one line per data source, hotspot state.
@@ -444,10 +447,13 @@ function selfCheckText(r){
  lines.push('');
  for(const s of r.sources||[])lines.push(s.id+': '+(s.available?'available':'unavailable')+' - '+(s.detail||'')+(s.ssid?' ['+mask(s.ssid)+' / '+maskMac(s.bssid)+']':''));
  lines.push('','hotspot: supported='+!!h.supported+', embedded='+!!h.embedded+', enabled='+!!h.enabled+', mode='+(h.mode||'off')+', evaluatedSSIDs='+(h.evaluatedSSIDs||0)+' (ours '+(h.evaluatedSSIDsOurs||0)+'), cleanup='+(h.migration||'none')+', verdict='+(h.verdict||''),
-  'signing: '+({extensionsMissing:'extensions not in the package (removed by the signing tool)',extensionsNoProfile:'extensions present but without embedded.mobileprovision (the signing tool gave Extensions/ no profiles: no app group, no hotspot-provider)',extensionsUnverified:'extensions have profiles; signed entitlements not verified yet (no extension has run and reported)',ok:'ok'}[h.verdict]||h.verdict||'-'),
-  ...['auth-only','evaluation','disable'].map(k=>'last tap '+k+': '+((h.lastActions||{})[k]||T('ios.hotspot.neverTapped'))),
+  'signing: '+({extensionsMissing:'extensions not in the package (removed by the signing tool)',extensionsSignedNoProfile:'extensions signed with entitlements (hotspot-provider in their signature) but without an embedded profile',extensionsNoProfile:'extensions without embedded.mobileprovision, and their signature lacks hotspot-provider',extensionsUnverified:'extensions have profiles; signed entitlements not verified yet (no extension has run and reported)',ok:'ok'}[h.verdict]||h.verdict||'-'),
+  ...['auth-only','evaluation','both-listed','disable','matrix'].map(k=>'last tap '+k+': '+((h.lastActions||{})[k]||T('ios.hotspot.neverTapped'))),
+  ...(h.matrix||[]).map(l=>'matrix '+l),
+  ...(h.perMode||[]).map(p=>'counts while '+p.mode+' (since '+p.since+'): '+p.counts),
+  'last Wi-Fi reconnect: '+((h.sinceReconnect||{}).reconnect||'none seen'),...((h.sinceReconnect||{}).events||[]).map(e=>'  '+e),
   'hotspot signals: '+Object.entries(h.signals||{}).map(([k,v])=>k+'='+v.count+(v.last?'@'+v.last:'')).join(', '),...hotspotEntitlementLines(r));
- for(const d of r.bundle||[])lines.push(d.name+'/: '+(d.exists?(d.appex||[]).map(x=>x.name+' '+x.bundleId+' mobileprovision='+(x.provision?1:0)+' _CodeSignature='+(x.codeSignature?1:0)+' '+(x.signedStatus||'')+((x.signedKeys||[]).length?' ['+x.signedKeys.join(', ')+']':'')).join('; ')||'no .appex':'missing'));
+ for(const d of r.bundle||[])lines.push(d.name+'/: '+(d.exists?(d.appex||[]).map(x=>x.name+' '+x.bundleId+' mobileprovision='+(x.provision?1:0)+' _CodeSignature='+(x.codeSignature?1:0)+' '+(x.signedStatus||'')+(x.signedSummary?' ('+x.signedSummary+')':'')).join('; ')||'no .appex':'missing'));
  return lines.join('\n');
 }
 function toast(s){$('#toast').textContent=s;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),3500);}

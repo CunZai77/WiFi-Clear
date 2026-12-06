@@ -97,10 +97,11 @@ enum Bridge {
         case "selfCheck":
             SelfCheck.run(state: c.state) { result in c.evaluate("window.onSelfCheck && window.onSelfCheck(\(Js.encode(result)))") }
         case "hotspotExtensions":
-            // "auth-only" / "evaluation": one experiment each (HotspotMode); "disable"; "reset": zero the counters.
+            // "auth-only" / "evaluation" / "both-listed": one experiment each (HotspotMode); "disable"; "matrix":
+            // try each configuration and restore; "reset": zero the counters.
             let action = str(0) ?? ""
             if action == "reset" {
-                HotspotSignal.reset()
+                HotspotManagerControl.resetCounters(mode: HotspotManagerControl.segments.last?.mode ?? "unknown")
                 SelfCheck.run(state: c.state) { result in c.evaluate("window.onSelfCheck && window.onSelfCheck(\(Js.encode(result)))") }
                 return
             }
@@ -108,12 +109,15 @@ enum Bridge {
             let done: (String?) -> Void = { failure in
                 HotspotManagerControl.lastActions[action] = (failure ?? "ok") + " (" + ISO8601DateFormatter().string(from: Date()) + ")"
                 c.refreshHotspotState {
-                    if let failure { c.error(failure) } else { c.pageMessage(action == "disable" ? "ios.hotspot.disabledToast" : "ios.hotspot.enabledToast") }
+                    if let failure { c.error(failure) } else {
+                        c.pageMessage(action == "disable" ? "ios.hotspot.disabledToast" : action == "matrix" ? "ios.hotspot.matrixDone" : "ios.hotspot.enabledToast")
+                    }
                     SelfCheck.run(state: c.state) { result in c.evaluate("window.onSelfCheck && window.onSelfCheck(\(Js.encode(result)))") }
                 }
             }
             if let mode = HotspotMode(rawValue: action) { HotspotManagerControl.enable(mode, currentSSID: c.state.identity?.ssid, completion: done) }
             else if action == "disable" { HotspotManagerControl.disable(completion: done) }
+            else if action == "matrix" { HotspotManagerControl.runMatrix(currentSSID: c.state.identity?.ssid, completion: done) }
         case "copyText":
             if let text = str(0), text.count <= 200_000 { UIPasteboard.general.string = text }
         default:

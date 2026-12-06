@@ -48,7 +48,9 @@ final class HotspotHelperProbe {
     }
 
     static func record(_ n: NEHotspotNetwork) -> HotspotNetworkRecord {
-        HotspotNetworkRecord(ssid: n.ssid, bssid: n.bssid, signal: n.signalStrength.isFinite ? n.signalStrength : nil, secure: n.isSecure)
+        HotspotNetworkRecord(ssid: n.ssid, bssid: n.bssid, signal: n.signalStrength.isFinite ? n.signalStrength : nil, secure: n.isSecure,
+                             autoJoined: n.didAutoJoin, justJoined: n.didJustJoin, chosenHelper: n.isChosenHelper,
+                             securityType: n.securityType.rawValue)
     }
 
     static func name(_ type: NEHotspotHelperCommandType) -> String {
@@ -113,8 +115,40 @@ enum HotspotManagerControl {
         set { UserDefaults.standard.set(newValue, forKey: modeKey) }
     }
 
-    /// Current configuration for the self-check. Also cleans up a test build 2/3 configuration that put the current
-    /// SSID into evaluatedSSIDs (see HotspotSSIDPlan.migrateLegacy) and saves it again.
+    /// Count notes per saved mode (see HotspotCountSegment); the newest last.
+    private static let segmentsKey = "hotspot.countSegments"
+    static var segments: [HotspotCountSegment] {
+        get { (UserDefaults.standard.data(forKey: segmentsKey)).flatMap { try? JSONDecoder().decode([HotspotCountSegment].self, from: $0) } ?? [] }
+        set { UserDefaults.standard.set(try? JSONEncoder().encode(Array(newValue.suffix(20))), forKey: segmentsKey) }
+    }
+    /// Results of the last configuration matrix run, one line per configuration.
+    private static let matrixKey = "hotspot.matrix"
+    static var matrixLines: [String] {
+        get { UserDefaults.standard.stringArray(forKey: matrixKey) ?? [] }
+        set { UserDefaults.standard.set(newValue, forKey: matrixKey) }
+    }
+
+    static func currentCounts() -> [String: Int] {
+        var out: [String: Int] = [:]
+        for e in HotspotSignal.events { out[e] = HotspotSignal.read(e).count }
+        return out
+    }
+
+    /// Notes the counts when the saved mode changes, so later counts can be attributed to the mode in effect.
+    static func noteMode(_ mode: String) {
+        var list = segments
+        if list.last?.mode == mode { return }
+        list.append(HotspotCountSegment(mode: mode, at: Date().timeIntervalSince1970 * 1000, counts: currentCounts()))
+        segments = list
+    }
+
+    static func resetCounters(mode: String) {
+        HotspotSignal.reset()
+        segments = [HotspotCountSegment(mode: mode, at: Date().timeIntervalSince1970 * 1000, counts: currentCounts())]
+    }
+
+    /// Current configuration for the self-check, read from the system (loadFromPreferences), never from unsaved
+    /// values. Also cleans up a test build 2/3 configuration (see HotspotSSIDPlan.migrateLegacy) once.
     static func status(currentSSID: String?, completion: @escaping (JSON) -> Void) {
         let ext = embedded()
         var out: JSON = ["embeddedEvaluation": ext.evaluation != nil, "embeddedAuthentication": ext.authentication != nil]
@@ -133,23 +167,28 @@ enum HotspotManagerControl {
                 let migrated = HotspotSSIDPlan.migrateLegacy(list: manager.evaluatedSSIDs, current: currentSSID, recorded: ours != nil,
                                                               evaluationProviderSet: manager.evaluationProviderBundleIdentifier != nil)
                 if !migrated.removed.isEmpty {
-                    manager.evaluatedSSIDs = migrated.list
-                    do {
-                        try await manager.saveToPreferences()
+                    var next = manager.config
+                    next.ssids = migrated.list
+                    if let error = await HotspotTransaction.save(manager, next, load: { try await manager.loadFromPreferences() }, save: { try await manager.saveToPreferences() }) {
+                        lastMigration = "removing the current SSID added by test build 2/3 failed: " + describe(error)
+                    } else {
                         ours = []
-                        mode = HotspotMode.evaluation.rawValue
                         lastMigration = "removed \(migrated.removed.count) entry added by test build 2/3 (the current SSID); saved"
-                    } catch { lastMigration = "removing the current SSID added by test build 2/3 failed: " + describe(error) }
+                    }
                 }
-                out["loaded"] = true
-                out["enabled"] = manager.isEnabled
-                out["evaluationProvider"] = manager.evaluationProviderBundleIdentifier ?? ""
-                out["authenticationProvider"] = manager.authenticationProviderBundleIdentifier ?? ""
-                out["evaluatedSSIDs"] = manager.evaluatedSSIDs.count
+                let saved = manager.config
                 let mine = ours ?? []
-                out["evaluatedSSIDsOurs"] = manager.evaluatedSSIDs.filter { mine.contains($0) }.count
-                out["currentInList"] = currentSSID.map { manager.evaluatedSSIDs.contains($0) } ?? false
-                out["mode"] = manager.isEnabled ? (mode ?? (manager.evaluationProviderBundleIdentifier != nil ? HotspotMode.evaluation.rawValue : HotspotMode.authOnly.rawValue)) : "off"
+                let mode = HotspotTransaction.mode(of: saved, currentSSID: currentSSID)
+                noteMode(mode)
+                out["loaded"] = true
+                out["enabled"] = saved.enabled
+                out["evaluationProvider"] = saved.evaluation ?? ""
+                out["authenticationProvider"] = saved.authentication ?? ""
+                out["evaluatedSSIDs"] = saved.ssids.count
+                out["evaluatedSSIDsOurs"] = saved.ssids.filter { mine.contains($0) }.count
+                out["currentInList"] = currentSSID.map { saved.ssids.contains($0) } ?? false
+                out["mode"] = mode
+                out["summary"] = saved.summary
             } catch {
                 out["loaded"] = false
                 out["error"] = describe(error)
@@ -160,28 +199,32 @@ enum HotspotManagerControl {
         }
     }
 
-    /// Saves the configuration for one experiment. Auth-only: authentication extension, no evaluation extension,
-    /// current SSID in evaluatedSSIDs. Evaluation: both extensions, our evaluatedSSIDs entries removed.
+    /// Saves the configuration for one experiment. A: authentication extension only, current SSID listed.
+    /// B: both extensions, our entries removed. C: both extensions, current SSID listed. On failure the saved
+    /// configuration is loaded again and this app's notes stay as they were.
     static func enable(_ mode: HotspotMode, currentSSID: String?, completion: @escaping (String?) -> Void) {
         guard #available(iOS 26.0, *) else { completion("iOS 26 or later is required"); return }
         let ext = embedded()
-        if mode == .authOnly && ext.authentication == nil { completion("this build has no authentication extension"); return }
-        if mode == .evaluation && ext.evaluation == nil { completion("this build has no evaluation extension"); return }
+        if ext.authentication == nil { completion("this build has no authentication extension"); return }
+        if mode != .authOnly && ext.evaluation == nil { completion("this build has no evaluation extension"); return }
         Task {
             let manager = NEHotspotManager.shared
             var failure: String?
             do {
-                try? await manager.loadFromPreferences()
-                let previous = ours ?? []
-                let plan = HotspotSSIDPlan.apply(mode: mode, current: currentSSID, list: manager.evaluatedSSIDs, ours: previous)
+                try await manager.loadFromPreferences()
+                let plan = HotspotSSIDPlan.apply(mode: mode, current: currentSSID, list: manager.evaluatedSSIDs, ours: ours ?? [])
                 if let error = plan.error { throw NSError(domain: "WiFiClear", code: 1, userInfo: [NSLocalizedDescriptionKey: error]) }
-                manager.evaluationProviderBundleIdentifier = mode == .evaluation ? ext.evaluation : nil
-                manager.authenticationProviderBundleIdentifier = ext.authentication
-                manager.evaluatedSSIDs = plan.list
-                manager.isEnabled = true
-                try await manager.saveToPreferences()
-                ours = plan.ours
-                Self.mode = mode.rawValue
+                var next = manager.config
+                next.evaluation = mode == .authOnly ? nil : ext.evaluation
+                next.authentication = ext.authentication
+                next.ssids = plan.list
+                next.enabled = true
+                let error = await HotspotTransaction.save(manager, next, load: { try await manager.loadFromPreferences() }, save: { try await manager.saveToPreferences() })
+                let records = HotspotTransaction.commit(previous: (Self.mode, ours), planned: (mode.rawValue, plan.ours), saved: error == nil)
+                Self.mode = records.mode
+                ours = records.ours
+                if let error { throw error }
+                noteMode(HotspotTransaction.mode(of: manager.config, currentSSID: currentSSID))
             } catch { failure = describe(error) }
             let result = failure
             DispatchQueue.main.async { completion(result) }
@@ -198,6 +241,7 @@ enum HotspotManagerControl {
                 try await manager.removeFromPreferences()
                 ours = []
                 mode = nil
+                noteMode("off")
             } catch { failure = describe(error) }
             HotspotStore.clear()
             let result = failure
@@ -205,9 +249,81 @@ enum HotspotManagerControl {
         }
     }
 
+    /// Tries each configuration of HotspotTransaction.matrix with saveToPreferences, records the result of each,
+    /// then puts back the configuration that was saved before (or removes it if there was none).
+    static func runMatrix(currentSSID: String?, completion: @escaping (String?) -> Void) {
+        guard #available(iOS 26.0, *) else { completion("iOS 26 or later is required"); return }
+        let ext = embedded()
+        Task {
+            let manager = NEHotspotManager.shared
+            var lines: [String] = []
+            let stamp = ISO8601DateFormatter().string(from: Date())
+            do { try await manager.loadFromPreferences() } catch {
+                lines.append("load before the matrix failed: " + describe(error))
+            }
+            let before = manager.config
+            lines.append("matrix \(stamp); before: \(before.summary); extensions in build: evaluation=\(ext.evaluation != nil), authentication=\(ext.authentication != nil)")
+            for item in HotspotTransaction.matrix(evaluation: ext.evaluation, authentication: ext.authentication, current: currentSSID) {
+                guard let config = item.config else { lines.append("\(item.id) \(item.title): skipped (no current Wi-Fi name)"); continue }
+                if (config.evaluation == nil && item.id != "a" && item.id != "b" && item.id != "f") || (config.authentication == nil && item.id != "e") {
+                    lines.append("\(item.id) \(item.title): skipped (extension missing from this build)"); continue
+                }
+                try? await manager.loadFromPreferences()
+                let error = await HotspotTransaction.save(manager, config, load: { try await manager.loadFromPreferences() }, save: { try await manager.saveToPreferences() })
+                var line = "\(item.id) \(item.title): " + (error.map { "FAILED " + describe($0) } ?? "saved")
+                if error == nil {
+                    try? await manager.loadFromPreferences()
+                    line += "; read back: " + manager.config.summary
+                }
+                lines.append(line)
+            }
+            // Put back what was saved before.
+            try? await manager.loadFromPreferences()
+            if before.isDefault {
+                do { try await manager.removeFromPreferences(); lines.append("restore: removed (no configuration before)") }
+                catch { lines.append("restore: remove failed " + describe(error)) }
+            } else {
+                let error = await HotspotTransaction.save(manager, before, load: { try await manager.loadFromPreferences() }, save: { try await manager.saveToPreferences() })
+                lines.append("restore: " + (error.map { "FAILED " + describe($0) } ?? "saved") )
+            }
+            try? await manager.loadFromPreferences()
+            lines.append("after: " + manager.config.summary)
+            matrixLines = lines
+            let result: String? = nil
+            DispatchQueue.main.async { completion(result) }
+        }
+    }
+
+    /// Error text with everything NSError carries: description, domain, code, userInfo and underlying errors.
     static func describe(_ error: Error) -> String {
         let ns = error as NSError
-        return "\(String(describing: error)) (\(ns.domain) \(ns.code)): \(ns.localizedDescription)"
+        var parts = ["\(String(describing: error)) (\(ns.domain) \(ns.code)): \(ns.localizedDescription)"]
+        let info = ns.userInfo.filter { $0.key != NSUnderlyingErrorKey }
+        if !info.isEmpty { parts.append("userInfo: " + info.map { "\($0.key)=\($0.value)" }.sorted().joined(separator: ", ")) }
+        var underlying = ns.userInfo[NSUnderlyingErrorKey] as? NSError
+        while let u = underlying {
+            parts.append("underlying: \(u.domain) \(u.code) \(u.localizedDescription)")
+            underlying = u.userInfo[NSUnderlyingErrorKey] as? NSError
+        }
+        return parts.joined(separator: "; ")
+    }
+}
+
+/// NEHotspotManager as a HotspotConfigTarget, so saving goes through HotspotTransaction.
+@available(iOS 26.0, *)
+extension NEHotspotManager: HotspotConfigTarget {
+    var config: HotspotConfig {
+        get {
+            HotspotConfig(enabled: isEnabled, evaluation: evaluationProviderBundleIdentifier, authentication: authenticationProviderBundleIdentifier,
+                          ssids: evaluatedSSIDs, safariDomains: safariDomains)
+        }
+        set {
+            isEnabled = newValue.enabled
+            evaluationProviderBundleIdentifier = newValue.evaluation
+            authenticationProviderBundleIdentifier = newValue.authentication
+            evaluatedSSIDs = newValue.ssids
+            safariDomains = newValue.safariDomains
+        }
     }
 }
 

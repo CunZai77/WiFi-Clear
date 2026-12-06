@@ -36,10 +36,39 @@ final class WifiState: NSObject, CLLocationManagerDelegate {
         return OuiTable.read(text)
     }()
 
+    /// The last Wi-Fi reconnect this app saw while running (ms since 1970 and how it was seen), kept across launches.
+    private static let reconnectKey = "hotspot.lastReconnect"
+    static var lastReconnect: (at: Double, how: String)? {
+        guard let d = UserDefaults.standard.dictionary(forKey: reconnectKey), let at = d["at"] as? Double, let how = d["how"] as? String else { return nil }
+        return (at, how)
+    }
+    static func noteReconnect(_ how: String) {
+        UserDefaults.standard.set(["at": Date().timeIntervalSince1970 * 1000, "how": how, "counts": HotspotManagerControl.currentCounts()], forKey: reconnectKey)
+    }
+    /// The extension counts when the app saw the last reconnect.
+    static var countsAtReconnect: [String: Int]? {
+        UserDefaults.standard.dictionary(forKey: reconnectKey)?["counts"] as? [String: Int]
+    }
+
+    /// The newest reconnect known: one seen by this app, or en0's last link change (if_data.ifi_lastchange), which
+    /// also covers a rejoin while the app was not running. ifi_lastchange is read as seconds since boot when it is
+    /// smaller than 10^9 (recent kernels), else as seconds since 1970.
+    static func reconnectTime() -> (at: Double, how: String)? {
+        var best = lastReconnect
+        if let raw = Probes.wifiLinkLastChange(), raw > 0 {
+            let at: Double = raw < 1e9 ? (Date().timeIntervalSince1970 - (ProcessInfo.processInfo.systemUptime - raw)) * 1000 : raw * 1000
+            if at <= Date().timeIntervalSince1970 * 1000 + 60_000, best == nil || at > best!.at { best = (at, "en0 ifi_lastchange (raw \(Int(raw)))") }
+        }
+        return best
+    }
+
     func start() {
         location.delegate = self
         monitor.pathUpdateHandler = { [weak self] path in
             DispatchQueue.main.async {
+                if let before = self?.wifiPath, before.status != .satisfied, path.status == .satisfied {
+                    WifiState.noteReconnect("NWPathMonitor: Wi-Fi path became satisfied")
+                }
                 self?.wifiPath = path
                 self?.refreshIdentity(force: true)
                 self?.onChange?()
@@ -109,6 +138,7 @@ final class WifiState: NSObject, CLLocationManagerDelegate {
                     self.identity = nil
                     self.identityNote = network == nil ? "fetchCurrent returned nil (entitlement, location permission or Wi-Fi missing)" : "fetchCurrent returned an empty SSID"
                 }
+                if let before, let now = self.identity?.bssid, before != now { WifiState.noteReconnect("fetchCurrent: BSSID changed") }
                 if before != self.identity?.bssid { self.onChange?() }
             }
         }

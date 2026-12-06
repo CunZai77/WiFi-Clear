@@ -69,6 +69,22 @@ enum Probes {
         return (String(cString: buffer), Int(prefix))
     }
 
+    /// en0's if_data.ifi_lastchange (seconds, with fraction) from getifaddrs AF_LINK; nil when not readable.
+    static func wifiLinkLastChange() -> Double? {
+        var list: UnsafeMutablePointer<ifaddrs>?
+        guard getifaddrs(&list) == 0, let first = list else { return nil }
+        defer { freeifaddrs(list) }
+        var p: UnsafeMutablePointer<ifaddrs>? = first
+        while let a = p {
+            defer { p = a.pointee.ifa_next }
+            guard String(cString: a.pointee.ifa_name) == "en0", let addr = a.pointee.ifa_addr, addr.pointee.sa_family == UInt8(AF_LINK),
+                  let data = a.pointee.ifa_data else { continue }
+            let d = data.assumingMemoryBound(to: if_data.self).pointee
+            return Double(d.ifi_lastchange.tv_sec) + Double(d.ifi_lastchange.tv_usec) / 1e6
+        }
+        return nil
+    }
+
     static func gateway() -> String? {
         var buffer = [CChar](repeating: 0, count: 64)
         return wf_default_gateway(&buffer, buffer.count) == 0 ? String(cString: buffer) : nil

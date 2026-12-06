@@ -10,6 +10,11 @@ struct HotspotNetworkRecord: Codable, Equatable {
     var bssid: String
     var signal: Double?
     var secure: Bool?
+    /// The other NEHotspotNetwork fields, as the system gave them (nil in records from older builds).
+    var autoJoined: Bool?
+    var justJoined: Bool?
+    var chosenHelper: Bool?
+    var securityType: Int?
 }
 
 struct HotspotProviderLog: Codable, Equatable {
@@ -386,6 +391,125 @@ enum HotspotMode: String {
     case authOnly = "auth-only"
     /// Both extensions, evaluatedSSIDs without our entries: the evaluation extension is asked about every network.
     case evaluation = "evaluation"
+    /// Both extensions and the current SSID in evaluatedSSIDs (the test build 3 configuration, which saved).
+    case bothListed = "both-listed"
+
+    /// Whether the mode puts the current SSID into evaluatedSSIDs.
+    var listsCurrent: Bool { self != .evaluation }
+}
+
+/// The saved NEHotspotManager fields that can matter to its validation.
+struct HotspotConfig: Codable, Equatable {
+    var enabled = false
+    var evaluation: String?
+    var authentication: String?
+    var ssids: [String] = []
+    var safariDomains: [String] = []
+
+    var isDefault: Bool { !enabled && evaluation == nil && authentication == nil && ssids.isEmpty && safariDomains.isEmpty }
+
+    /// Short text for the self-check and the copied report (SSIDs counted, never named).
+    var summary: String {
+        let e: String = evaluation == nil ? "none" : "set"
+        let a: String = authentication == nil ? "none" : "set"
+        return "isEnabled=\(enabled), evaluationProvider=\(e), authenticationProvider=\(a), evaluatedSSIDs=\(ssids.count), safariDomains=\(safariDomains.count)"
+    }
+}
+
+/// Something that holds a HotspotConfig (NEHotspotManager in the app, a fake in the tests).
+protocol HotspotConfigTarget: AnyObject {
+    var config: HotspotConfig { get set }
+}
+
+enum HotspotTransaction {
+    /// Sets `new` and saves. On failure the previous values are put back and the saved configuration is loaded
+    /// again, so nothing unsaved stays in memory. Returns nil on success or the error.
+    static func save(_ target: HotspotConfigTarget, _ new: HotspotConfig,
+                     load: () async throws -> Void, save: () async throws -> Void) async -> Error? {
+        let previous = target.config
+        target.config = new
+        do {
+            try await save()
+            return nil
+        } catch {
+            target.config = previous
+            try? await load()
+            return error
+        }
+    }
+
+    /// This app's own records (mode and the evaluatedSSIDs entries it added) change only after a successful save.
+    static func commit(previous: (mode: String?, ours: [String]?), planned: (mode: String?, ours: [String]), saved: Bool) -> (mode: String?, ours: [String]?) {
+        saved ? (planned.mode, planned.ours) : previous
+    }
+
+    /// The experiment a saved configuration corresponds to, from the system's values (not from this app's notes).
+    static func mode(of c: HotspotConfig, currentSSID: String?) -> String {
+        guard c.enabled else { return "off" }
+        let listed = currentSSID.map { c.ssids.contains($0) } ?? false
+        switch (c.evaluation != nil, c.authentication != nil) {
+        case (true, true): return listed ? HotspotMode.bothListed.rawValue : HotspotMode.evaluation.rawValue
+        case (false, true): return listed ? HotspotMode.authOnly.rawValue : "auth-only (current SSID not listed)"
+        case (true, false): return "evaluation-only"
+        case (false, false): return "enabled without providers"
+        }
+    }
+
+    /// The configurations the matrix tries, in order (see the README / COVERAGE notes).
+    static func matrix(evaluation: String?, authentication: String?, current: String?) -> [(id: String, title: String, config: HotspotConfig?)] {
+        let listed = current.map { [$0] }
+        func c(_ e: String?, _ a: String?, _ l: [String]?, enabled: Bool = true) -> HotspotConfig? {
+            guard let l else { return nil }
+            return HotspotConfig(enabled: enabled, evaluation: e, authentication: a, ssids: l)
+        }
+        return [("a", "authentication only, list empty", c(nil, authentication, [])),
+                ("b", "authentication only, current SSID listed (experiment A)", c(nil, authentication, listed)),
+                ("c", "both, list empty (experiment B)", c(evaluation, authentication, [])),
+                ("d", "both, current SSID listed (experiment C, test build 3)", c(evaluation, authentication, listed)),
+                ("e", "evaluation only, list empty", c(evaluation, nil, [])),
+                ("f", "authentication only, current SSID listed, isEnabled=false", c(nil, authentication, listed, enabled: false)),
+                ("g", "both, current SSID listed, safariDomains=[apple.com]", c(evaluation, authentication, listed).map { var x = $0; x.safariDomains = ["apple.com"]; return x })]
+    }
+}
+
+/// Counts per configuration: each time the saved mode changes (or counters are reset) the counts at that moment
+/// are noted, so the counts that happened while a mode was in effect are the difference to the next note.
+struct HotspotCountSegment: Codable, Equatable {
+    var mode: String
+    var at: Double
+    var counts: [String: Int]
+
+    static func perMode(_ segments: [HotspotCountSegment], now: [String: Int]) -> [(mode: String, at: Double, deltas: [String: Int])] {
+        segments.enumerated().map { i, seg in
+            let end = i + 1 < segments.count ? segments[i + 1].counts : now
+            var d: [String: Int] = [:]
+            for (k, v) in end { d[k] = max(0, v - (seg.counts[k] ?? 0)) }
+            return (seg.mode, seg.at, d)
+        }
+    }
+}
+
+/// Whether an event happened since the last Wi-Fi reconnect (pure; unit-tested). With the counts noted at the
+/// reconnect the number is exact; without them (reconnect seen only through the link's change time) "≥1".
+enum HotspotSignalSince {
+    static func text(count: Int, lastMs: Double?, reconnectAt: Double, countAtReconnect: Int?) -> String {
+        guard let lastMs, lastMs >= reconnectAt, count > 0 else { return "0 since reconnect" + (lastMs.map { _ in " (earlier ones before it)" } ?? "") }
+        if let before = countAtReconnect, count >= before { return "\(max(1, count - before)) since reconnect" }
+        return "≥1 since reconnect"
+    }
+}
+
+/// application-identifier in a signature against the bundle's ID: "match" (TEAMID.bundleid), "wildcard" (TEAMID.*
+/// or a matching prefix wildcard), "mismatch" (another ID, e.g. the app's copied onto an extension) or "missing".
+enum HotspotSigning {
+    static func appIdentifier(_ value: String?, bundleId: String) -> String {
+        guard let value, let dot = value.firstIndex(of: ".") else { return "missing" }
+        let id = String(value[value.index(after: dot)...])
+        if id == bundleId { return "match" }
+        if id == "*" { return "wildcard" }
+        if id.hasSuffix(".*"), bundleId.hasPrefix(String(id.dropLast())) { return "wildcard" }
+        return "mismatch"
+    }
 }
 
 enum HotspotSSIDPlan {
@@ -395,7 +519,7 @@ enum HotspotSSIDPlan {
     /// add are kept. In auth-only mode the current SSID is added (and becomes the only entry in `ours`).
     static func apply(mode: HotspotMode, current: String?, list: [String], ours: [String]) -> (list: [String], ours: [String], error: String?) {
         var kept = list.filter { !ours.contains($0) }
-        guard mode == .authOnly else { return (kept, [], nil) }
+        guard mode.listsCurrent else { return (kept, [], nil) }
         guard let ssid = current, !ssid.isEmpty else { return (kept, [], "no current Wi-Fi name (connect to Wi-Fi and allow precise location)") }
         if kept.contains(ssid) { return (kept, [], nil) }
         guard kept.count < maxSSIDs else { return (kept, [], "evaluatedSSIDs already holds \(kept.count) entries this app did not add (limit \(maxSSIDs))") }

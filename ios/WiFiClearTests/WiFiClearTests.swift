@@ -236,4 +236,91 @@ final class WiFiClearTests: XCTestCase {
         XCTAssertEqual(CodeSignatureEntitlements.read(Data(unsigned)), .unsigned)
         XCTAssertEqual(CodeSignatureEntitlements.read(Data("hello".utf8)), .notMachO)
     }
+
+    /// A NEHotspotManager stand-in: what the system saved, and the values in memory.
+    final class FakeManager: HotspotConfigTarget {
+        var config = HotspotConfig()
+        var saved = HotspotConfig()
+        var failNext: Error?
+        func load() async throws { config = saved }
+        func save() async throws {
+            if let e = failNext { failNext = nil; throw e }
+            saved = config
+        }
+    }
+
+    func testFailedSaveLeavesOnlyWhatTheSystemSaved() async {
+        let m = FakeManager()
+        let a = HotspotConfig(enabled: true, evaluation: "x.e", authentication: "x.a", ssids: [])
+        let ok = await HotspotTransaction.save(m, a, load: { try await m.load() }, save: { try await m.save() })
+        XCTAssertNil(ok)
+        XCTAssertEqual(m.saved, a)
+        // The build 5 case: authentication only fails; memory must not keep evaluation=nil with mode evaluation.
+        m.failNext = NSError(domain: "NEHotspotManagerErrorDomain", code: 2)
+        let b = HotspotConfig(enabled: true, evaluation: nil, authentication: "x.a", ssids: ["net"])
+        let failed = await HotspotTransaction.save(m, b, load: { try await m.load() }, save: { try await m.save() })
+        XCTAssertEqual((failed as NSError?)?.code, 2)
+        XCTAssertEqual(m.config, a)
+        XCTAssertEqual(m.saved, a)
+        XCTAssertEqual(HotspotTransaction.mode(of: m.config, currentSSID: "net"), "evaluation")
+    }
+
+    func testOwnRecordsChangeOnlyAfterASuccessfulSave() {
+        let before: (mode: String?, ours: [String]?) = ("evaluation", [])
+        let failed = HotspotTransaction.commit(previous: before, planned: ("auth-only", ["net"]), saved: false)
+        XCTAssertEqual(failed.mode, "evaluation")
+        XCTAssertEqual(failed.ours, [])
+        let saved = HotspotTransaction.commit(previous: before, planned: ("auth-only", ["net"]), saved: true)
+        XCTAssertEqual(saved.mode, "auth-only")
+        XCTAssertEqual(saved.ours, ["net"])
+    }
+
+    func testModeComesFromTheSavedValues() {
+        func c(_ e: Bool, _ a: Bool, _ l: [String], on: Bool = true) -> HotspotConfig {
+            HotspotConfig(enabled: on, evaluation: e ? "e" : nil, authentication: a ? "a" : nil, ssids: l)
+        }
+        XCTAssertEqual(HotspotTransaction.mode(of: c(true, true, ["n"], on: false), currentSSID: "n"), "off")
+        XCTAssertEqual(HotspotTransaction.mode(of: c(true, true, ["n"]), currentSSID: "n"), "both-listed")
+        XCTAssertEqual(HotspotTransaction.mode(of: c(true, true, []), currentSSID: "n"), "evaluation")
+        XCTAssertEqual(HotspotTransaction.mode(of: c(false, true, ["n"]), currentSSID: "n"), "auth-only")
+        XCTAssertEqual(HotspotTransaction.mode(of: c(false, true, ["other"]), currentSSID: "n"), "auth-only (current SSID not listed)")
+        XCTAssertEqual(HotspotTransaction.mode(of: c(true, false, []), currentSSID: nil), "evaluation-only")
+        XCTAssertEqual(HotspotSSIDPlan.apply(mode: .bothListed, current: "n", list: [], ours: []).list, ["n"])
+    }
+
+    func testMatrixCoversTheRequestedCombinations() {
+        let m = HotspotTransaction.matrix(evaluation: "e", authentication: "a", current: "n")
+        XCTAssertEqual(m.map { $0.id }, ["a", "b", "c", "d", "e", "f", "g"])
+        let byId = Dictionary(uniqueKeysWithValues: m.map { ($0.id, $0.config) })
+        XCTAssertEqual(byId["a"]!, HotspotConfig(enabled: true, evaluation: nil, authentication: "a", ssids: []))
+        XCTAssertEqual(byId["b"]!, HotspotConfig(enabled: true, evaluation: nil, authentication: "a", ssids: ["n"]))
+        XCTAssertEqual(byId["c"]!, HotspotConfig(enabled: true, evaluation: "e", authentication: "a", ssids: []))
+        XCTAssertEqual(byId["d"]!, HotspotConfig(enabled: true, evaluation: "e", authentication: "a", ssids: ["n"]))
+        XCTAssertEqual(byId["e"]!, HotspotConfig(enabled: true, evaluation: "e", authentication: nil, ssids: []))
+        XCTAssertEqual(byId["f"]!?.enabled, false)
+        XCTAssertEqual(byId["g"]!?.safariDomains, ["apple.com"])
+        // Without a current SSID the listed cases are skipped, not saved with an empty list.
+        let none = HotspotTransaction.matrix(evaluation: "e", authentication: "a", current: nil)
+        XCTAssertEqual(none.filter { $0.config == nil }.map { $0.id }, ["b", "d", "f", "g"])
+    }
+
+    func testCountsAreAttributedToTheModeInEffect() {
+        let segs = [HotspotCountSegment(mode: "evaluation", at: 1, counts: ["authentication.command": 0]),
+                    HotspotCountSegment(mode: "both-listed", at: 2, counts: ["authentication.command": 3])]
+        let per = HotspotCountSegment.perMode(segs, now: ["authentication.command": 5])
+        XCTAssertEqual(per.map { $0.mode }, ["evaluation", "both-listed"])
+        XCTAssertEqual(per.map { $0.deltas["authentication.command"] }, [3, 2])
+        XCTAssertEqual(HotspotSignalSince.text(count: 5, lastMs: 100, reconnectAt: 200, countAtReconnect: nil), "0 since reconnect (earlier ones before it)")
+        XCTAssertEqual(HotspotSignalSince.text(count: 5, lastMs: 300, reconnectAt: 200, countAtReconnect: 3), "2 since reconnect")
+        XCTAssertEqual(HotspotSignalSince.text(count: 5, lastMs: 300, reconnectAt: 200, countAtReconnect: nil), "≥1 since reconnect")
+        XCTAssertEqual(HotspotSignalSince.text(count: 0, lastMs: nil, reconnectAt: 200, countAtReconnect: nil), "0 since reconnect")
+    }
+
+    func testApplicationIdentifierIsComparedNotPrinted() {
+        XCTAssertEqual(HotspotSigning.appIdentifier("TEAM.cn.app.ext", bundleId: "cn.app.ext"), "match")
+        XCTAssertEqual(HotspotSigning.appIdentifier("TEAM.*", bundleId: "cn.app.ext"), "wildcard")
+        XCTAssertEqual(HotspotSigning.appIdentifier("TEAM.cn.app.*", bundleId: "cn.app.ext"), "wildcard")
+        XCTAssertEqual(HotspotSigning.appIdentifier("TEAM.cn.app", bundleId: "cn.app.ext"), "mismatch")
+        XCTAssertEqual(HotspotSigning.appIdentifier(nil, bundleId: "cn.app.ext"), "missing")
+    }
 }

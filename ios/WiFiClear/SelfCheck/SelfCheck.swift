@@ -179,10 +179,8 @@ enum SelfCheck {
             var m: [String] = []
             if manager["supported"] as? Bool != true { m.append("needs iOS 26 or later") }
             else if manager["loaded"] as? Bool == true {
-                m.append("loadFromPreferences ok; isEnabled=\(manager["enabled"] as? Bool ?? false)")
-                m.append("evaluationProvider=" + ((manager["evaluationProvider"] as? String).flatMap { $0.isEmpty ? nil : "set" } ?? "none"))
-                m.append("authenticationProvider=" + ((manager["authenticationProvider"] as? String).flatMap { $0.isEmpty ? nil : "set" } ?? "none"))
-                m.append("mode=\(manager["mode"] as? String ?? "?")")
+                m.append("loadFromPreferences ok (saved values only): " + (manager["summary"] as? String ?? "?"))
+                m.append("mode=\(manager["mode"] as? String ?? "?") (from the saved values)")
                 m.append("evaluatedSSIDs=\(manager["evaluatedSSIDs"] as? Int ?? 0) (added by this app: \(manager["evaluatedSSIDsOurs"] as? Int ?? 0), current SSID listed: \(manager["currentInList"] as? Bool ?? false))")
                 m.append("legacy clean-up: \(manager["migration"] as? String ?? "none")")
             } else { m.append("loadFromPreferences failed: " + (manager["error"] as? String ?? "?")) }
@@ -215,6 +213,9 @@ enum SelfCheck {
                               "migration": manager["migration"] as? String ?? "none",
                               "entitlements": diagnosis.entitlements,
                               "signals": diagnosis.signals,
+                              "matrix": HotspotManagerControl.matrixLines,
+                              "perMode": HotspotDiagnosis.perMode(),
+                              "sinceReconnect": HotspotDiagnosis.sinceReconnect(),
                               "verdict": BundleInventory.verdict(build: build, contents: contents, extensionReported: diagnosis.reported)]
             completion(out)
         }
@@ -259,15 +260,31 @@ enum BundleInventory {
                         "codeSignature": fm.fileExists(atPath: url.appendingPathComponent("_CodeSignature").path),
                         // Entitlement keys the executable was really signed with, read from its own code signature.
                         "signedStatus": signed.status,
-                        "signedKeys": (signed.entitlements ?? [:]).keys.sorted()]
+                        "signedKeys": (signed.entitlements ?? [:]).keys.sorted(),
+                        "signedSummary": signed.entitlements.map { summary($0, bundleId: info?["CFBundleIdentifier"] as? String ?? "") } ?? "",
+                        "signedHotspot": strings(signed.entitlements?[HotspotEntitlementSet.networkExtensionKey]).contains("hotspot-provider")]
             }
             return ["name": name, "exists": exists, "appex": appex]
         }
     }
 
+    static func strings(_ v: Any?) -> [String] { (v as? [String]) ?? (v as? String).map { [$0] } ?? [] }
+
+    /// One line for the copied report instead of the full key list: the keys that matter to the hotspot extensions.
+    /// The application-identifier is compared with the bundle ID and never printed.
+    static func summary(_ e: [String: Any], bundleId: String) -> String {
+        let groups = strings(e[HotspotEntitlementSet.appGroupsKey]).count
+        let keychain = strings(e[HotspotEntitlementSet.keychainGroupsKey]).count
+        let hotspot = strings(e[HotspotEntitlementSet.networkExtensionKey]).contains("hotspot-provider") ? "yes" : "no"
+        let appId = HotspotSigning.appIdentifier(e["application-identifier"] as? String, bundleId: bundleId)
+        return "application-groups \(groups), keychain-access-groups \(keychain), hotspot-provider \(hotspot), application-identifier \(appId), \(e.count) keys"
+    }
+
     /// For a package built with the extensions, what the signing tool left (a hint only; it never blocks anything):
     /// - "extensionsMissing": no .appex in Extensions/ (the signing tool removed them);
-    /// - "extensionsNoProfile": an .appex has no embedded.mobileprovision (or no signature);
+    /// - "extensionsSignedNoProfile": an .appex has no embedded.mobileprovision, but its signature carries the
+    ///   networkextension hotspot-provider entitlement (whether the system accepts that is decided at launch);
+    /// - "extensionsNoProfile": an .appex has no embedded.mobileprovision and no such entitlement (or no signature);
     /// - "extensionsUnverified": profiles are there, but no extension has reported its signed entitlements yet;
     /// - "ok": an extension reported. The profile and signature checks are skipped in the simulator (nothing is signed).
     static func verdict(build: JSON, contents: [JSON], extensionReported: Bool) -> String {
@@ -279,7 +296,11 @@ enum BundleInventory {
         #if targetEnvironment(simulator)
         return "ok"
         #else
-        if appex.contains(where: { $0["provision"] as? Bool != true || $0["codeSignature"] as? Bool != true }) { return "extensionsNoProfile" }
+        let incomplete = appex.filter { $0["provision"] as? Bool != true || $0["codeSignature"] as? Bool != true }
+        if !incomplete.isEmpty {
+            let signed = incomplete.allSatisfy { $0["codeSignature"] as? Bool == true && $0["signedHotspot"] as? Bool == true }
+            return signed ? "extensionsSignedNoProfile" : "extensionsNoProfile"
+        }
         return extensionReported ? "ok" : "extensionsUnverified"
         #endif
     }
@@ -330,6 +351,25 @@ enum HotspotDiagnosis {
         return nil
     }
 
+    /// Counts while each saved mode was in effect (see HotspotCountSegment), newest last.
+    static func perMode() -> [JSON] {
+        HotspotCountSegment.perMode(HotspotManagerControl.segments, now: HotspotManagerControl.currentCounts()).map { seg in
+            let counts: String = HotspotSignal.events.map { "\($0)=\(seg.deltas[$0] ?? 0)" }.joined(separator: ", ")
+            return ["mode": seg.mode, "since": ago(seg.at), "counts": counts]
+        }
+    }
+
+    /// Per event: whether it happened since the last Wi-Fi reconnect known (see WifiState.reconnectTime).
+    static func sinceReconnect() -> JSON {
+        guard let r = WifiState.reconnectTime() else { return ["reconnect": "none seen", "events": [String]()] }
+        let atReconnect = WifiState.lastReconnect.flatMap { $0.at == r.at ? WifiState.countsAtReconnect : nil }
+        let events: [String] = HotspotSignal.events.map { e in
+            let v = HotspotSignal.read(e)
+            return e + ": " + HotspotSignalSince.text(count: v.count, lastMs: v.lastMs, reconnectAt: r.at, countAtReconnect: atReconnect?[e])
+        }
+        return ["reconnect": ago(r.at) + " (" + r.how + ")", "events": events]
+    }
+
     static func run(manager: JSON) -> (rows: [JSON], entitlements: JSON, signals: JSON, reported: Bool) {
         let enabled = manager["enabled"] as? Bool == true
         let mode = manager["mode"] as? String ?? "off"
@@ -376,6 +416,7 @@ enum HotspotDiagnosis {
             switch (enabled, mode) {
             case (false, _): e += ". Reason: not enabled"
             case (_, HotspotMode.authOnly.rawValue): e += ". Reason: expected, the evaluation extension is not configured in the auth-only experiment"
+            case (_, HotspotMode.bothListed.rawValue): e += ". Reason: the current SSID is in evaluatedSSIDs, which Apple documents as the networks the evaluation provider is not asked about; other networks still can be"
             default: e += ". Reason: Apple DTS says an evaluation provider needs com.apple.developer.networking.HotspotHelper, which this profile does not have; the docs say Evaluate comes when a network is joined and FilterScanList at any time"
             }
         } else if let log = report?.evaluation, log.lastListAt != nil {
@@ -402,7 +443,9 @@ enum HotspotDiagnosis {
             let secure: String = n.secure.map { $0 ? "true" : "false" } ?? "none"
             let when: String = ago(report?.authentication.lastNetworkAt)
             let fields: String = report?.authentication.fields.joined(separator: ", ") ?? "none"
-            a += ". Last network: signalStrength=\(signal), isSecure=\(secure) (\(when)), fields: \(fields)"
+            func flag(_ b: Bool?) -> String { b.map { $0 ? "true" : "false" } ?? "none" }
+            let more: String = "didAutoJoin=\(flag(n.autoJoined)), didJustJoin=\(flag(n.justJoined)), isChosenHelper=\(flag(n.chosenHelper)), securityType=\(n.securityType.map(String.init) ?? "none")"
+            a += ". Last network (SSID and BSSID not shown): signalStrength=\(signal), isSecure=\(secure), \(more) (\(when)), fields: \(fields)"
         } else {
             a += ". The callbacks happened but no record reached the app: see the sharing row"
         }

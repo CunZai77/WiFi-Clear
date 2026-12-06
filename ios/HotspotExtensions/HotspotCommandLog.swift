@@ -30,7 +30,9 @@ enum HotspotCommandLog {
     }
 
     static func record(_ n: NEHotspotNetwork) -> HotspotNetworkRecord {
-        HotspotNetworkRecord(ssid: n.ssid, bssid: n.bssid, signal: n.signalStrength.isFinite ? n.signalStrength : nil, secure: n.isSecure)
+        HotspotNetworkRecord(ssid: n.ssid, bssid: n.bssid, signal: n.signalStrength.isFinite ? n.signalStrength : nil, secure: n.isSecure,
+                             autoJoined: n.didAutoJoin, justJoined: n.didJustJoin, chosenHelper: n.isChosenHelper,
+                             securityType: n.securityType.rawValue)
     }
 
     /// Process launch (the provider's init).

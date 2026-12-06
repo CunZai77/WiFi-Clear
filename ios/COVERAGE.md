@@ -77,6 +77,8 @@ Sources, cited by letter:
 - Experiment A in test build 4 is exactly the DTS recipe. If it still shows no authentication callback after a rejoin, the system does not use the extension for this network: Apple positions hotspot helpers for networks that need sign-in [Hotspot helper doc, F2].
 - Networks that can trigger it according to the sources: a network whose SSID is in `evaluatedSSIDs` with experiment A (per [F1]); in experiment B, any joined network the evaluation provider claims, which needs HotspotHelper per [F1] and which this app never claims.
 
+**Test build 6: `configurationInvalid`.** Test build 5 saved B but A failed twice with `NEHotspotManager.Error.configurationInvalid` (code 2) on iOS 27.3. Sources checked: the NEHotspotManager docs (the error cases have abstracts only), `saveToPreferences` ("only call this method after previously calling loadFromPreferences()", which the app does), the iOS 26 SDK swiftinterface. None states a validation rule, e.g. whether an authentication provider without an evaluation provider is accepted. The app therefore gathers device evidence: the configuration matrix (README) saves each combination and records the system's full error, then restores the previous configuration. After a failed save the app now reloads the saved configuration, which fixes the build 5 self-check that showed the unsaved A values next to mode B.
+
 **Test build 4 changes.**
 - No silent `evaluatedSSIDs` changes any more.
   - Experiment A adds the current SSID and records it as this app's entry.
