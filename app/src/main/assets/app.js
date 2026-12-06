@@ -378,19 +378,31 @@ function selfCheckView(r){
  const profile=p.found?(p.error?esc(p.error):`<details><summary>${T('ios.selfCheck.profileList',{count:(p.entitlements||[]).length})}</summary><ul class="self-check-list">${(p.entitlements||[]).map(e=>`<li><code>${esc(e.key)}</code> = ${esc(e.value)}</li>`).join('')}</ul></details>`):T('ios.selfCheck.noProfile');
  const keys=(r.keys||[]).map(k=>`<div class="setting-row"><div><h3><code>${esc(k.key)}</code></h3><p>${T('ios.selfCheck.inProfile')}: ${p.found&&!p.error?flag(k.profile):'—'} · ${T('ios.selfCheck.granted')}: ${flag(k.granted)}</p></div></div>`).join('');
  const sources=(r.sources||[]).map(s=>`<div class="setting-row"><div><h3>${T('ios.source.'+s.id)} · ${s.available?T('ios.selfCheck.available'):T('ios.selfCheck.unavailable')}</h3><p>${esc(s.detail||'')}${s.ssid?`<br>${esc(s.ssid)} · ${esc(s.bssid||'')}`:''}</p></div></div>`).join('');
- return `<div id="self-check"><h2>${T('ios.selfCheck.title')}</h2><p>${T('ios.selfCheck.intro')}</p><div class="sheet-actions"><button class="primary" data-action="self-check-copy">${T('ios.selfCheck.copy')}</button><button class="secondary" data-action="self-check">${T('ios.selfCheck.rerun')}</button></div><h3>${T('ios.selfCheck.entitlements')}</h3><p>${profile}</p>${keys}<h3>${T('ios.selfCheck.sources')}</h3>${sources}${hotspotSection(r)}<p class="setting-tip">${esc(r.system||'')}${r.simulator?' · '+T('ios.selfCheck.simulator'):''} · ${T('ios.selfCheck.radioSource')}: ${esc(r.radio?.source||'')}</p><details><summary>${T('ios.selfCheck.notes')}</summary><p>${esc(r.radio?.notes||'')}</p></details></div>`;
+ return `<div id="self-check"><h2>${T('ios.selfCheck.title')}</h2><p>${T('ios.selfCheck.intro')}</p><div class="sheet-actions"><button class="primary" data-action="self-check-copy">${T('ios.selfCheck.copy')}</button><button class="secondary" data-action="self-check">${T('ios.selfCheck.rerun')}</button></div>${bundleSection(r)}<h3>${T('ios.selfCheck.entitlements')}</h3><p>${profile}</p>${keys}<h3>${T('ios.selfCheck.sources')}</h3>${sources}${hotspotSection(r)}<p class="setting-tip">${esc(r.system||'')}${r.simulator?' · '+T('ios.selfCheck.simulator'):''} · ${T('ios.selfCheck.radioSource')}: ${esc(r.radio?.source||'')}</p><details><summary>${T('ios.selfCheck.notes')}</summary><p>${esc(r.radio?.notes||'')}</p></details></div>`;
 }
 // Switches the iOS 26 hotspot extensions on or off (NEHotspotManager); the native side re-runs the check after.
 function hotspotSection(r){
- const h=r.hotspot||{};
- const body=!h.supported?T('ios.hotspot.unsupported'):!h.embedded?T('ios.hotspot.notInBuild'):`${T('ios.hotspot.note')}</p><p>${T('ios.hotspot.howTo')}`;
- const button=h.supported&&h.embedded?(h.enabled?`<button class="secondary" data-action="hotspot-disable">${T('ios.hotspot.disable')}</button>`:`<button class="primary" data-action="hotspot-enable">${T('ios.hotspot.enable')}</button>`):'';
+ const h=r.hotspot||{},dropped=h.verdict==='signingDropped';
+ // Without usable extensions the button stays visible but disabled, with the reason above it.
+ const missing=dropped?T('ios.build.signingDropped'):!h.embedded?T('ios.hotspot.notInBuild'):'';
+ const body=!h.supported?T('ios.hotspot.unsupported'):missing||`${T('ios.hotspot.note')}</p><p>${T('ios.hotspot.howTo')}`;
+ const button=!h.supported?'':missing?`<button class="primary" disabled aria-disabled="true">${T('ios.hotspot.enable')}</button>`:h.enabled?`<button class="secondary" data-action="hotspot-disable">${T('ios.hotspot.disable')}</button>`:`<button class="primary" data-action="hotspot-enable">${T('ios.hotspot.enable')}</button>`;
  return `<h3>${T('ios.hotspot.title')}</h3><p>${body}</p>${button?`<div class="sheet-actions">${button}</div>`:''}${h.lastAction?`<p class="setting-tip"><code>${esc(h.lastAction)}</code></p>`:''}`;
+}
+// Build variant written into Info.plist by CI, and what is really in Extensions/ and PlugIns/.
+function buildVariantName(v){return v==='with-extensions'?T('ios.build.with'):v==='without-extensions'?T('ios.build.without'):v?v:T('ios.build.unmarked');}
+function bundleSection(r){
+ const b=r.build||{},flag=v=>v?T('ios.selfCheck.yes'):T('ios.selfCheck.no');
+ const head=`<div class="setting-row"><div><h3>${T('ios.build.variant')}: ${esc(buildVariantName(b.variant))}</h3><p>${esc((b.version||'')+' ('+(b.build||'?')+')')} · <code>${esc(b.commit||'—')}</code></p>${r.hotspot?.verdict==='signingDropped'?`<p><b>${T('ios.build.signingDropped')}</b></p>`:''}</div></div>`;
+ const dirs=(r.bundle||[]).map(d=>`<div class="setting-row"><div><h3><code>${esc(d.name)}/</code> · ${d.exists?T('ios.build.folderPresent'):T('ios.build.folderMissing')}</h3>${d.exists?((d.appex||[]).length?`<ul class="self-check-list">${d.appex.map(x=>`<li><code>${esc(x.name)}</code> · <code>${esc(x.bundleId||'?')}</code><br>embedded.mobileprovision: ${flag(x.provision)} · _CodeSignature: ${flag(x.codeSignature)}</li>`).join('')}</ul>`:`<p>${T('ios.build.noAppex')}</p>`):''}</div></div>`).join('');
+ return `<h3>${T('ios.build.title')}</h3>${head}${dirs}`;
 }
 function selfCheckText(r){
  const mask=v=>{v=String(v||'');return v?v.slice(0,1)+'***':'';},maskMac=m=>String(m||'').split(':').map((x,i)=>i<3?x:'**').join(':'),p=r.profile||{};
  const lines=['WiFi Clear iOS self-check',new Date(r.time).toISOString(),(r.system||'')+(r.simulator?' (simulator)':''),'radio source: '+(r.radio?.source||''),'',
   'profile: '+(p.found?(p.error||(p.entitlements||[]).map(e=>e.key+'='+e.value).join('; ')):'none'),'granted entitlements readable: '+!!r.grantedReadable];
+ const b=r.build||{};lines.splice(3,0,'build: variant='+(b.variant||'unmarked')+', version='+(b.version||'')+' ('+(b.build||'')+'), commit='+(b.commit||'')+', verdict='+(r.hotspot?.verdict||''));
+ for(const d of r.bundle||[])lines.push(d.name+'/: '+(d.exists?(d.appex||[]).map(x=>x.name+' '+x.bundleId+' mobileprovision='+(x.provision?1:0)+' _CodeSignature='+(x.codeSignature?1:0)).join('; ')||'no .appex':'missing'));
  for(const k of r.keys||[])lines.push(k.key+': profile='+(k.profile??'?')+', granted='+(k.granted??'?'));
  lines.push('');
  for(const s of r.sources||[])lines.push(s.id+': '+(s.available?'available':'unavailable')+' - '+(s.detail||'')+(s.ssid?' ['+mask(s.ssid)+' / '+maskMac(s.bssid)+']':''));

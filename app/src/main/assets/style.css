@@ -251,6 +251,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 }
 .primary{background:var(--accent-btn);color:var(--accent-ink)}
 .secondary{background:var(--surface);border:1px solid var(--line-strong);color:var(--ink)}
+#self-check .primary:disabled{opacity:.45;cursor:default}
 .danger{background:var(--bad-text);color:#fff}
 [data-theme="dark"] .danger{background:var(--bad);color:#140806}
 .primary:disabled,.secondary:disabled,.danger:disabled{opacity:.45;cursor:not-allowed}

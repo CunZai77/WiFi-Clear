@@ -19,6 +19,7 @@ Each run:
 3. Builds Release for devices with `CODE_SIGNING_ALLOWED=NO` and packages two **unsigned IPAs** (artifact `WiFi-Clear-iOS-unsigned-ipa`, with SHA-256 files and the entitlements files):
    - `WiFi-Clear-iOS-<version>-<build>-<sha>-unsigned.ipa`: the app alone. One provisioning profile signs it, as before.
    - `…-hotspot-ext-unsigned.ipa`: the app plus the two iOS 26 hotspot extensions in `WiFiClear.app/Extensions/`. See "Hotspot extensions" below before signing it.
+   - Each IPA's Info.plist carries `WFCBuildVariant` and `WFCBuildCommit`, which the self-check shows.
 4. Builds Debug for the simulator, launches it and saves screenshots: overview, toolbox, Ping, settings, self-check (top, hotspot section, and after tapping "turn on hotspot extensions"), channels, networks (artifact `WiFi-Clear-iOS-simulator-screenshots`).
 
 On a Mac: `brew install xcodegen && cd ios && xcodegen generate && open WiFiClear.xcodeproj`.
@@ -38,6 +39,7 @@ The IPAs are unsigned. Sign them with your tool (for example a re-sign script, `
 - **Wi-Fi name and BSSID:** the profile must include *Access WiFi Information* (`com.apple.developer.networking.wifi-info`), and the user must allow precise location. Without either, the app still starts and works; the overview says the Wi-Fi name cannot be read.
 - **Multicast:** without `com.apple.developer.networking.multicast`, SSDP discovery is refused by the system (errno 65 on the owner's phone); Bonjour and the LAN sweep still run.
 - **If the app will not install after signing:** the profile does not allow one of the entitlements you applied. Re-sign with `WiFiClear.entitlements`, or install the main IPA instead of the hotspot-ext one.
+- **Hotspot extensions are in `WiFiClear.app/Extensions/`, not `PlugIns/`.** They are ExtensionKit extensions. The signing tool must keep that folder and sign both `.appex` bundles with their own profiles, before it signs the app. A tool that only looks in `PlugIns/` drops them or leaves them unsigned. The self-check shows each `.appex` there, with its bundle ID and whether it has `embedded.mobileprovision` and `_CodeSignature`. If the package was built with extensions and they are missing or unsigned, the self-check says so in one sentence and the "turn on" button is disabled.
 - Never commit certificates, provisioning profiles or private keys to this repository.
 
 ## Data sources for nearby networks and signal
@@ -83,6 +85,8 @@ The extensions are compiled and packaged in CI but have never run: the simulator
 ### Self-check
 
 Settings → 权限与数据来源 (Permissions and data sources):
+- **Build:** whether this package was built with or without the hotspot extensions, its build number and commit. CI writes `WFCBuildVariant` (`with-extensions` / `without-extensions`) and `WFCBuildCommit` into the app's Info.plist when it packages each IPA, so the variant does not depend on what the signing tool left in the bundle. Local builds show "not marked".
+- **Extensions in the bundle:** whether `Extensions/` and `PlugIns/` exist, the `.appex` bundles in each, and for each one its bundle ID and whether `embedded.mobileprovision` and `_CodeSignature` are present. Nothing else in the bundle is listed.
 - **Entitlements:** those in `embedded.mobileprovision` and which ones the running app actually has. That covers the five Wi-Fi keys, the two sharing keys and every `networkextension` value, one row each.
 - **Data sources**, one row each: fetchCurrent with every `NEHotspotNetwork` field as returned, MobileWiFi step by step, NEHotspotHelper, NEHotspotManager, each extension, HotspotConfiguration, scan, signal, channel, rate and multicast. The extension rows show registration, callbacks, the size of the last list and its fields.
 - **"复制结果"** copies a plain-text report without location or device identifiers. Wi-Fi names and BSSIDs are masked.

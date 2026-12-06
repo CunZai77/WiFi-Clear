@@ -91,12 +91,19 @@ jobs:
           BASE="WiFi-Clear-iOS-1.2.0-$BUILD-$SHA-unsigned.ipa"
           EXT="WiFi-Clear-iOS-1.2.0-$BUILD-$SHA-hotspot-ext-unsigned.ipa"
           # Main IPA: no app extensions, so one provisioning profile (the app's) signs it, as with test build 1.
+          # Build marker for the self-check: which IPA this is and from which commit (the app is unsigned here, so
+          # editing its Info.plist is safe; the signing tool signs the edited file).
+          mark() { /usr/libexec/PlistBuddy -c "Add :WFCBuildVariant string $2" -c "Add :WFCBuildCommit string $SHA" "$1/Info.plist"; }
           rm -rf "$OUT/Payload" && mkdir -p "$OUT/Payload" && cp -R "$APP" "$OUT/Payload/"
           rm -rf "$OUT/Payload/WiFiClear.app/Extensions"
+          mark "$OUT/Payload/WiFiClear.app" without-extensions
+          /usr/libexec/PlistBuddy -c "Print :WFCBuildVariant" -c "Print :WFCBuildCommit" "$OUT/Payload/WiFiClear.app/Info.plist"
           (cd "$OUT" && zip -qry "$BASE" Payload && rm -rf Payload)
           # Hotspot IPA: also carries the hotspot evaluation / authentication provider extensions, each of which
           # needs its own App ID and provisioning profile when signing.
           mkdir -p "$OUT/Payload" && cp -R "$APP" "$OUT/Payload/"
+          mark "$OUT/Payload/WiFiClear.app" with-extensions
+          /usr/libexec/PlistBuddy -c "Print :WFCBuildVariant" -c "Print :WFCBuildCommit" "$OUT/Payload/WiFiClear.app/Info.plist"
           (cd "$OUT" && zip -qry "$EXT" Payload && rm -rf Payload)
           cp WiFiClear/WiFiClear.entitlements WiFiClear/WiFiClear-SystemWiFi.entitlements HotspotExtensions/HotspotExtension.entitlements "$OUT/"
           (cd "$OUT" && shasum -a 256 "$BASE" > "$BASE.sha256" && shasum -a 256 "$EXT" > "$EXT.sha256")
@@ -130,6 +137,8 @@ jobs:
           xcrun simctl bootstatus "$UDID" -b
           xcrun simctl ui "$UDID" appearance light || true
           xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 || true
+          # Same marker as the hotspot-ext IPA, so the screenshots show the build section filled in.
+          /usr/libexec/PlistBuddy -c "Add :WFCBuildVariant string with-extensions" -c "Add :WFCBuildCommit string $(git rev-parse --short HEAD)" "$APP/Info.plist"
           xcrun simctl install "$UDID" "$APP"
           for SCREEN in overview toolbox ping settings selfcheck selfcheck-hotspot selfcheck-enable channels networks; do
             xcrun simctl terminate "$UDID" cn.wificlear.app.ios >/dev/null 2>&1 || true

@@ -70,6 +70,9 @@ enum SelfCheck {
         #else
         out["simulator"] = false
         #endif
+        let build = BundleInventory.build(), contents = BundleInventory.contents()
+        out["build"] = build
+        out["bundle"] = contents
 
         // Provisioning profile shipped in the bundle by the signing tool.
         var profileEntitlements: [String: Any]?
@@ -207,8 +210,64 @@ enum SelfCheck {
             out["sources"] = sources
             out["hotspot"] = ["supported": manager["supported"] as? Bool ?? false, "enabled": manager["enabled"] as? Bool ?? false,
                               "embedded": (manager["embeddedEvaluation"] as? Bool ?? false) || (manager["embeddedAuthentication"] as? Bool ?? false),
-                              "lastAction": HotspotManagerControl.lastAction ?? ""]
+                              "lastAction": HotspotManagerControl.lastAction ?? "",
+                              "verdict": BundleInventory.verdict(build: build, contents: contents)]
             completion(out)
         }
+    }
+}
+
+
+/// What this package is and what the signing tool left in it, for the self-check.
+///
+/// The build variant is not guessed from the bundle: CI writes `WFCBuildVariant` ("with-extensions" for the
+/// hotspot-ext IPA, "without-extensions" for the main IPA) and `WFCBuildCommit` into the app's Info.plist when it
+/// packages each IPA. A build that did not come from CI has neither key ("unmarked").
+enum BundleInventory {
+    static let withExtensions = "with-extensions"
+    static let withoutExtensions = "without-extensions"
+    static let folders = ["Extensions", "PlugIns"]
+
+    static func build() -> JSON {
+        let info = Bundle.main.infoDictionary ?? [:]
+        return ["variant": info["WFCBuildVariant"] as? String ?? "",
+                "build": info["CFBundleVersion"] as? String ?? "",
+                "version": info["CFBundleShortVersionString"] as? String ?? "",
+                "commit": info["WFCBuildCommit"] as? String ?? ""]
+    }
+
+    /// Extensions/ and PlugIns/ in the running bundle: whether each exists, its .appex bundles, and for each one
+    /// only its bundle id and whether embedded.mobileprovision and _CodeSignature are present.
+    static func contents() -> [JSON] {
+        let fm = FileManager.default
+        return folders.map { name -> JSON in
+            let dir = Bundle.main.bundleURL.appendingPathComponent(name)
+            var isDir: ObjCBool = false
+            let exists = fm.fileExists(atPath: dir.path, isDirectory: &isDir) && isDir.boolValue
+            let names = exists ? ((try? fm.contentsOfDirectory(atPath: dir.path)) ?? []).filter { $0.hasSuffix(".appex") }.sorted() : []
+            let appex = names.map { item -> JSON in
+                let url = dir.appendingPathComponent(item)
+                let info = NSDictionary(contentsOf: url.appendingPathComponent("Info.plist"))
+                return ["name": item,
+                        "bundleId": info?["CFBundleIdentifier"] as? String ?? "",
+                        "provision": fm.fileExists(atPath: url.appendingPathComponent("embedded.mobileprovision").path),
+                        "codeSignature": fm.fileExists(atPath: url.appendingPathComponent("_CodeSignature").path)]
+            }
+            return ["name": name, "exists": exists, "appex": appex]
+        }
+    }
+
+    /// "signingDropped" when the package was built with the extensions but they are not in Extensions/ any more,
+    /// or one of them has no profile or signature (not checked in the simulator, where nothing is signed).
+    static func verdict(build: JSON, contents: [JSON]) -> String {
+        let variant = build["variant"] as? String ?? ""
+        guard variant == withExtensions else { return variant.isEmpty ? "unmarked" : variant }
+        let ext = contents.first { $0["name"] as? String == "Extensions" }
+        let appex = ext?["appex"] as? [JSON] ?? []
+        if appex.isEmpty { return "signingDropped" }
+        #if !targetEnvironment(simulator)
+        if appex.contains(where: { $0["provision"] as? Bool != true || $0["codeSignature"] as? Bool != true }) { return "signingDropped" }
+        #endif
+        return "ok"
     }
 }
