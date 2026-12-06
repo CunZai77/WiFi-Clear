@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Only keys the owner's current enterprise profile has (self-check of test build 1). -->
+	<!-- NEHotspotNetwork.fetchCurrent: current Wi-Fi name, BSSID and security type (with precise location). -->
+	<key>com.apple.developer.networking.wifi-info</key>
+	<true/>
+	<!-- NEHotspotConfigurationManager (getConfiguredSSIDs, shown in the self-check). -->
+	<key>com.apple.developer.networking.HotspotConfiguration</key>
+	<true/>
+	<!-- NEHotspotManager (iOS 26): turns the hotspot evaluation / authentication provider extensions on and off. -->
+	<key>com.apple.developer.networking.networkextension</key>
+	<array>
+		<string>hotspot-provider</string>
+	</array>
+	<!-- Shared with the hotspot extensions for their report (any TEAMID.* profile allows it). -->
+	<key>keychain-access-groups</key>
+	<array>
+		<string>$(AppIdentifierPrefix)cn.wificlear.shared</string>
+	</array>
+</dict>
+</plist>
