@@ -131,24 +131,41 @@ jobs:
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" | tee "$RUNNER_TEMP/device.log" | grep -E "error:|\*\* BUILD" || true
           grep -q "\*\* BUILD SUCCEEDED \*\*" "$RUNNER_TEMP/device.log"
 
-      - name: Package the unsigned IPA
+      - name: Package the unsigned IPAs
         run: |
           APP="$RUNNER_TEMP/dd-device/Build/Products/Release-iphoneos/WiFiClear.app"
           test -d "$APP"
+          ls -la "$APP/Extensions"
+          test -d "$APP/Extensions/HotspotEvaluation.appex"
+          test -d "$APP/Extensions/HotspotAuthentication.appex"
           OUT="$RUNNER_TEMP/ipa"
-          mkdir -p "$OUT/Payload"
-          cp -R "$APP" "$OUT/Payload/"
+          mkdir -p "$OUT"
           SHA=$(git rev-parse --short HEAD)
-          NAME="WiFi-Clear-iOS-1.2.0-$SHA-unsigned.ipa"
-          (cd "$OUT" && zip -qry "$NAME" Payload && rm -rf Payload)
-          cp WiFiClear/WiFiClear.entitlements WiFiClear/WiFiClear-SystemWiFi.entitlements "$OUT/"
-          (cd "$OUT" && shasum -a 256 "$NAME" > "$NAME.sha256")
+          BUILD=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP/Info.plist")
+          BASE="WiFi-Clear-iOS-1.2.0-$BUILD-$SHA-unsigned.ipa"
+          EXT="WiFi-Clear-iOS-1.2.0-$BUILD-$SHA-hotspot-ext-unsigned.ipa"
+          # Main IPA: no app extensions, so one provisioning profile (the app's) signs it, as with test build 1.
+          rm -rf "$OUT/Payload" && mkdir -p "$OUT/Payload" && cp -R "$APP" "$OUT/Payload/"
+          rm -rf "$OUT/Payload/WiFiClear.app/Extensions"
+          (cd "$OUT" && zip -qry "$BASE" Payload && rm -rf Payload)
+          # Hotspot IPA: also carries the hotspot evaluation / authentication provider extensions, each of which
+          # needs its own App ID and provisioning profile when signing.
+          mkdir -p "$OUT/Payload" && cp -R "$APP" "$OUT/Payload/"
+          (cd "$OUT" && zip -qry "$EXT" Payload && rm -rf Payload)
+          cp WiFiClear/WiFiClear.entitlements WiFiClear/WiFiClear-SystemWiFi.entitlements HotspotExtensions/HotspotExtension.entitlements "$OUT/"
+          (cd "$OUT" && shasum -a 256 "$BASE" > "$BASE.sha256" && shasum -a 256 "$EXT" > "$EXT.sha256")
           lipo -info "$APP/WiFiClear"
           otool -L "$APP/WiFiClear" | head -40
-          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist"
+          for x in "$APP" "$APP"/Extensions/*.appex; do
+            /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$x/Info.plist"
+            /usr/libexec/PlistBuddy -c "Print :EXAppExtensionAttributes:EXExtensionPointIdentifier" "$x/Info.plist" 2>/dev/null || true
+            /usr/libexec/PlistBuddy -c "Print :MinimumOSVersion" "$x/Info.plist"
+          done
           ls -la "$OUT"
-          echo "### Unsigned IPA" >> "$GITHUB_STEP_SUMMARY"
-          echo "\`$NAME\` · $(stat -f %z "$OUT/$NAME") bytes · SHA-256 \`$(cut -d' ' -f1 "$OUT/$NAME.sha256")\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "### Unsigned IPAs" >> "$GITHUB_STEP_SUMMARY"
+          for NAME in "$BASE" "$EXT"; do
+            echo "- \`$NAME\` · $(stat -f %z "$OUT/$NAME") bytes · SHA-256 \`$(cut -d' ' -f1 "$OUT/$NAME.sha256")\`" >> "$GITHUB_STEP_SUMMARY"
+          done
 
       - name: Build for the simulator
         run: |
@@ -168,10 +185,10 @@ jobs:
           xcrun simctl ui "$UDID" appearance light || true
           xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 || true
           xcrun simctl install "$UDID" "$APP"
-          for SCREEN in overview toolbox ping settings selfcheck channels networks; do
+          for SCREEN in overview toolbox ping settings selfcheck selfcheck-hotspot selfcheck-enable channels networks; do
             xcrun simctl terminate "$UDID" cn.wificlear.app.ios >/dev/null 2>&1 || true
             xcrun simctl launch "$UDID" cn.wificlear.app.ios -screen "$SCREEN" -AppleLanguages "(zh-Hans)" -AppleLocale zh_CN
-            sleep 12
+            if [ "$SCREEN" = selfcheck-enable ]; then sleep 16; else sleep 12; fi
             xcrun simctl io "$UDID" screenshot "$SHOTS/$SCREEN.png"
             # The app must still be running: no crash at start-up or while the view opened.
             xcrun simctl spawn "$UDID" launchctl list | grep -q "cn.wificlear.app.ios" || { echo "App is not running after $SCREEN"; exit 1; }

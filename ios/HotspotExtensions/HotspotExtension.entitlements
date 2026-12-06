@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Xcode's Hotspot Evaluation / Authentication Provider templates use exactly this value. -->
+	<key>com.apple.developer.networking.networkextension</key>
+	<array>
+		<string>hotspot-provider</string>
+	</array>
+	<!-- The extension leaves its report in a keychain group shared with the app (or an App Group, when the
+	     profile has one). The signing tool replaces this with what the provisioning profile allows. -->
+	<key>keychain-access-groups</key>
+	<array>
+		<string>$(AppIdentifierPrefix)cn.wificlear.shared</string>
+	</array>
+</dict>
+</plist>

@@ -9,12 +9,19 @@ import UIKit
 /// (SSID / BSSID, with the Access WiFi Information entitlement and location permission) and the radio source
 /// (nearby networks, RSSI, channel, link rate; unavailable on the public API).
 final class WifiState: NSObject, CLLocationManagerDelegate {
-    struct Identity { let ssid: String; let bssid: String; let security: String }
+    struct Identity {
+        let ssid: String; let bssid: String; let security: String
+        /// Every NEHotspotNetwork property as fetchCurrent returned it (Apple: only SSID, BSSID and security type
+        /// are filled in; the self-check shows what this phone actually returns).
+        let fields: JSON
+    }
 
     var onChange: (() -> Void)?
     var radio: RadioSource = UnavailableRadioSource(reason: RadioSources.publicApiReason)
     var radioProbe: MobileWiFiProbe?
     private(set) var identity: Identity?
+    /// "off", "enabled" or "unsupported": whether the hotspot extensions are switched on (shown on the pages).
+    static var hotspotState = "off"
     private(set) var identityNote = "not read yet"
     private(set) var lastReading: RadioReading?
     private(set) var wifiPath: Network.NWPath?
@@ -96,7 +103,7 @@ final class WifiState: NSObject, CLLocationManagerDelegate {
                     case .enterprise: security = "[RSN-EAP]"
                     default: security = "?"
                     }
-                    self.identity = Identity(ssid: network.ssid, bssid: ProbeConfig.normalizeMac(network.bssid), security: security)
+                    self.identity = Identity(ssid: network.ssid, bssid: ProbeConfig.normalizeMac(network.bssid), security: security, fields: WifiState.fields(network))
                     self.identityNote = "fetchCurrent returned the current network"
                 } else {
                     self.identity = nil
@@ -105,6 +112,23 @@ final class WifiState: NSObject, CLLocationManagerDelegate {
                 if before != self.identity?.bssid { self.onChange?() }
             }
         }
+    }
+
+    static func securityName(_ t: NEHotspotNetworkSecurityType) -> String {
+        switch t {
+        case .open: return "open"
+        case .WEP: return "WEP"
+        case .personal: return "personal"
+        case .enterprise: return "enterprise"
+        case .unknown: return "unknown"
+        @unknown default: return "raw \(t.rawValue)"
+        }
+    }
+
+    /// All readable NEHotspotNetwork properties of a fetchCurrent result.
+    static func fields(_ n: NEHotspotNetwork) -> JSON {
+        ["signalStrength": n.signalStrength.isFinite ? n.signalStrength : -1, "isSecure": n.isSecure, "didAutoJoin": n.didAutoJoin,
+         "didJustJoin": n.didJustJoin, "isChosenHelper": n.isChosenHelper, "securityType": "\(securityName(n.securityType)) (\(n.securityType.rawValue))"]
     }
 
     /// Reads the radio source's current values off the main thread.
@@ -130,14 +154,20 @@ final class WifiState: NSObject, CLLocationManagerDelegate {
         refreshIdentity()
         refreshReading()
         let identity = self.identity, reading = lastReading, path = wifiPath, permission = self.permission, services = locationServices
-        let radio = self.radio, networks = radio.networks, oui = self.oui
+        let radio = self.radio, oui = self.oui
+        let hotspot = radio as? HotspotRadioSource
+        hotspot?.reload()
+        let networks = radio.networks
+        let relative = identity.flatMap { id in hotspot?.signalPercent(bssid: id.bssid) }
+        let hotspotState = WifiState.hotspotState
+        let capsBase = radio.capabilities.json, radioId = radio.id
         DispatchQueue.global(qos: .userInitiated).async {
             let address = Probes.wifiAddress()
             let connected = path?.status == .satisfied || address != nil
             var root: JSON = ["permission": permission, "locationEnabled": services, "wifiEnabled": true, "scanState": scanState,
                               "message": message, "sampleTime": Clock.wallMs]
-            var caps = radio.capabilities.json
-            caps["platform"] = "ios"; caps["source"] = radio.id
+            var caps = capsBase
+            caps["platform"] = "ios"; caps["source"] = radioId; caps["hotspot"] = hotspotState
             root["radio"] = caps
             root["networks"] = networks.map { n -> JSON in
                 var row = n
@@ -150,6 +180,8 @@ final class WifiState: NSObject, CLLocationManagerDelegate {
                     current["ssid"] = identity.ssid
                     current["bssid"] = identity.bssid
                     current["deviceModel"] = WifiState.deviceModel
+                    if !identity.security.isEmpty, identity.security != "?" { current["capabilities"] = identity.security }
+                    if let relative { current["signalPercent"] = relative }
                     if let oui { oui.identity(into: &current, bssid: identity.bssid) }
                 } else { current["ssid"] = ""; current["bssid"] = "" }
                 if let reading {

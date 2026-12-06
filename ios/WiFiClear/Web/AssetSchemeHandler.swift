@@ -65,7 +65,7 @@ enum BridgeScript {
     static let methods = ["applyLanguage", "applyAppearance", "pickPlanImage", "exportFieldReport", "signalTone", "openSurvey", "exportSurvey",
                           "exportCSV", "exportProject", "runProfessional", "openCameraReview", "startSuite", "stopSuite", "stopProfessional",
                           "sendTerminal", "lookupMac", "startRoaming", "stopRoaming", "refresh", "scan", "requestPermissions", "openSettings",
-                          "minimize", "share", "selfCheck", "copyText"]
+                          "minimize", "share", "selfCheck", "copyText", "hotspotExtensions"]
 
     static func source(dark: Bool, languages: String) -> String {
         let state = Js.encode(["dark": dark, "languages": languages])

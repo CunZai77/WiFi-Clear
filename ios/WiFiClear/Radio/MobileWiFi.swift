@@ -43,17 +43,21 @@ final class MobileWiFiClient {
     }
 
     /// Opens the framework and creates a client. Every step's outcome is written to `notes`.
-    static func open(notes: inout [String], symbolsFound: inout [String: Bool]) -> MobileWiFiClient? {
+    static func open(notes: inout [String], symbolsFound: inout [String: Bool], steps: inout JSON) -> MobileWiFiClient? {
         guard let handle = dlopen(path, RTLD_LAZY | RTLD_LOCAL) else {
-            notes.append("dlopen: " + (dlerror().map { String(cString: $0) } ?? "failed"))
+            let e = dlerror().map { String(cString: $0) } ?? "failed"
+            notes.append("dlopen: " + e)
+            steps["dlopen"] = "failed: " + e
             return nil
         }
+        steps["dlopen"] = "ok"
         var symbols: [String: UnsafeMutableRawPointer] = [:]
         for name in symbolNames {
             let s = dlsym(handle, name)
             symbolsFound[name] = s != nil
             if let s { symbols[name] = s }
         }
+        steps["symbols"] = "\(symbols.count)/\(symbolNames.count)"
         guard let create = symbols["WiFiManagerClientCreate"].map({ unsafeBitCast($0, to: ManagerCreate.self) }),
               let devices = symbols["WiFiManagerClientCopyDevices"].map({ unsafeBitCast($0, to: CopyDevices.self) }) else {
             notes.append("dlsym: WiFiManagerClientCreate / WiFiManagerClientCopyDevices missing")
@@ -61,10 +65,15 @@ final class MobileWiFiClient {
         }
         guard let manager = create(kCFAllocatorDefault, 0) else {
             notes.append("WiFiManagerClientCreate returned NULL (no access to the Wi-Fi manager)")
+            steps["clientCreate"] = "NULL"
             return nil
         }
-        guard let array = devices(manager)?.takeRetainedValue(), CFArrayGetCount(array) > 0, let first = CFArrayGetValueAtIndex(array, 0) else {
-            notes.append("WiFiManagerClientCopyDevices returned no device (access refused or Wi-Fi interface hidden)")
+        steps["clientCreate"] = "ok"
+        let deviceArray = devices(manager)?.takeRetainedValue()
+        steps["copyDevices"] = deviceArray == nil ? "NULL" : "array"
+        steps["devices"] = deviceArray.map { CFArrayGetCount($0) } ?? 0
+        guard let array = deviceArray, CFArrayGetCount(array) > 0, let first = CFArrayGetValueAtIndex(array, 0) else {
+            notes.append("WiFiManagerClientCopyDevices returned " + (deviceArray == nil ? "NULL" : "an empty array") + " (access refused or Wi-Fi interface hidden)")
             return nil
         }
         let device = UnsafeMutableRawPointer(mutating: first)
@@ -149,6 +158,7 @@ final class MobileWiFiProbe {
     var symbols: [String: Bool] = [:]
     var client: MobileWiFiClient?
     var currentKeys: [String] = []
+    var steps: JSON = [:]
     var currentReading: RadioReading?
     var scanCount: Int?
     var scanError: String?
@@ -164,6 +174,7 @@ final class MobileWiFiProbe {
         let probe = MobileWiFiProbe()
         #if targetEnvironment(simulator)
         probe.skipped = "simulator: MobileWiFi is not available"
+        probe.steps = ["dlopen": "skipped (simulator)"]
         return probe
         #else
         let defaults = UserDefaults.standard
@@ -177,7 +188,8 @@ final class MobileWiFiProbe {
         let worker = Thread {
             var notes: [String] = []
             var symbols: [String: Bool] = [:]
-            let client = MobileWiFiClient.open(notes: &notes, symbolsFound: &symbols)
+            var steps: JSON = [:]
+            let client = MobileWiFiClient.open(notes: &notes, symbolsFound: &symbols, steps: &steps)
             var keys: [String] = []
             var reading: RadioReading?
             var count: Int?
@@ -186,15 +198,17 @@ final class MobileWiFiProbe {
                 if let record = client.currentRecord() {
                     keys = record.keys.sorted()
                     reading = MobileWiFiRadioSource.reading(record)
-                } else { notes.append("current network record: none") }
+                    steps["currentRecord"] = "\(keys.count) keys"
+                } else { notes.append("current network record: none"); steps["currentRecord"] = "none" }
                 if client.canScan {
                     let result = client.scan(timeout: max(1, timeout - 2))
                     count = result.records?.count
                     error = result.error
-                } else { error = "scan symbols missing" }
+                    steps["scan"] = result.error ?? "\(count ?? 0) networks"
+                } else { error = "scan symbols missing"; steps["scan"] = "symbols missing" }
             }
             DispatchQueue.main.async {
-                probe.notes += notes; probe.symbols = symbols; probe.client = client
+                probe.notes += notes; probe.symbols = symbols; probe.client = client; probe.steps = steps
                 probe.currentKeys = keys; probe.currentReading = reading; probe.scanCount = count; probe.scanError = error
             }
             done.signal()

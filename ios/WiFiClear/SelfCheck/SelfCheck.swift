@@ -6,20 +6,18 @@ import UIKit
 /// The "permissions and data sources" self-check: what the signed app actually received, and what each data
 /// source returns on this phone. It reports system answers as they are; nothing here is estimated.
 enum SelfCheck {
-    static let keys = ["com.apple.developer.networking.wifi-info", "com.apple.developer.networking.HotspotHelper",
-                       "com.apple.developer.networking.multicast", "com.apple.wifi.manager-access"]
+    /// Entitlements highlighted on the page (boolean ones; networkextension is listed per value below).
+    static let keys = ["com.apple.developer.networking.wifi-info", "com.apple.developer.networking.HotspotConfiguration",
+                       "com.apple.developer.networking.HotspotHelper", "com.apple.developer.networking.multicast",
+                       "com.apple.wifi.manager-access"]
+    static let networkExtensionKey = "com.apple.developer.networking.networkextension"
+    /// Values Apple documents for the networkextension entitlement on iOS; any other value in the profile is added.
+    static let networkExtensionValues = ["hotspot-provider", "app-proxy-provider", "content-filter-provider", "packet-tunnel-provider",
+                                         "dns-proxy", "dns-settings", "relay", "url-filter-provider", "app-push-provider"]
+    /// Needed only to hand the extensions' report to the app.
+    static let sharingKeys = ["com.apple.security.application-groups", "keychain-access-groups"]
 
-    /// Entitlement values of the running process, read with SecTaskCopyValueForEntitlement (looked up at run time).
-    static func granted(_ key: String) -> (known: Bool, value: Any?) {
-        typealias Create = @convention(c) (CFAllocator?) -> UnsafeMutableRawPointer?
-        typealias Copy = @convention(c) (UnsafeMutableRawPointer, CFString, UnsafeMutableRawPointer?) -> Unmanaged<AnyObject>?
-        guard let handle = dlopen("/System/Library/Frameworks/Security.framework/Security", RTLD_LAZY),
-              let c = dlsym(handle, "SecTaskCreateFromSelf"), let v = dlsym(handle, "SecTaskCopyValueForEntitlement") else { return (false, nil) }
-        let create = unsafeBitCast(c, to: Create.self), copy = unsafeBitCast(v, to: Copy.self)
-        guard let task = create(kCFAllocatorDefault) else { return (false, nil) }
-        defer { Unmanaged<AnyObject>.fromOpaque(task).release() }
-        return (true, copy(task, key as CFString, nil)?.takeRetainedValue())
-    }
+    static func granted(_ key: String) -> (known: Bool, value: Any?) { OwnEntitlements.value(key) }
 
     static func truthy(_ value: Any?) -> Bool {
         guard let value else { return false }
@@ -27,6 +25,12 @@ enum SelfCheck {
         if let a = value as? [Any] { return !a.isEmpty }
         if let s = value as? String { return !s.isEmpty }
         return true
+    }
+
+    static func strings(_ value: Any?) -> [String] {
+        if let a = value as? [String] { return a }
+        if let s = value as? String { return [s] }
+        return []
     }
 
     static func locationText(_ state: WifiState) -> String {
@@ -40,6 +44,23 @@ enum SelfCheck {
         @unknown default: status = "unknown"
         }
         return "location permission: " + status + (state.permission ? ", precise" : "")
+    }
+
+    static func ago(_ at: Double?) -> String {
+        guard let at else { return "never" }
+        let s = max(0, (Double(Clock.wallMs) - at) / 1000)
+        return s < 120 ? "\(Int(s)) s ago" : "\(Int(s / 60)) min ago"
+    }
+
+    /// One provider log as text: callbacks, last list size and its fields. No names or BSSIDs.
+    static func describe(_ log: HotspotProviderLog) -> String {
+        let total = log.commands.values.reduce(0, +)
+        var parts = ["starts: \(log.starts) (last \(ago(log.lastStart)))", "callbacks: \(total)"]
+        if !log.commands.isEmpty { parts.append("commands: " + log.commands.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: ", ")) }
+        if log.lastListAt != nil { parts.append("last list: \(log.lastList.count) networks (\(log.lastListCommand ?? "?"), \(ago(log.lastListAt)))") }
+        if let n = log.lastNetwork { parts.append("last network: signalStrength=\(n.signal.map { String(format: "%.2f", $0) } ?? "none"), isSecure=\(n.secure.map { "\($0)" } ?? "none") (\(ago(log.lastNetworkAt)))") }
+        parts.append("fields: " + (log.fields.isEmpty ? "none" : log.fields.joined(separator: ", ")))
+        return parts.joined(separator: "; ")
     }
 
     static func run(state: WifiState, completion: @escaping (JSON) -> Void) {
@@ -63,11 +84,21 @@ enum SelfCheck {
 
         var rows: [JSON] = []
         var secTask = false
-        for key in keys {
+        for key in keys + sharingKeys {
             var row: JSON = ["key": key]
             if let p = profileEntitlements { row["profile"] = truthy(p[key]) }
             let g = granted(key)
             if g.known { secTask = true; row["granted"] = truthy(g.value) }
+            rows.append(row)
+        }
+        // networkextension: one row per value, so a new profile can be compared value by value.
+        let profileNE = strings(profileEntitlements?[networkExtensionKey])
+        let grantedNE = granted(networkExtensionKey)
+        let grantedValues = strings(grantedNE.value)
+        for value in networkExtensionValues + profileNE.filter({ !networkExtensionValues.contains($0) }) {
+            var row: JSON = ["key": networkExtensionKey + ": " + value]
+            if profileEntitlements != nil { row["profile"] = profileNE.contains(value) }
+            if grantedNE.known { row["granted"] = grantedValues.contains(value) }
             rows.append(row)
         }
         out["keys"] = rows
@@ -75,15 +106,19 @@ enum SelfCheck {
 
         let probe = state.radioProbe
         let radio = state.radio
-        out["radio"] = ["source": radio.id, "notes": probe?.summary ?? "not probed yet", "symbols": probe?.symbols ?? [:], "currentKeys": probe?.currentKeys ?? []]
+        (radio as? HotspotRadioSource)?.reload()
+        out["radio"] = ["source": radio.id, "notes": probe?.summary ?? "not probed yet", "symbols": probe?.symbols ?? [:], "currentKeys": probe?.currentKeys ?? [],
+                        "steps": probe?.steps ?? [:], "channel": HotspotStore.channelDescription]
 
         let group = DispatchGroup()
         var identity: JSON = ["id": "identity"]
         group.enter()
         NEHotspotNetwork.fetchCurrent { network in
             if let network, !network.ssid.isEmpty {
+                let fields = WifiState.fields(network)
                 identity["available"] = true
-                identity["detail"] = "NEHotspotNetwork.fetchCurrent: " + locationText(state)
+                identity["detail"] = "NEHotspotNetwork.fetchCurrent: " + locationText(state) + "; " +
+                    fields.keys.sorted().map { "\($0)=\(fields[$0]!)" }.joined(separator: ", ")
                 identity["ssid"] = network.ssid
                 identity["bssid"] = ProbeConfig.normalizeMac(network.bssid)
             } else {
@@ -93,6 +128,12 @@ enum SelfCheck {
             }
             group.leave()
         }
+        var manager: JSON = [:]
+        group.enter()
+        HotspotManagerControl.status { status in manager = status; group.leave() }
+        var configured: JSON = [:]
+        group.enter()
+        HotspotConfigurationProbe.run { result in configured = result; group.leave() }
         var reading: RadioReading?
         var multicast: JSON = ["id": "multicast"]
         group.enter()
@@ -112,16 +153,60 @@ enum SelfCheck {
         }
         group.notify(queue: .main) {
             let why = radio.unavailableReason ?? probe?.summary ?? ""
-            let scanOk = radio.capabilities.scan
             var sources: [JSON] = [identity]
+
+            // MobileWiFi, step by step.
+            let steps = probe?.steps ?? [:]
+            let order = ["dlopen", "symbols", "clientCreate", "copyDevices", "devices", "currentRecord", "scan"]
+            let stepText = order.compactMap { k in steps[k].map { "\(k)=\($0)" } }.joined(separator: "; ")
+            sources.append(["id": "mobilewifi", "available": probe?.client != nil,
+                            "detail": (stepText.isEmpty ? (probe?.summary ?? "not probed yet") : stepText) + (probe?.skipped.map { "; " + $0 } ?? "")])
+
+            // NEHotspotHelper (deprecated, needs the HotspotHelper entitlement).
+            let helper = HotspotHelperProbe.shared
+            let helperDetail: String
+            switch helper.registered {
+            case .some(true): helperDetail = "NEHotspotHelper.register returned true; " + describe(helper.log)
+            case .some(false): helperDetail = "NEHotspotHelper.register returned false (needs com.apple.developer.networking.HotspotHelper)"
+            case .none: helperDetail = "not registered yet"
+            }
+            sources.append(["id": "hotspotHelper", "available": helper.registered == true, "detail": helperDetail])
+
+            // NEHotspotManager and the two extensions.
+            var m: [String] = []
+            if manager["supported"] as? Bool != true { m.append("needs iOS 26 or later") }
+            else if manager["loaded"] as? Bool == true {
+                m.append("loadFromPreferences ok; isEnabled=\(manager["enabled"] as? Bool ?? false)")
+                m.append("evaluationProvider=" + ((manager["evaluationProvider"] as? String).flatMap { $0.isEmpty ? nil : "set" } ?? "none"))
+                m.append("authenticationProvider=" + ((manager["authenticationProvider"] as? String).flatMap { $0.isEmpty ? nil : "set" } ?? "none"))
+                m.append("evaluatedSSIDs=\(manager["evaluatedSSIDs"] as? Int ?? 0)")
+            } else { m.append("loadFromPreferences failed: " + (manager["error"] as? String ?? "?")) }
+            m.append("extensions in this build: evaluation=\(manager["embeddedEvaluation"] as? Bool ?? false), authentication=\(manager["embeddedAuthentication"] as? Bool ?? false)")
+            m.append("report channel: " + HotspotStore.channelDescription)
+            sources.append(["id": "hotspotManager", "available": manager["enabled"] as? Bool == true, "detail": m.joined(separator: "; ")])
+            let report = HotspotStore.read()
+            let evaluation = report?.evaluation ?? HotspotProviderLog()
+            let authentication = report?.authentication ?? HotspotProviderLog()
+            sources.append(["id": "hotspotEvaluation", "available": !evaluation.lastList.isEmpty, "detail": report == nil ? "no report from the extension yet" : describe(evaluation)])
+            sources.append(["id": "hotspotAuthentication", "available": authentication.lastNetwork != nil, "detail": report == nil ? "no report from the extension yet" : describe(authentication)])
+            sources.append(["id": "hotspotConfiguration", "available": true,
+                            "detail": "NEHotspotConfigurationManager.getConfiguredSSIDs: \(configured["count"] as? Int ?? 0) networks configured by this app (it never lists other networks)"])
+
+            let caps = radio.capabilities
+            let scanOk = caps.scan
+            let listFields = caps.listChannel ? "" : " (no channel or band in this list)"
             sources.append(["id": "scan", "available": scanOk,
-                            "detail": scanOk ? "MobileWiFi scan: \(radio.networks.count) networks in the last result" : (probe?.scanCount.map { "MobileWiFi scan returned \($0) networks" } ?? why)])
+                            "detail": scanOk ? "\(radio.id): \(radio.networks.count) networks in the last list" + listFields : (probe?.scanCount.map { "MobileWiFi scan returned \($0) networks" } ?? why)])
             let r = reading ?? probe?.currentReading
-            sources.append(["id": "rssi", "available": r?.rssi != nil, "detail": r?.rssi.map { "\(radio.id): \($0) dBm" } ?? why])
+            let relative = (radio as? HotspotRadioSource).flatMap { src in state.identity.flatMap { src.signalPercent(bssid: $0.bssid) } }
+            sources.append(["id": "rssi", "available": r?.rssi != nil || relative != nil,
+                            "detail": r?.rssi.map { "\(radio.id): \($0) dBm" } ?? relative.map { "\(radio.id): relative \($0) % (signalStrength, not dBm)" } ?? why])
             sources.append(["id": "channel", "available": r?.frequency != nil, "detail": r?.frequency.map { "\(radio.id): \($0) MHz" + (r?.width.map { ", \($0) MHz wide" } ?? "") } ?? why])
             sources.append(["id": "rate", "available": r?.linkSpeed != nil, "detail": r?.linkSpeed.map { "\(radio.id): \($0) Mbps" } ?? (r != nil ? "record has no rate key (keys: " + (r?.keys.joined(separator: ", ") ?? "") + ")" : why)])
             sources.append(multicast)
             out["sources"] = sources
+            out["hotspot"] = ["supported": manager["supported"] as? Bool ?? false, "enabled": manager["enabled"] as? Bool ?? false,
+                              "embedded": (manager["embeddedEvaluation"] as? Bool ?? false) || (manager["embeddedAuthentication"] as? Bool ?? false)]
             completion(out)
         }
     }

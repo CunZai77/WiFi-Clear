@@ -6,8 +6,10 @@ struct RadioCapabilities {
     var signal = false    // RSSI of the current connection
     var channel = false   // channel / frequency of the current connection
     var rate = false      // negotiated link rate of the current connection
+    var signalRelative = false  // 0...100 % relative strength (NEHotspotNetwork.signalStrength), not dBm
+    var listChannel = true      // nearby rows carry a frequency (false for the hotspot extension list)
 
-    var json: JSON { ["scan": scan, "signal": signal, "channel": channel, "rate": rate] }
+    var json: JSON { ["scan": scan, "signal": signal, "channel": channel, "rate": rate, "signalRelative": signalRelative, "listChannel": listChannel] }
 }
 
 /// Current-connection radio fields, in the units the Android bridge uses.
@@ -16,6 +18,7 @@ struct RadioReading {
     var frequency: Int?
     var linkSpeed: Int?
     var width: Int?
+    var signalPercent: Int?
     var keys: [String] = []
 }
 
@@ -48,7 +51,7 @@ final class UnavailableRadioSource: RadioSource {
 }
 
 enum RadioSources {
-    static let publicApiReason = "iOS public API: no Wi-Fi scan, RSSI, channel or link rate for third-party apps (NEHotspotNetwork gives SSID/BSSID only)"
+    static let publicApiReason = "iOS public API: no Wi-Fi scan, RSSI, channel or link rate for third-party apps (fetchCurrent gives SSID, BSSID and security type only)"
 
     /// Picks the source once at start-up, on a background queue with a time limit, and never fails the app:
     /// any error leaves the unavailable source in place.
@@ -57,7 +60,7 @@ enum RadioSources {
             let probe = MobileWiFiProbe.run(timeout: 6)
             let source: RadioSource
             if let client = probe.client, probe.usable { source = MobileWiFiRadioSource(client: client, probe: probe) }
-            else { source = UnavailableRadioSource(reason: publicApiReason + (probe.summary.isEmpty ? "" : "; " + probe.summary)) }
+            else { source = HotspotRadioSource(reason: publicApiReason + (probe.summary.isEmpty ? "" : "; " + probe.summary)) }
             DispatchQueue.main.async { completion(source, probe) }
         }
     }

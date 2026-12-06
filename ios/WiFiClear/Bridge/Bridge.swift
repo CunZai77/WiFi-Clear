@@ -96,6 +96,15 @@ enum Bridge {
             c.roaming.stop(L10n.s("stopped_by_hand"))
         case "selfCheck":
             SelfCheck.run(state: c.state) { result in c.evaluate("window.onSelfCheck && window.onSelfCheck(\(Js.encode(result)))") }
+        case "hotspotExtensions":
+            let done: (String?) -> Void = { failure in
+                c.refreshHotspotState {
+                    if let failure { c.error(failure) } else { c.pageMessage(str(0) == "enable" ? "ios.hotspot.enabledToast" : "ios.hotspot.disabledToast") }
+                    SelfCheck.run(state: c.state) { result in c.evaluate("window.onSelfCheck && window.onSelfCheck(\(Js.encode(result)))") }
+                }
+            }
+            if str(0) == "enable" { HotspotManagerControl.enable(currentSSID: c.state.identity?.ssid, completion: done) }
+            else if str(0) == "disable" { HotspotManagerControl.disable(completion: done) }
         case "copyText":
             if let text = str(0), text.count <= 200_000 { UIPasteboard.general.string = text }
         default:
@@ -110,10 +119,11 @@ enum Bridge {
     /// Without a radio source there is nothing to scan: the page is refreshed and told why, instead of pretending.
     private static func scan(_ c: WebViewController) {
         let source = c.state.radio
+        (source as? HotspotRadioSource)?.reload()
         guard source.id != "none" else {
             c.state.refreshIdentity(force: true)
             c.publish()
-            c.pageMessage("ios.radio.scanToast")
+            c.pageMessage(WifiState.hotspotState == "enabled" ? "ios.hotspot.scanHint" : "ios.radio.scanToast")
             return
         }
         guard c.scanState != "scanning" else { return }

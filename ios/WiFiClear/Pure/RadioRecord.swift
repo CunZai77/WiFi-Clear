@@ -122,7 +122,7 @@ enum Provision {
         if let b = value as? Bool { return b ? "true" : "false" }
         if let n = value as? NSNumber { return CFGetTypeID(n) == CFBooleanGetTypeID() ? (n.boolValue ? "true" : "false") : n.stringValue }
         if let a = value as? [Any] {
-            if a.allSatisfy({ ($0 as? String).map { !$0.contains(".") || $0.hasPrefix("com.apple.") } ?? false }), a.count <= 8 { return "[" + a.compactMap { $0 as? String }.joined(separator: ", ") + "]" }
+            if a.allSatisfy({ ($0 as? String).map { !$0.contains(".") || $0.hasPrefix("com.apple.") } ?? false }), a.count <= 16 { return "[" + a.compactMap { $0 as? String }.joined(separator: ", ") + "]" }
             return "[\(a.count)]"
         }
         if value is String { return "(text)" }

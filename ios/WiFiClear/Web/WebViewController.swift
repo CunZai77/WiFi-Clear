@@ -54,6 +54,9 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
 
         state.onChange = { [weak self] in self?.publish() }
         state.start()
+        // NEHotspotHelper only registers with the HotspotHelper entitlement; without it this returns false.
+        HotspotHelperProbe.shared.register()
+        refreshHotspotState()
         RadioSources.choose { [weak self] source, probe in
             guard let self else { return }
             self.state.radio = source
@@ -88,6 +91,16 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         UserDefaults.standard.set(mode, forKey: "appearance-mode")
         overrideUserInterfaceStyle = mode == "dark" ? .dark : mode == "light" ? .light : .unspecified
         setNeedsStatusBarAppearanceUpdate()
+    }
+
+    /// Whether the hotspot extensions are switched on (NEHotspotManager); the pages word their hints by it.
+    func refreshHotspotState(then: (() -> Void)? = nil) {
+        HotspotManagerControl.status { [weak self] status in
+            if status["supported"] as? Bool != true { WifiState.hotspotState = "unsupported" }
+            else { WifiState.hotspotState = (status["enabled"] as? Bool == true) ? "enabled" : "off" }
+            self?.publish()
+            then?()
+        }
     }
 
     override func traitCollectionDidChange(_ previous: UITraitCollection?) {

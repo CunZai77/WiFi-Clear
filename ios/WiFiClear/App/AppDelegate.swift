@@ -27,11 +27,16 @@ enum ScreenshotScript {
         case "ping": steps = ["document.querySelector('[data-open-tool=\"ping\"]').click()"]
         case "settings": steps = ["document.querySelector('.mobile-settings,[data-action=\"settings\"]').click()"]
         case "selfcheck": steps = ["document.querySelector('.mobile-settings,[data-action=\"settings\"]').click()", "document.querySelector('[data-action=\"self-check\"]').click()"]
+        case "selfcheck-hotspot": steps = ["document.querySelector('.mobile-settings,[data-action=\"settings\"]').click()", "document.querySelector('[data-action=\"self-check\"]').click()", "",
+                                          "var t=document.querySelector('[data-action^=\"hotspot-\"]')||[...document.querySelectorAll('#self-check h3')].pop();t&&t.scrollIntoView({block:'center'})"]
+        case "selfcheck-enable": steps = ["document.querySelector('.mobile-settings,[data-action=\"settings\"]').click()", "document.querySelector('[data-action=\"self-check\"]').click()", "",
+                                          "document.querySelector('[data-action=\"hotspot-enable\"]').click()", "",
+                                          "var t=document.querySelector('[data-action^=\"hotspot-\"]')||[...document.querySelectorAll('#self-check h3')].pop();t&&t.scrollIntoView({block:'center'})"]
         case "channels": steps = ["document.querySelector('nav [data-page=\"channels\"]').click()"]
         case "networks": steps = ["document.querySelector('nav [data-page=\"networks\"]').click()"]
         default: steps = []
         }
-        for (n, step) in steps.enumerated() {
+        for (n, step) in steps.enumerated() where !step.isEmpty {
             DispatchQueue.main.asyncAfter(deadline: .now() + 2.5 + Double(n) * 2) { c.evaluate("try{\(step)}catch(e){}") }
         }
         #endif

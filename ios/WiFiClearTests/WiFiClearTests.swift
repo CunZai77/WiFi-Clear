@@ -121,4 +121,43 @@ final class WiFiClearTests: XCTestCase {
         XCTAssertEqual(Provision.describe("TEAM.cn.wificlear.app.ios"), "(text)")
         XCTAssertNil(Provision.parse(Data("no plist".utf8)))
     }
+
+    func testHotspotReportRecordsWhatTheSystemGave() throws {
+        var log = HotspotProviderLog()
+        let list = [HotspotNetworkRecord(ssid: "Lab", bssid: "a0:0b:0c:0d:0e:0f", signal: 0.62, secure: true),
+                    HotspotNetworkRecord(ssid: "", bssid: "a0:0b:0c:0d:0e:10", signal: nil, secure: nil)]
+        log.record(command: "filterScanList", network: nil, list: list, now: 1000)
+        log.record(command: "evaluate", network: list[0], list: nil, now: 2000)
+        XCTAssertEqual(log.commands, ["filterScanList": 1, "evaluate": 1])
+        XCTAssertEqual(log.lastList.count, 2)
+        XCTAssertEqual(log.lastListCommand, "filterScanList")
+        XCTAssertEqual(log.lastNetworkAt, 2000)
+        XCTAssertEqual(log.fields, ["ssid", "bssid", "signalStrength", "isSecure"])
+        var report = HotspotReport()
+        report.evaluation = log
+        let decoded = try XCTUnwrap(HotspotReport.decode(report.encoded()))
+        XCTAssertEqual(decoded, report)
+        XCTAssertEqual(HotspotReport.percent(0.62), 62)
+        XCTAssertEqual(HotspotReport.percent(1), 100)
+        XCTAssertNil(HotspotReport.percent(-0.1))
+        XCTAssertNil(HotspotReport.percent(.nan))
+        XCTAssertNil(HotspotReport.percent(nil))
+        XCTAssertEqual(HotspotProviderLog().fields, [])
+    }
+
+    func testProfileArraysListEveryNetworkExtensionValue() {
+        let values = ["app-proxy-provider", "content-filter-provider", "packet-tunnel-provider", "dns-proxy", "dns-settings", "relay", "url-filter-provider", "hotspot-provider"]
+        XCTAssertEqual(Provision.describe(values), "[" + values.joined(separator: ", ") + "]")
+        XCTAssertEqual(Provision.describe(["TEAM.*"]), "[1]")
+    }
+
+    func testOuiNamesTheVendorOfAGlobalBssid() throws {
+        let text = try String(contentsOf: WiFiClearTests.repo.appendingPathComponent("app/src/main/assets/oui.tsv"), encoding: .utf8)
+        let table = OuiTable.read(text)
+        let bssid = "00:25:6c:00:00:01"
+        var out: [String: Any] = [:]
+        table.identity(into: &out, bssid: bssid)
+        XCTAssertEqual(out["addressKind"] as? String, "global")
+        XCTAssertTrue((out["manufacturer"] as? String ?? "").contains("Azimut"), "\(out)")
+    }
 }
