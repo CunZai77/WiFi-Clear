@@ -1,0 +1,32 @@
+#include <winver.h>
+
+101 ICON "wifi-clear.ico"
+1 24 "app.manifest"
+
+1 VERSIONINFO
+FILEVERSION 1,2,0,1
+PRODUCTVERSION 1,2,0,1
+FILEFLAGSMASK 0x3fL
+FILEFLAGS 0x2L
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904b0"
+    BEGIN
+      VALUE "CompanyName", "CunZai77"
+      VALUE "FileDescription", "WiFi Clear Windows Preview 1"
+      VALUE "FileVersion", "1.2.0.1"
+      VALUE "InternalName", "WiFi-Clear"
+      VALUE "LegalCopyright", "Copyright 2026 CunZai77 (https://github.com/CunZai77/WiFi-Clear)"
+      VALUE "OriginalFilename", "WiFi-Clear.exe"
+      VALUE "ProductName", "WiFi Clear"
+      VALUE "ProductVersion", "1.2.0 Windows Preview 1"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x0409, 1200
+  END
+END

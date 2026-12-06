@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""Cross-build the portable Windows x64 preview with MinGW-w64."""
+
+import argparse
+import hashlib
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+from zipfile import ZIP_DEFLATED, ZipFile
+
+
+def run(*command, cwd=None, env=None):
+    subprocess.run(command, cwd=cwd, env=env, check=True)
+
+
+def write_digest(path):
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    Path(str(path) + ".sha256").write_text(f"{digest}  {path.name}\n", encoding="ascii")
+    print(f"{digest}  {path}")
+
+
+def build(args):
+    source = Path(__file__).resolve().parent
+    root = source.parent
+    output = args.output.resolve() if args.output else root / "output" / "windows"
+    output.mkdir(parents=True, exist_ok=True)
+    exe = output / "WiFi-Clear.exe"
+    archive = output / "WiFi-Clear-1.2.0-windows-preview1-x64.zip"
+
+    with tempfile.TemporaryDirectory(prefix="wifi-clear-build-") as directory:
+        work = Path(directory)
+        for name in ("app.rc", "app.manifest"):
+            shutil.copyfile(source / name, work / name)
+        run(args.magick, "-background", "none", root / "docs" / "wifi-clear-icon.svg",
+            "-define", "icon:auto-resize=128,64,48,32,16", work / "wifi-clear.ico")
+        env = dict(os.environ)
+        for compiler in (args.cxx, args.windres):
+            executable = shutil.which(compiler)
+            if executable:
+                env["PATH"] = str(Path(executable).resolve().parent) + os.pathsep + env.get("PATH", "")
+        run(args.windres, "--codepage=65001", "--preprocessor", args.cxx,
+            "--preprocessor-arg=-E", "--preprocessor-arg=-xc-header", "--preprocessor-arg=-DRC_INVOKED",
+            "app.rc", "app.o", cwd=work, env=env)
+        run(args.cxx, "-std=c++17", "-O2", "-Wall", "-Wextra", "-Wpedantic", "-Werror", "-s",
+            "-municode", "-mwindows", "-static", "-DUNICODE", "-D_UNICODE", "-DNOMINMAX",
+            "-D_WIN32_WINNT=0x0A00", "-Wl,--no-insert-timestamp,--major-os-version,10,--minor-os-version,0",
+            "-Wl,--major-subsystem-version,10,--minor-subsystem-version,0", "-o", work / exe.name,
+            source / "main.cpp", source / "wlan.cpp", work / "app.o",
+            "-lwlanapi", "-lws2_32", "-liphlpapi", "-lcomctl32", "-lgdi32", "-lshell32", cwd=work, env=env)
+        shutil.copyfile(work / exe.name, exe)
+
+    with ZipFile(archive, "w", ZIP_DEFLATED, compresslevel=9) as package:
+        for file in (exe, source / "README.md", root / "LICENSE.md", root / "NOTICE.md"):
+            package.write(file, file.name)
+    write_digest(exe)
+    write_digest(archive)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--cxx", default="x86_64-w64-mingw32-g++-posix")
+    parser.add_argument("--windres", default="x86_64-w64-mingw32-windres")
+    parser.add_argument("--magick", default="magick")
+    parser.add_argument("--output", type=Path)
+    build(parser.parse_args())

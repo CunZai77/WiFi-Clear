@@ -1,0 +1,133 @@
+// Run against the packaged GUI in an English Windows session or Wine.
+#include <windows.h>
+#include <commctrl.h>
+
+#include <cstdio>
+#include <cwchar>
+#include <iterator>
+#include <string>
+
+namespace {
+
+struct AppWindow {
+    DWORD pid;
+    HWND window{};
+};
+
+BOOL CALLBACK find_window(HWND window, LPARAM context) {
+    auto& target = *reinterpret_cast<AppWindow*>(context);
+    DWORD pid = 0;
+    GetWindowThreadProcessId(window, &pid);
+    wchar_t name[64];
+    if (pid == target.pid && GetClassNameW(window, name, 64) && std::wcscmp(name, L"WiFiClearDesktop") == 0) {
+        target.window = window;
+        return FALSE;
+    }
+    return TRUE;
+}
+
+template <typename Predicate> bool wait_until(Predicate predicate) {
+    const auto end = GetTickCount64() + 12000;
+    do {
+        if (predicate()) return true;
+        Sleep(30);
+    } while (GetTickCount64() < end);
+    return false;
+}
+
+std::wstring text(HWND control) {
+    wchar_t value[1024]{};
+    SendMessageW(control, WM_GETTEXT, std::size(value), reinterpret_cast<LPARAM>(value));
+    return value;
+}
+
+void set_text(HWND control, const wchar_t* value) {
+    SendMessageW(control, WM_SETTEXT, 0, reinterpret_cast<LPARAM>(value));
+}
+
+void click(HWND app, int id) {
+    SendMessageW(app, WM_COMMAND, MAKEWPARAM(id, BN_CLICKED),
+                 reinterpret_cast<LPARAM>(GetDlgItem(app, id)));
+}
+
+bool check(HWND app) {
+    const HWND refresh = GetDlgItem(app, 101);
+    const HWND rescan = GetDlgItem(app, 102);
+    if (!wait_until([&] { return IsWindowEnabled(refresh); })) return false;
+    click(app, 101);
+    if (!wait_until([&] { return IsWindowEnabled(refresh); })) return false;
+    click(app, 102);
+    if (!wait_until([&] { return IsWindowEnabled(rescan); })) return false;
+    std::wprintf(L"WLAN status: %ls\n", text(GetDlgItem(app, 118)).c_str());
+    click(app, 106);
+    const HWND nearby = GetDlgItem(app, 109);
+    if (!IsWindowVisible(nearby) || SendMessageW(nearby, CB_GETCOUNT, 0, 0) != 2) return false;
+    SendMessageW(nearby, CB_SETCURSEL, 1, 0);
+    SendMessageW(app, WM_COMMAND, MAKEWPARAM(109, CBN_SELCHANGE), reinterpret_cast<LPARAM>(nearby));
+    click(app, 107);
+    if (IsWindowVisible(nearby)) return false;
+    click(app, 108);
+
+    const HWND dns = GetDlgItem(app, 110);
+    const HWND subnet = GetDlgItem(app, 111);
+    if (!IsWindowVisible(dns) || !IsWindowVisible(subnet)) return false;
+    set_text(GetDlgItem(app, 114), L"localhost");
+    click(app, 110);
+    if (!wait_until([&] { return IsWindowEnabled(dns); })) return false;
+    const auto dns_result = text(GetDlgItem(app, 116));
+    if (dns_result.find(L"127.0.0.1") == std::wstring::npos &&
+        dns_result.find(L"::1") == std::wstring::npos) {
+        std::fwprintf(stderr, L"Unexpected DNS result: %ls\n", dns_result.c_str());
+        return false;
+    }
+
+    set_text(GetDlgItem(app, 115), L"192.168.1.42/24");
+    click(app, 111);
+    const auto result = text(GetDlgItem(app, 117));
+    if (result.find(L"192.168.1.0/24") == std::wstring::npos ||
+        result.find(L"255.255.255.0") == std::wstring::npos ||
+        result.find(L"254") == std::wstring::npos) {
+        std::fwprintf(stderr, L"Unexpected subnet result: %ls\n", result.c_str());
+        return false;
+    }
+    set_text(GetDlgItem(app, 115), L"192.168.1.42/33");
+    click(app, 111);
+    if (text(GetDlgItem(app, 117)).find(L"/32") == std::wstring::npos) return false;
+    click(app, 105);
+    return !IsWindowVisible(dns);
+}
+
+}  // namespace
+
+int wmain(int argc, wchar_t** argv) {
+    if (argc != 2) {
+        std::fputs("Usage: smoke.exe path-to-WiFi-Clear.exe\n", stderr);
+        return 2;
+    }
+    STARTUPINFOW startup{};
+    startup.cb = sizeof(startup);
+    PROCESS_INFORMATION process{};
+    if (!CreateProcessW(argv[1], nullptr, nullptr, nullptr, FALSE, 0, nullptr, nullptr, &startup, &process)) {
+        std::fprintf(stderr, "Launch failed with Windows error %lu.\n", GetLastError());
+        return 1;
+    }
+    CloseHandle(process.hThread);
+
+    AppWindow target{process.dwProcessId};
+    const bool appeared = wait_until([&] {
+        EnumWindows(find_window, reinterpret_cast<LPARAM>(&target));
+        return target.window && IsWindowVisible(target.window);
+    });
+    const bool passed = appeared && check(target.window);
+    if (appeared) SendMessageW(target.window, WM_CLOSE, 0, 0);
+    if (WaitForSingleObject(process.hProcess, 4000) != WAIT_OBJECT_0) TerminateProcess(process.hProcess, 1);
+    DWORD exit_code = 1;
+    GetExitCodeProcess(process.hProcess, &exit_code);
+    CloseHandle(process.hProcess);
+    if (!passed || exit_code != 0) {
+        std::fprintf(stderr, "GUI smoke test failed. Window appeared: %d. Process exit code: %lu.\n", appeared, exit_code);
+        return 1;
+    }
+    std::wprintf(L"GUI startup, refresh/rescan, Nearby and Channels navigation, localhost lookup, subnet calculation and input validation passed.\n");
+    return 0;
+}
