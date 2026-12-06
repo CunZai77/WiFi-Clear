@@ -62,13 +62,18 @@ What the value is, from Apple's sources:
 - Apple docs: [Hotspot helper](https://developer.apple.com/documentation/networkextension/hotspot-helper), [NEHotspotManager](https://developer.apple.com/documentation/networkextension/nehotspotmanager), [NEHotspotEvaluationProvider](https://developer.apple.com/documentation/networkextension/nehotspotevaluationprovider), [NEHotspotNetwork](https://developer.apple.com/documentation/networkextension/nehotspotnetwork) (`signalStrength` is 0.0–1.0), [fetchCurrent](https://developer.apple.com/documentation/networkextension/nehotspotnetwork/fetchcurrent(completionhandler:)) (fills only SSID, BSSID and security type), [TN3111](https://developer.apple.com/documentation/technotes/tn3111-ios-wifi-api-overview).
 - Apple DTS on the developer forums (not in the docs): an authentication-only hotspot helper works without `HotspotHelper`; an evaluation provider still needs it.
 
-What the app does with it:
-- The evaluation extension records `filterScanList` lists and `evaluate` networks and claims nothing: confidence none, empty filtered list.
-- The authentication extension records `authenticate` / `maintain` networks and answers "success" at once.
-- Each record holds SSID, BSSID, `signalStrength` and `isSecure`. The report goes to the app through an App Group container if the profile has one, otherwise a keychain item in `TEAMID.cn.wificlear.shared`.
-- Nothing is enabled by default. The card at the top of Settings → 权限与数据来源, "启用热点扩展", saves an `NEHotspotManager` configuration with both extensions and the current SSID in `evaluatedSSIDs`. "停用热点扩展" removes it.
-- How to trigger callbacks: open Settings > Wi-Fi for a few seconds (scan list), or disconnect and rejoin the current Wi-Fi (authenticate). The page says the same.
-- Pages: a relative signal for the current network shows as "%" with the note "not dBm". A nearby list shows name, BSSID, % and security, never a channel. The Channels page says that the system gave no channels.
+What the app does with it (test build 4; mechanism and sources in [COVERAGE.md](COVERAGE.md#hotspot-extension-mechanism-test-build-4)):
+- Nothing is enabled by default. The card at the top of Settings → 权限与数据来源 offers two experiments, each with its own button and last result:
+  - **A, authentication extension only (recommended):** authentication extension set, evaluation extension unset, current SSID added to `evaluatedSSIDs`. This is the setup Apple DTS describes for apps without the HotspotHelper entitlement. Then rejoin the current Wi-Fi.
+  - **B, both extensions:** this app's `evaluatedSSIDs` entries removed, so the evaluation extension is asked about networks as they are joined. DTS says it needs HotspotHelper, and its sandbox cannot hand data to the app, so B mainly shows whether it is called at all.
+- Only entries this app added are ever removed from `evaluatedSSIDs`. A test build 2/3 configuration (current SSID listed next to the evaluation extension) is cleaned once on the next check.
+- The evaluation extension claims nothing (confidence none, empty filtered list). The authentication extension answers "success" at once. Neither changes the connection.
+- Each extension reports in three ways:
+  - Darwin notification counts (launch, callback start, callback end), which need no shared container.
+  - os_log under subsystem `cn.wificlear.app.ios.hotspot` (Console or sysdiagnose only).
+  - Its own record (SSID, BSSID, `signalStrength`, `isSecure`, and the entitlements it was really signed with), written to every app group and keychain group it has.
+- The app reads all of its own groups and keeps the newest record. No group name from the project is used: `TEAMID.*` becomes `TEAMID.cn.wificlear.shared`.
+- Pages: a relative signal for the current network shows as "%" with the note "not dBm". The Channels page says that the system gave no channels.
 
 Signing the hotspot-ext IPA: each extension is its own bundle and needs its own App ID and provisioning profile:
 - `cn.wificlear.app.ios.hotspot-evaluation` and `cn.wificlear.app.ios.hotspot-authentication`, both with Network Extensions → Hotspot Provider.
@@ -89,7 +94,8 @@ Settings → 权限与数据来源 (Permissions and data sources):
 - **Extensions in the bundle:** whether `Extensions/` and `PlugIns/` exist, the `.appex` bundles in each, and for each one its bundle ID and whether `embedded.mobileprovision` and `_CodeSignature` are present. Nothing else in the bundle is listed.
 - **Entitlements:** those in `embedded.mobileprovision` and which ones the running app actually has. That covers the five Wi-Fi keys, the two sharing keys and every `networkextension` value, one row each.
 - **Data sources**, one row each: fetchCurrent with every `NEHotspotNetwork` field as returned, MobileWiFi step by step, NEHotspotHelper, NEHotspotManager, each extension, HotspotConfiguration, scan, signal, channel, rate and multicast. The extension rows show registration, callbacks, the size of the last list and its fields.
-- **Hotspot card at the top:** when the package carries usable hotspot extensions, the first thing on the page is a card with one sentence and a "启用热点扩展" button. Its result appears in the card: success, or the system's error text, domain and code (also kept as `lastAction`). Once enabled, the card shows the two steps that make the system call the extensions: rejoin the current Wi-Fi in Settings > Wi-Fi, and stay on that page for ten seconds.
+- **Hotspot card at the top:** when the package carries usable hotspot extensions, the page starts with the two experiments, the `evaluatedSSIDs` count (and how many this app added), "turn off" and "reset counters". Each experiment's result (success, or the system's error text, domain and code) appears under it. Once one is on, the card says what to do next: rejoin the current Wi-Fi, and for B also stay on the Wi-Fi list for ten seconds.
+- **Hotspot rows**, each a conclusion with its reason: whether an extension process ever started, evaluation callbacks (count, the last list if any), authentication callbacks (count, last network and fields), and the sharing channel (app write and read-back per group, masked; where each extension record came from). Below them, the entitlements the app and each extension really have, side by side with the extension profiles.
 - **Re-runs by itself** when the app returns to the foreground, if the self-check is open or has run before.
 - **"复制结果"** always runs the check again first, then copies a short plain-text report. It holds the time, system version, build variant, the key entitlement rows, one line per data source and the hotspot extension state, without the profile's full entitlement list, location or device identifiers. Wi-Fi names and BSSIDs are masked.
 

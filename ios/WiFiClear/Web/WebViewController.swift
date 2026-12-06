@@ -56,6 +56,8 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         state.start()
         // NEHotspotHelper only registers with the HotspotHelper entitlement; without it this returns false.
         HotspotHelperProbe.shared.register()
+        // Keep the hotspot extensions' Darwin notification counts alive while the app runs.
+        HotspotSignal.registerAll()
         refreshHotspotState()
         RadioSources.choose { [weak self] source, probe in
             guard let self else { return }
@@ -95,7 +97,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
 
     /// Whether the hotspot extensions are switched on (NEHotspotManager); the pages word their hints by it.
     func refreshHotspotState(then: (() -> Void)? = nil) {
-        HotspotManagerControl.status { [weak self] status in
+        HotspotManagerControl.status(currentSSID: state.identity?.ssid) { [weak self] status in
             if status["supported"] as? Bool != true { WifiState.hotspotState = "unsupported" }
             else { WifiState.hotspotState = (status["enabled"] as? Bool == true) ? "enabled" : "off" }
             self?.publish()

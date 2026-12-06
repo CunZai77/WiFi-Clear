@@ -30,7 +30,7 @@ enum ScreenshotScript {
         case "selfcheck-hotspot": steps = ["document.querySelector('.mobile-settings,[data-action=\"settings\"]').click()", "document.querySelector('[data-action=\"self-check\"]').click()", "",
                                           "var t=document.querySelector('#hotspot-section');t&&t.scrollIntoView({block:'start'})"]
         case "selfcheck-enable": steps = ["document.querySelector('.mobile-settings,[data-action=\"settings\"]').click()", "document.querySelector('[data-action=\"self-check\"]').click()", "",
-                                          "var i=setInterval(function(){var b=document.querySelector('[data-action=\"hotspot-enable\"]');if(b){clearInterval(i);b.click();}},300)", "", "", "",
+                                          "var i=setInterval(function(){var b=document.querySelector('[data-mode=\"auth-only\"]');if(b){clearInterval(i);b.click();}},300)", "", "", "",
                                           "var t=document.querySelector('#hotspot-card');t&&t.scrollIntoView({block:'start'})"]
         case "channels": steps = ["document.querySelector('nav [data-page=\"channels\"]').click()"]
         case "networks": steps = ["document.querySelector('nav [data-page=\"networks\"]').click()"]

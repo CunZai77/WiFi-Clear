@@ -160,4 +160,55 @@ final class WiFiClearTests: XCTestCase {
         XCTAssertEqual(out["addressKind"] as? String, "global")
         XCTAssertTrue((out["manufacturer"] as? String ?? "").contains("Azimut"), "\(out)")
     }
+
+    // evaluatedSSIDs: auth-only adds the current SSID and records it as ours; switching to the evaluation
+    // experiment removes only what this app added; entries the app did not add are never touched.
+    func testEvaluatedSSIDsAddOnlyOursAndRemoveOnlyOurs() {
+        let a = HotspotSSIDPlan.apply(mode: .authOnly, current: "Home", list: ["Other"], ours: [])
+        XCTAssertEqual(a.list, ["Other", "Home"]); XCTAssertEqual(a.ours, ["Home"]); XCTAssertNil(a.error)
+        let b = HotspotSSIDPlan.apply(mode: .evaluation, current: "Home", list: a.list, ours: a.ours)
+        XCTAssertEqual(b.list, ["Other"]); XCTAssertEqual(b.ours, [])
+        // Already listed by someone else: kept, not claimed as ours.
+        let c = HotspotSSIDPlan.apply(mode: .authOnly, current: "Other", list: ["Other"], ours: [])
+        XCTAssertEqual(c.list, ["Other"]); XCTAssertEqual(c.ours, [])
+        // Full with entries that are not ours: refused, list unchanged.
+        let d = HotspotSSIDPlan.apply(mode: .authOnly, current: "Home", list: ["X", "Y"], ours: [])
+        XCTAssertNotNil(d.error); XCTAssertEqual(d.list, ["X", "Y"])
+        // Switching auth-only to another network replaces our old entry.
+        let e = HotspotSSIDPlan.apply(mode: .authOnly, current: "Cafe", list: ["Home"], ours: ["Home"])
+        XCTAssertEqual(e.list, ["Cafe"]); XCTAssertEqual(e.ours, ["Cafe"])
+        // No current SSID: nothing added, an error says why.
+        XCTAssertNotNil(HotspotSSIDPlan.apply(mode: .authOnly, current: nil, list: [], ours: []).error)
+    }
+
+    // Test builds 2 and 3 put the current SSID into evaluatedSSIDs next to the evaluation provider without a record.
+    func testLegacyEvaluatedSSIDIsCleanedOnlyOnce() {
+        let m = HotspotSSIDPlan.migrateLegacy(list: ["Home", "Corp"], current: "Home", recorded: false, evaluationProviderSet: true)
+        XCTAssertEqual(m.list, ["Corp"]); XCTAssertEqual(m.removed, ["Home"])
+        // Recorded by build 4 or later (e.g. experiment A on purpose): left alone.
+        XCTAssertEqual(HotspotSSIDPlan.migrateLegacy(list: ["Home"], current: "Home", recorded: true, evaluationProviderSet: true).removed, [])
+        // Auth-only configuration (no evaluation provider): left alone.
+        XCTAssertEqual(HotspotSSIDPlan.migrateLegacy(list: ["Home"], current: "Home", recorded: false, evaluationProviderSet: false).removed, [])
+        // The current SSID is not listed: other entries stay.
+        XCTAssertEqual(HotspotSSIDPlan.migrateLegacy(list: ["Corp"], current: "Home", recorded: false, evaluationProviderSet: true).list, ["Corp"])
+    }
+
+    // App and extensions derive the same ordered channel list from their own entitlements.
+    func testSharedChannelsComeFromEntitlementsInAFixedOrder() {
+        XCTAssertEqual(HotspotChannels.concreteKeychainGroups(["T1.*", "T1.com.x", "*", "T1.com.x"]), ["T1.cn.wificlear.shared", "T1.com.x"])
+        let list = HotspotChannels.all(appGroups: ["group.b", "group.a"], keychainGroups: ["T1.*"])
+        XCTAssertEqual(list, [.appGroup("group.a"), .appGroup("group.b"), .keychain("T1.cn.wificlear.shared")])
+        XCTAssertEqual(HotspotChannels.label(.appGroup("group.b"), in: list), "app-group #2")
+        XCTAssertEqual(HotspotChannels.label(.keychain("T1.cn.wificlear.shared"), in: list), "keychain #1")
+        XCTAssertEqual(HotspotChannels.mask("ABCDE12345.cn.wificlear.shared"), "ABC***red")
+        XCTAssertFalse(HotspotChannels.mask("group.com.example").contains("example"))
+    }
+
+    // Darwin notification state: count in the high 32 bits, Unix seconds in the low 32 bits.
+    func testSignalStatePacksCountAndTime() {
+        let s = HotspotSignal.pack(count: 7, seconds: 1_765_000_000)
+        XCTAssertEqual(HotspotSignal.unpack(s).count, 7)
+        XCTAssertEqual(HotspotSignal.unpack(s).seconds, 1_765_000_000)
+        XCTAssertEqual(HotspotSignal.unpack(0).count, 0)
+    }
 }

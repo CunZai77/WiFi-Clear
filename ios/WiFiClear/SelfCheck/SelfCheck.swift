@@ -133,7 +133,7 @@ enum SelfCheck {
         }
         var manager: JSON = [:]
         group.enter()
-        HotspotManagerControl.status { status in manager = status; group.leave() }
+        HotspotManagerControl.status(currentSSID: state.identity?.ssid) { status in manager = status; group.leave() }
         var configured: JSON = [:]
         group.enter()
         HotspotConfigurationProbe.run { result in configured = result; group.leave() }
@@ -182,16 +182,14 @@ enum SelfCheck {
                 m.append("loadFromPreferences ok; isEnabled=\(manager["enabled"] as? Bool ?? false)")
                 m.append("evaluationProvider=" + ((manager["evaluationProvider"] as? String).flatMap { $0.isEmpty ? nil : "set" } ?? "none"))
                 m.append("authenticationProvider=" + ((manager["authenticationProvider"] as? String).flatMap { $0.isEmpty ? nil : "set" } ?? "none"))
-                m.append("evaluatedSSIDs=\(manager["evaluatedSSIDs"] as? Int ?? 0)")
+                m.append("mode=\(manager["mode"] as? String ?? "?")")
+                m.append("evaluatedSSIDs=\(manager["evaluatedSSIDs"] as? Int ?? 0) (added by this app: \(manager["evaluatedSSIDsOurs"] as? Int ?? 0), current SSID listed: \(manager["currentInList"] as? Bool ?? false))")
+                m.append("legacy clean-up: \(manager["migration"] as? String ?? "none")")
             } else { m.append("loadFromPreferences failed: " + (manager["error"] as? String ?? "?")) }
             m.append("extensions in this build: evaluation=\(manager["embeddedEvaluation"] as? Bool ?? false), authentication=\(manager["embeddedAuthentication"] as? Bool ?? false)")
-            m.append("report channel: " + HotspotStore.channelDescription)
             sources.append(["id": "hotspotManager", "available": manager["enabled"] as? Bool == true, "detail": m.joined(separator: "; ")])
-            let report = HotspotStore.read()
-            let evaluation = report?.evaluation ?? HotspotProviderLog()
-            let authentication = report?.authentication ?? HotspotProviderLog()
-            sources.append(["id": "hotspotEvaluation", "available": !evaluation.lastList.isEmpty, "detail": report == nil ? "no report from the extension yet" : describe(evaluation)])
-            sources.append(["id": "hotspotAuthentication", "available": authentication.lastNetwork != nil, "detail": report == nil ? "no report from the extension yet" : describe(authentication)])
+            let diagnosis = HotspotDiagnosis.run(manager: manager)
+            sources += diagnosis.rows
             sources.append(["id": "hotspotConfiguration", "available": true,
                             "detail": "NEHotspotConfigurationManager.getConfiguredSSIDs: \(configured["count"] as? Int ?? 0) networks configured by this app (it never lists other networks)"])
 
@@ -210,7 +208,13 @@ enum SelfCheck {
             out["sources"] = sources
             out["hotspot"] = ["supported": manager["supported"] as? Bool ?? false, "enabled": manager["enabled"] as? Bool ?? false,
                               "embedded": (manager["embeddedEvaluation"] as? Bool ?? false) || (manager["embeddedAuthentication"] as? Bool ?? false),
-                              "lastAction": HotspotManagerControl.lastAction ?? "",
+                              "lastActions": HotspotManagerControl.lastActions,
+                              "mode": manager["mode"] as? String ?? "off",
+                              "evaluatedSSIDs": manager["evaluatedSSIDs"] as? Int ?? 0,
+                              "evaluatedSSIDsOurs": manager["evaluatedSSIDsOurs"] as? Int ?? 0,
+                              "migration": manager["migration"] as? String ?? "none",
+                              "entitlements": diagnosis.entitlements,
+                              "signals": diagnosis.signals,
                               "verdict": BundleInventory.verdict(build: build, contents: contents)]
             completion(out)
         }
@@ -269,5 +273,129 @@ enum BundleInventory {
         if appex.contains(where: { $0["provision"] as? Bool != true || $0["codeSignature"] as? Bool != true }) { return "signingDropped" }
         #endif
         return "ok"
+    }
+}
+
+/// The hotspot extension part of the self-check: four rows (process, evaluation, authentication, sharing), each
+/// a conclusion with its reason, plus the entitlements the app and each extension really have, side by side.
+enum HotspotDiagnosis {
+    static func ago(_ ms: Double?) -> String {
+        guard let ms else { return "never" }
+        return ISO8601DateFormatter().string(from: Date(timeIntervalSince1970: ms / 1000))
+    }
+
+    /// Entitlements in an extension's embedded.mobileprovision (what its profile allows, before signing).
+    static func profileEntitlements(kindSuffix: String) -> HotspotEntitlementSet? {
+        let dir = Bundle.main.bundleURL.appendingPathComponent("Extensions")
+        let items = (try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)) ?? []
+        for url in items where url.pathExtension == "appex" {
+            let info = NSDictionary(contentsOf: url.appendingPathComponent("Info.plist"))
+            guard (info?["CFBundleIdentifier"] as? String)?.hasSuffix(kindSuffix) == true,
+                  let data = try? Data(contentsOf: url.appendingPathComponent("embedded.mobileprovision")),
+                  let p = Provision.parse(data) else { continue }
+            func list(_ key: String) -> [String] { ((p.entitlements[key] as? [String]) ?? (p.entitlements[key] as? String).map { [$0] } ?? []).sorted() }
+            return HotspotEntitlementSet(readable: true, appGroups: list(HotspotEntitlementSet.appGroupsKey),
+                                         keychainGroups: list(HotspotEntitlementSet.keychainGroupsKey),
+                                         networkExtension: list(HotspotEntitlementSet.networkExtensionKey))
+        }
+        return nil
+    }
+
+    static func run(manager: JSON) -> (rows: [JSON], entitlements: JSON, signals: JSON) {
+        let enabled = manager["enabled"] as? Bool == true
+        let mode = manager["mode"] as? String ?? "off"
+        let report = HotspotStore.read()
+        var signals: JSON = [:]
+        var counts: [String: (count: Int, lastMs: Double?)] = [:]
+        for e in HotspotSignal.events {
+            let v = HotspotSignal.read(e)
+            counts[e] = v
+            signals[e] = ["count": v.count, "last": v.lastMs.map { ago($0) } ?? ""]
+        }
+        func c(_ e: String) -> Int { counts[e]?.count ?? 0 }
+        let signalNote = HotspotSignal.available ? "" : " (Darwin notify functions not found)"
+        var rows: [JSON] = []
+
+        // 1. Did an extension process ever start?
+        let eLaunch = c("evaluation.launch"), aLaunch = c("authentication.launch")
+        let eStarts = report?.evaluation.starts ?? 0, aStarts = report?.authentication.starts ?? 0
+        let started = eLaunch + aLaunch + eStarts + aStarts > 0
+        var p = started
+            ? "yes: evaluation launched \(eLaunch)× (last \(ago(counts["evaluation.launch"]?.lastMs))), authentication launched \(aLaunch)× (last \(ago(counts["authentication.launch"]?.lastMs)))"
+            : "no: neither extension has launched since the counters were reset"
+        if !started {
+            p += enabled ? ". Reason: the configuration is saved and enabled, so the system has not had a reason to start an extension yet (see the steps above), or it does not start them for this profile"
+                         : ". Reason: the hotspot extensions are not enabled"
+        }
+        p += ". Counted by Darwin notifications, which need no shared container\(signalNote); counts can be lost if the app was not running at all when they happened. Extension os_log (subsystem cn.wificlear.app.ios.hotspot) cannot be read by the app on iOS (OSLogStore only reads this process); use Console on a Mac or a sysdiagnose"
+        rows.append(["id": "hotspotProcess", "available": started, "detail": p])
+
+        // 2 and 3. Callbacks per extension; started-but-unfinished callbacks point to a crash.
+        func callbacks(_ kind: String, _ log: HotspotProviderLog?, _ record: HotspotExtensionRecord?) -> (Int, String) {
+            let begun = c(kind + ".command"), done = c(kind + ".done")
+            var parts = ["\(begun) callbacks (last \(ago(counts[kind + ".command"]?.lastMs)))"]
+            if begun > done { parts.append("\(begun - done) began but did not finish: the extension probably crashed or was stopped inside the callback") }
+            if let log, log.commandCount > 0 {
+                parts.append("record: " + log.commands.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: ", "))
+            }
+            return (begun, parts.joined(separator: "; "))
+        }
+        let ev = callbacks("evaluation", report?.evaluation, report?.evaluationRecord)
+        var e = ev.1
+        if ev.0 == 0 {
+            switch (enabled, mode) {
+            case (false, _): e += ". Reason: not enabled"
+            case (_, HotspotMode.authOnly.rawValue): e += ". Reason: expected, the evaluation extension is not configured in the auth-only experiment"
+            default: e += ". Reason: Apple DTS says an evaluation provider needs com.apple.developer.networking.HotspotHelper, which this profile does not have; the docs say Evaluate comes when a network is joined and FilterScanList at any time"
+            }
+        } else if let log = report?.evaluation, log.lastListAt != nil {
+            e += ". Last list: \(log.lastList.count) networks (\(log.lastListCommand ?? "?"), \(ago(log.lastListAt))), fields: " + (log.fields.isEmpty ? "none" : log.fields.joined(separator: ", "))
+        } else {
+            e += ". No network list reached the app. Reason: Apple DTS says the evaluation extension runs in a sandbox that cannot export scan results (it may read an app group but not write it)"
+        }
+        rows.append(["id": "hotspotEvaluation", "available": ev.0 > 0, "detail": e])
+
+        let au = callbacks("authentication", report?.authentication, report?.authenticationRecord)
+        var a = au.1
+        if au.0 == 0 {
+            switch (enabled, mode) {
+            case (false, _): a += ". Reason: not enabled"
+            case (_, HotspotMode.evaluation.rawValue): a += ". Reason: expected, the authentication extension is only chosen for a network an evaluation provider claimed, and this app's evaluation extension claims none"
+            default: a += (manager["currentInList"] as? Bool == true)
+                ? ". Reason: the current SSID is in evaluatedSSIDs but the system has not sent Authenticate since; rejoin this Wi-Fi. Apple's docs do not say which kinds of network (open, WPA personal, captive) get it: no source found"
+                : ". Reason: the current SSID is not in evaluatedSSIDs (connected to another network?); switch on the auth-only experiment again on this Wi-Fi"
+            }
+        } else if let n = report?.authentication.lastNetwork {
+            a += ". Last network: signalStrength=" + (n.signal.map { String(format: "%.2f", $0) } ?? "none") + ", isSecure=" + (n.secure.map { "\($0)" } ?? "none") +
+                " (\(ago(report?.authentication.lastNetworkAt))), fields: " + (report?.authentication.fields.joined(separator: ", ") ?? "none")
+        } else {
+            a += ". The callbacks happened but no record reached the app: see the sharing row"
+        }
+        rows.append(["id": "hotspotAuthentication", "available": au.0 > 0, "detail": a])
+
+        // 4. Sharing between the app and the extensions.
+        let app = HotspotEntitlementSet.current()
+        let probe = HotspotStore.appProbe()
+        let okCount = probe.filter { $0.result == "write+read ok" }.count
+        var s = probe.isEmpty ? "no channel: the app has no application-groups or keychain-access-groups entitlement"
+            : "app: \(okCount) of \(probe.count) channels write+read ok (" + probe.map { "\($0.label) \(HotspotChannels.mask($0.group)) \($0.result)" }.joined(separator: "; ") + ")"
+        let found = [report?.evaluationSource.map { "evaluation record from \($0)" }, report?.authenticationSource.map { "authentication record from \($0)" }].compactMap { $0 }
+        s += found.isEmpty ? "; no extension record on any channel" : "; " + found.joined(separator: ", ")
+        if found.isEmpty && started { s += ". Reason: an extension ran but its record is not on any channel the app can read: compare the groups below (re-signing may have given the extension different groups), and the evaluation extension cannot write at all" }
+        for (name, record) in [("evaluation", report?.evaluationRecord), ("authentication", report?.authenticationRecord)] {
+            if let w = record?.lastWrite, !w.isEmpty { s += "; \(name) last write: " + w.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value ? "ok" : "failed")" }.joined(separator: ", ") }
+        }
+        rows.append(["id": "hotspotChannel", "available": okCount > 0 && !found.isEmpty, "detail": s])
+
+        // Entitlements side by side: the app (signed), each extension as it reported (signed) and its profile.
+        func describe(_ set: HotspotEntitlementSet?) -> JSON {
+            guard let set else { return [:] }
+            return ["appGroups": set.appGroups.map(HotspotChannels.mask), "keychainGroups": set.keychainGroups.map(HotspotChannels.mask),
+                    "networkExtension": set.networkExtension, "readable": set.readable]
+        }
+        let ent: JSON = ["app": describe(app),
+                         "evaluation": describe(report?.evaluationRecord?.entitlements), "evaluationProfile": describe(profileEntitlements(kindSuffix: HotspotManagerControl.evaluationSuffix)),
+                         "authentication": describe(report?.authenticationRecord?.entitlements), "authenticationProfile": describe(profileEntitlements(kindSuffix: HotspotManagerControl.authenticationSuffix))]
+        return (rows, ent, signals)
     }
 }

@@ -65,13 +65,19 @@ final class HotspotHelperProbe {
     }
 }
 
-/// NEHotspotManager (iOS 26, networkextension "hotspot-provider"): enables the app's hotspot evaluation and
-/// authentication provider extensions. Nothing is enabled until the user does so on the self-check page.
+/// NEHotspotManager (iOS 26, networkextension "hotspot-provider"): two experiments with the app's extensions
+/// (see HotspotMode). Nothing is enabled until the user picks one on the self-check page. This app's own
+/// configuration is the only one it can load or save, and evaluatedSSIDs entries it did not add are kept.
 enum HotspotManagerControl {
     static let evaluationSuffix = ".hotspot-evaluation"
-    /// Outcome of the last enable / disable in this run, shown on the self-check page.
-    static var lastAction: String?
     static let authenticationSuffix = ".hotspot-authentication"
+    private static let oursKey = "hotspot.ourSSIDs"
+    private static let modeKey = "hotspot.mode"
+
+    /// Outcome of the last attempt per action ("auth-only", "evaluation", "disable") in this run.
+    static var lastActions: [String: String] = [:]
+    /// Outcome of the legacy evaluatedSSIDs clean-up, if one ran in this run.
+    static var lastMigration: String?
 
     /// Bundle identifiers of the extensions shipped inside the app (Extensions/*.appex), by kind.
     static func embedded() -> (evaluation: String?, authentication: String?) {
@@ -91,8 +97,19 @@ enum HotspotManagerControl {
         return false
     }
 
-    /// Current configuration as text for the self-check, and whether it is enabled.
-    static func status(completion: @escaping (JSON) -> Void) {
+    /// The SSIDs this app put into evaluatedSSIDs (nil: no record, i.e. never saved by test build 4 or later).
+    static var ours: [String]? {
+        get { UserDefaults.standard.stringArray(forKey: oursKey) }
+        set { UserDefaults.standard.set(newValue, forKey: oursKey) }
+    }
+    static var mode: String? {
+        get { UserDefaults.standard.string(forKey: modeKey) }
+        set { UserDefaults.standard.set(newValue, forKey: modeKey) }
+    }
+
+    /// Current configuration for the self-check. Also cleans up a test build 2/3 configuration that put the current
+    /// SSID into evaluatedSSIDs (see HotspotSSIDPlan.migrateLegacy) and saves it again.
+    static func status(currentSSID: String?, completion: @escaping (JSON) -> Void) {
         let ext = embedded()
         var out: JSON = ["embeddedEvaluation": ext.evaluation != nil, "embeddedAuthentication": ext.authentication != nil]
         guard #available(iOS 26.0, *) else {
@@ -107,35 +124,58 @@ enum HotspotManagerControl {
             let manager = NEHotspotManager.shared
             do {
                 try await manager.loadFromPreferences()
+                let migrated = HotspotSSIDPlan.migrateLegacy(list: manager.evaluatedSSIDs, current: currentSSID, recorded: ours != nil,
+                                                              evaluationProviderSet: manager.evaluationProviderBundleIdentifier != nil)
+                if !migrated.removed.isEmpty {
+                    manager.evaluatedSSIDs = migrated.list
+                    do {
+                        try await manager.saveToPreferences()
+                        ours = []
+                        mode = HotspotMode.evaluation.rawValue
+                        lastMigration = "removed \(migrated.removed.count) entry added by test build 2/3 (the current SSID); saved"
+                    } catch { lastMigration = "removing the current SSID added by test build 2/3 failed: " + describe(error) }
+                }
                 out["loaded"] = true
                 out["enabled"] = manager.isEnabled
                 out["evaluationProvider"] = manager.evaluationProviderBundleIdentifier ?? ""
                 out["authenticationProvider"] = manager.authenticationProviderBundleIdentifier ?? ""
                 out["evaluatedSSIDs"] = manager.evaluatedSSIDs.count
+                let mine = ours ?? []
+                out["evaluatedSSIDsOurs"] = manager.evaluatedSSIDs.filter { mine.contains($0) }.count
+                out["currentInList"] = currentSSID.map { manager.evaluatedSSIDs.contains($0) } ?? false
+                out["mode"] = manager.isEnabled ? (mode ?? (manager.evaluationProviderBundleIdentifier != nil ? HotspotMode.evaluation.rawValue : HotspotMode.authOnly.rawValue)) : "off"
             } catch {
                 out["loaded"] = false
                 out["error"] = describe(error)
             }
+            out["migration"] = lastMigration ?? "none"
             let result = out
             DispatchQueue.main.async { completion(result) }
         }
     }
 
-    /// Enables the embedded extensions; the authentication provider is offered the current network (if any).
-    static func enable(currentSSID: String?, completion: @escaping (String?) -> Void) {
+    /// Saves the configuration for one experiment. Auth-only: authentication extension, no evaluation extension,
+    /// current SSID in evaluatedSSIDs. Evaluation: both extensions, our evaluatedSSIDs entries removed.
+    static func enable(_ mode: HotspotMode, currentSSID: String?, completion: @escaping (String?) -> Void) {
         guard #available(iOS 26.0, *) else { completion("iOS 26 or later is required"); return }
         let ext = embedded()
-        guard ext.evaluation != nil || ext.authentication != nil else { completion("this build has no hotspot extensions"); return }
+        if mode == .authOnly && ext.authentication == nil { completion("this build has no authentication extension"); return }
+        if mode == .evaluation && ext.evaluation == nil { completion("this build has no evaluation extension"); return }
         Task {
             let manager = NEHotspotManager.shared
             var failure: String?
             do {
                 try? await manager.loadFromPreferences()
-                manager.evaluationProviderBundleIdentifier = ext.evaluation
+                let previous = ours ?? []
+                let plan = HotspotSSIDPlan.apply(mode: mode, current: currentSSID, list: manager.evaluatedSSIDs, ours: previous)
+                if let error = plan.error { throw NSError(domain: "WiFiClear", code: 1, userInfo: [NSLocalizedDescriptionKey: error]) }
+                manager.evaluationProviderBundleIdentifier = mode == .evaluation ? ext.evaluation : nil
                 manager.authenticationProviderBundleIdentifier = ext.authentication
-                manager.evaluatedSSIDs = (ext.authentication != nil ? currentSSID.map { [$0] } : nil) ?? []
+                manager.evaluatedSSIDs = plan.list
                 manager.isEnabled = true
                 try await manager.saveToPreferences()
+                ours = plan.ours
+                Self.mode = mode.rawValue
             } catch { failure = describe(error) }
             let result = failure
             DispatchQueue.main.async { completion(result) }
@@ -150,6 +190,8 @@ enum HotspotManagerControl {
                 let manager = NEHotspotManager.shared
                 try await manager.loadFromPreferences()
                 try await manager.removeFromPreferences()
+                ours = []
+                mode = nil
             } catch { failure = describe(error) }
             HotspotStore.clear()
             let result = failure

@@ -36,6 +36,8 @@ struct HotspotProviderLog: Codable, Equatable {
         return out
     }
 
+    var commandCount: Int { commands.values.reduce(0, +) }
+
     mutating func record(command: String, network: HotspotNetworkRecord?, list: [HotspotNetworkRecord]?, now: Double) {
         commands[command, default: 0] += 1
         lastCommand = command
@@ -52,12 +54,47 @@ struct HotspotProviderLog: Codable, Equatable {
     }
 }
 
+/// The entitlements a process really has after re-signing (read from its own signature at run time).
+struct HotspotEntitlementSet: Codable, Equatable {
+    static let appGroupsKey = "com.apple.security.application-groups"
+    static let keychainGroupsKey = "keychain-access-groups"
+    static let networkExtensionKey = "com.apple.developer.networking.networkextension"
+
+    var readable = false
+    var appGroups: [String] = []
+    var keychainGroups: [String] = []
+    var networkExtension: [String] = []
+
+    static func current() -> HotspotEntitlementSet {
+        HotspotEntitlementSet(readable: OwnEntitlements.value(networkExtensionKey).known,
+                              appGroups: OwnEntitlements.strings(appGroupsKey).sorted(),
+                              keychainGroups: OwnEntitlements.strings(keychainGroupsKey).sorted(),
+                              networkExtension: OwnEntitlements.strings(networkExtensionKey).sorted())
+    }
+}
+
+/// One extension's own record. Each extension writes only its own record, so the two never overwrite each other.
+struct HotspotExtensionRecord: Codable, Equatable {
+    var kind: String
+    var log = HotspotProviderLog()
+    var entitlements: HotspotEntitlementSet?
+    var updatedAt: Double?
+    /// Result of the previous write, per channel label ("app-group #1", "keychain #2"), as the extension saw it.
+    var lastWrite: [String: Bool] = [:]
+}
+
+/// Both extensions' records as the app found them, and where each came from.
 struct HotspotReport: Codable, Equatable {
     static let maxNetworks = 200
-    var version = 1
+    var version = 2
     var evaluation = HotspotProviderLog()
     var authentication = HotspotProviderLog()
-    /// How the report reached the app: "app-group" or "keychain".
+    var evaluationRecord: HotspotExtensionRecord?
+    var authenticationRecord: HotspotExtensionRecord?
+    /// Channel label each record was read from.
+    var evaluationSource: String?
+    var authenticationSource: String?
+    /// Kept for older readers: the channel of the newer record.
     var channel: String?
 
     func encoded() -> Data? { try? JSONEncoder().encode(self) }
@@ -95,70 +132,282 @@ enum OwnEntitlements {
     }
 }
 
-/// Where the extensions leave their report for the app. An App Group container when the signed app and extension
-/// share one; otherwise a keychain item in a shared keychain access group (enterprise profiles usually allow
-/// "TEAMID.*"). Without either, nothing can be shared and the app says so.
-enum HotspotStore {
-    static let fileName = "hotspot-report.json"
-    static let keychainService = "cn.wificlear.hotspot-report"
+/// A place both the app and an extension may be able to reach, derived only from the entitlements the process
+/// was really signed with (never from group names written in the project).
+enum HotspotChannel: Equatable {
+    case appGroup(String)
+    case keychain(String)
+
+    var group: String {
+        switch self {
+        case .appGroup(let g), .keychain(let g): return g
+        }
+    }
+}
+
+/// Deterministic channel rules shared by the app and the extensions (pure; unit-tested).
+enum HotspotChannels {
     static let groupSuffix = "cn.wificlear.shared"
 
-    static func appGroupURL() -> URL? {
-        for group in OwnEntitlements.strings("com.apple.security.application-groups") {
-            if let url = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group) {
-                return url.appendingPathComponent(fileName)
-            }
-        }
-        return nil
+    /// Concrete keychain access groups: listed groups as they are, a wildcard "TEAMID.*" as
+    /// "TEAMID.cn.wificlear.shared". Sorted, without duplicates.
+    static func concreteKeychainGroups(_ entitlement: [String]) -> [String] {
+        Array(Set(entitlement.compactMap { g -> String? in
+            if g == "*" { return nil }
+            if g.hasSuffix(".*") { return String(g.dropLast()) + groupSuffix }
+            return g.contains("*") ? nil : g
+        })).sorted()
     }
 
-    /// A concrete keychain access group from the entitlement: "TEAMID.*" becomes "TEAMID.cn.wificlear.shared".
-    static func keychainGroup() -> String? {
-        let groups = OwnEntitlements.strings("keychain-access-groups")
-        if let exact = groups.first(where: { $0.hasSuffix("." + groupSuffix) }) { return exact }
-        if let wildcard = groups.first(where: { $0.hasSuffix(".*") }) { return String(wildcard.dropLast()) + groupSuffix }
-        return nil
+    /// Every channel in a fixed order: app groups sorted by name, then concrete keychain groups sorted by name.
+    /// Writers write to all of them and readers read all of them and keep the newest record, so the two sides meet
+    /// on whichever group they really share, even when re-signing gave them different lists.
+    static func all(appGroups: [String], keychainGroups: [String]) -> [HotspotChannel] {
+        Array(Set(appGroups)).sorted().map { .appGroup($0) } + concreteKeychainGroups(keychainGroups).map { .keychain($0) }
+    }
+
+    /// "app-group #2" / "keychain #1": position within its kind, 1-based, as shown on the self-check.
+    static func label(_ channel: HotspotChannel, in list: [HotspotChannel]) -> String {
+        switch channel {
+        case .appGroup:
+            let groups = list.filter { if case .appGroup = $0 { return true }; return false }
+            return "app-group #\((groups.firstIndex(of: channel) ?? 0) + 1)"
+        case .keychain:
+            let groups = list.filter { if case .keychain = $0 { return true }; return false }
+            return "keychain #\((groups.firstIndex(of: channel) ?? 0) + 1)"
+        }
+    }
+
+    /// Masks a group name for display and copying: "ABCDE12345.com.example.shared" → "ABC***red".
+    static func mask(_ s: String) -> String {
+        s.count <= 6 ? "***" : String(s.prefix(3)) + "***" + String(s.suffix(3))
+    }
+}
+
+/// Reads and writes extension records on every channel the process has.
+enum HotspotStore {
+    static let keychainService = "cn.wificlear.hotspot-report"
+    static let probeKind = "app-probe"
+
+    static func fileName(_ kind: String) -> String { "hotspot-\(kind).json" }
+
+    static func channels(_ ent: HotspotEntitlementSet = .current()) -> [HotspotChannel] {
+        HotspotChannels.all(appGroups: ent.appGroups, keychainGroups: ent.keychainGroups)
+    }
+
+    static func readData(kind: String, from channel: HotspotChannel) -> Data? {
+        switch channel {
+        case .appGroup(let g):
+            guard let dir = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: g) else { return nil }
+            return try? Data(contentsOf: dir.appendingPathComponent(fileName(kind)))
+        case .keychain(let g):
+            let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: keychainService,
+                                        kSecAttrAccount as String: kind, kSecAttrAccessGroup as String: g,
+                                        kSecReturnData as String: true, kSecMatchLimit as String: kSecMatchLimitOne]
+            var out: CFTypeRef?
+            return SecItemCopyMatching(query as CFDictionary, &out) == errSecSuccess ? out as? Data : nil
+        }
+    }
+
+    /// Writes and returns a short result: "ok", or why not.
+    @discardableResult
+    static func writeData(_ data: Data, kind: String, to channel: HotspotChannel) -> String {
+        switch channel {
+        case .appGroup(let g):
+            guard let dir = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: g) else { return "no container" }
+            do { try data.write(to: dir.appendingPathComponent(fileName(kind)), options: .atomic); return "ok" }
+            catch { return "write failed (\((error as NSError).code))" }
+        case .keychain(let g):
+            let base: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: keychainService,
+                                       kSecAttrAccount as String: kind, kSecAttrAccessGroup as String: g]
+            let update = SecItemUpdate(base as CFDictionary, [kSecValueData as String: data] as CFDictionary)
+            if update == errSecSuccess { return "ok" }
+            var add = base
+            add[kSecValueData as String] = data
+            add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
+            let status = SecItemAdd(add as CFDictionary, nil)
+            return status == errSecSuccess ? "ok" : "OSStatus \(status == errSecItemNotFound ? update : status)"
+        }
+    }
+
+    static func delete(kind: String, from channel: HotspotChannel) {
+        switch channel {
+        case .appGroup(let g):
+            if let dir = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: g) {
+                try? FileManager.default.removeItem(at: dir.appendingPathComponent(fileName(kind)))
+            }
+        case .keychain(let g):
+            SecItemDelete([kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: keychainService,
+                           kSecAttrAccount as String: kind, kSecAttrAccessGroup as String: g] as CFDictionary)
+        }
+    }
+
+    /// The newest record of one extension across all channels, and the label of the channel it came from.
+    static func newestRecord(kind: String, channels list: [HotspotChannel]) -> (HotspotExtensionRecord, String)? {
+        var best: (HotspotExtensionRecord, String)?
+        for channel in list {
+            guard let data = readData(kind: kind, from: channel),
+                  let r = try? JSONDecoder().decode(HotspotExtensionRecord.self, from: data) else { continue }
+            if best == nil || (r.updatedAt ?? 0) > (best?.0.updatedAt ?? 0) { best = (r, HotspotChannels.label(channel, in: list)) }
+        }
+        return best
+    }
+
+    /// Extension side: the newest copy of its own record, so counts continue across launches.
+    static func ownRecord(kind: String) -> HotspotExtensionRecord {
+        newestRecord(kind: kind, channels: channels())?.0 ?? HotspotExtensionRecord(kind: kind)
+    }
+
+    /// Extension side: writes the record to every channel it has; returns per-channel results.
+    @discardableResult
+    static func writeEverywhere(_ record: HotspotExtensionRecord) -> [String: String] {
+        let list = channels()
+        guard let data = try? JSONEncoder().encode(record) else { return [:] }
+        var out: [String: String] = [:]
+        for channel in list { out[HotspotChannels.label(channel, in: list)] = writeData(data, kind: record.kind, to: channel) }
+        return out
+    }
+
+    /// App side: both records, newest copy of each.
+    static func read() -> HotspotReport? {
+        let list = channels()
+        let e = newestRecord(kind: "evaluation", channels: list), a = newestRecord(kind: "authentication", channels: list)
+        guard e != nil || a != nil else { return nil }
+        var r = HotspotReport()
+        r.evaluationRecord = e?.0; r.evaluationSource = e?.1; r.evaluation = e?.0.log ?? HotspotProviderLog()
+        r.authenticationRecord = a?.0; r.authenticationSource = a?.1; r.authentication = a?.0.log ?? HotspotProviderLog()
+        r.channel = ((a?.0.updatedAt ?? 0) >= (e?.0.updatedAt ?? 0) ? a?.1 : e?.1)
+        return r
+    }
+
+    /// App side: writes a small probe to every channel and reads it back.
+    static func appProbe() -> [(label: String, group: String, result: String)] {
+        let list = channels()
+        let stamp = "\(Date().timeIntervalSince1970)"
+        let data = Data(stamp.utf8)
+        return list.map { channel in
+            let label = HotspotChannels.label(channel, in: list)
+            var result = writeData(data, kind: probeKind, to: channel)
+            if result == "ok" { result = readData(kind: probeKind, from: channel) == data ? "write+read ok" : "written, read back differs" }
+            return (label, channel.group, result)
+        }
     }
 
     static var channelDescription: String {
-        if appGroupURL() != nil { return "app-group" }
-        if let g = keychainGroup() { return "keychain " + g.split(separator: ".").dropFirst().joined(separator: ".") }
-        return "none (no application-groups or keychain-access-groups entitlement)"
-    }
-
-    static func read() -> HotspotReport? {
-        if let url = appGroupURL(), let r = HotspotReport.decode(try? Data(contentsOf: url)) { return r }
-        guard let group = keychainGroup() else { return nil }
-        let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: keychainService,
-                                    kSecAttrAccessGroup as String: group, kSecReturnData as String: true, kSecMatchLimit as String: kSecMatchLimitOne]
-        var out: CFTypeRef?
-        guard SecItemCopyMatching(query as CFDictionary, &out) == errSecSuccess else { return nil }
-        return HotspotReport.decode(out as? Data)
-    }
-
-    @discardableResult
-    static func write(_ report: HotspotReport) -> Bool {
-        var r = report
-        if let url = appGroupURL() {
-            r.channel = "app-group"
-            if let data = r.encoded(), (try? data.write(to: url, options: .atomic)) != nil { return true }
-        }
-        guard let group = keychainGroup() else { return false }
-        r.channel = "keychain"
-        guard let data = r.encoded() else { return false }
-        let base: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: keychainService, kSecAttrAccessGroup as String: group]
-        let update = SecItemUpdate(base as CFDictionary, [kSecValueData as String: data] as CFDictionary)
-        if update == errSecSuccess { return true }
-        var add = base
-        add[kSecValueData as String] = data
-        add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
-        return SecItemAdd(add as CFDictionary, nil) == errSecSuccess
+        let list = channels()
+        return list.isEmpty ? "none (no application-groups or keychain-access-groups entitlement)" : list.map { HotspotChannels.label($0, in: list) }.joined(separator: ", ")
     }
 
     static func clear() {
-        if let url = appGroupURL() { try? FileManager.default.removeItem(at: url) }
-        if let group = keychainGroup() {
-            SecItemDelete([kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: keychainService, kSecAttrAccessGroup as String: group] as CFDictionary)
+        for channel in channels() {
+            delete(kind: "evaluation", from: channel)
+            delete(kind: "authentication", from: channel)
         }
+    }
+}
+
+/// Darwin notifications that need no shared container: each extension posts one per event and keeps a count with
+/// notify_set_state, so the app can read how often each event happened even if it was not running in the foreground.
+/// The state holds (count << 32) | (Unix seconds of the last event). notifyd keeps a name's state while some process
+/// is registered for it; the app registers for every name while it runs, so counts made while the app is alive
+/// (also in the background) survive. If the app was not running at all they can be lost (shown on the self-check).
+enum HotspotSignal {
+    static let prefix = "cn.wificlear.hotspot."
+    static let events = ["evaluation.launch", "evaluation.command", "evaluation.done",
+                         "authentication.launch", "authentication.command", "authentication.done"]
+
+    static func pack(count: UInt64, seconds: UInt64) -> UInt64 { (count << 32) | (seconds & 0xFFFF_FFFF) }
+    static func unpack(_ state: UInt64) -> (count: Int, seconds: UInt64) { (Int(state >> 32), state & 0xFFFF_FFFF) }
+
+    private typealias RegisterCheck = @convention(c) (UnsafePointer<CChar>, UnsafeMutablePointer<Int32>) -> UInt32
+    private typealias GetState = @convention(c) (Int32, UnsafeMutablePointer<UInt64>) -> UInt32
+    private typealias SetState = @convention(c) (Int32, UInt64) -> UInt32
+    private typealias Post = @convention(c) (UnsafePointer<CChar>) -> UInt32
+
+    private struct API { let register: RegisterCheck; let get: GetState; let set: SetState; let post: Post }
+    private static let api: API? = {
+        let all = UnsafeMutableRawPointer(bitPattern: -2) // RTLD_DEFAULT
+        guard let r = dlsym(all, "notify_register_check"), let g = dlsym(all, "notify_get_state"),
+              let s = dlsym(all, "notify_set_state"), let p = dlsym(all, "notify_post") else { return nil }
+        return API(register: unsafeBitCast(r, to: RegisterCheck.self), get: unsafeBitCast(g, to: GetState.self),
+                   set: unsafeBitCast(s, to: SetState.self), post: unsafeBitCast(p, to: Post.self))
+    }()
+
+    private static let lock = NSLock()
+    private static var tokens: [String: Int32] = [:]
+
+    static var available: Bool { api != nil }
+
+    /// Registers once per process and keeps the token, so the name's state stays alive while the process runs.
+    private static func token(_ event: String) -> Int32? {
+        guard let api else { return nil }
+        lock.lock(); defer { lock.unlock() }
+        if let t = tokens[event] { return t }
+        var t: Int32 = 0
+        guard (prefix + event).withCString({ api.register($0, &t) }) == 0 else { return nil }
+        tokens[event] = t
+        return t
+    }
+
+    static func registerAll() { events.forEach { _ = token($0) } }
+
+    /// Extension side: count the event and post it.
+    static func bump(_ event: String) {
+        guard let api, let t = token(event) else { return }
+        var state: UInt64 = 0
+        _ = api.get(t, &state)
+        let next = pack(count: UInt64(unpack(state).count + 1), seconds: UInt64(Date().timeIntervalSince1970))
+        _ = api.set(t, next)
+        _ = (prefix + event).withCString { api.post($0) }
+    }
+
+    /// App side: count and last time (ms) of an event since the last reset.
+    static func read(_ event: String) -> (count: Int, lastMs: Double?) {
+        guard let api, let t = token(event) else { return (0, nil) }
+        var state: UInt64 = 0
+        _ = api.get(t, &state)
+        let u = unpack(state)
+        return (u.count, u.count > 0 ? Double(u.seconds) * 1000 : nil)
+    }
+
+    static func reset() {
+        guard let api else { return }
+        for e in events { if let t = token(e) { _ = api.set(t, 0) } }
+    }
+}
+
+/// The two NEHotspotManager experiments and the evaluatedSSIDs bookkeeping (pure; unit-tested).
+///
+/// Apple: "The system doesn't call NEHotspotEvaluationProvider to evaluate any Wi-Fi network whose SSID is found in
+/// this array" (at most two SSIDs). Apple DTS: without the HotspotHelper entitlement, do not implement an evaluation
+/// provider, implement an authentication provider and "put the SSIDs you support in the evaluatedSSIDs property".
+enum HotspotMode: String {
+    /// Authentication extension only, current SSID in evaluatedSSIDs.
+    case authOnly = "auth-only"
+    /// Both extensions, evaluatedSSIDs without our entries: the evaluation extension is asked about every network.
+    case evaluation = "evaluation"
+}
+
+enum HotspotSSIDPlan {
+    static let maxSSIDs = 2
+
+    /// The evaluatedSSIDs to save for a mode. Entries this app added before (`ours`) are removed; entries it did not
+    /// add are kept. In auth-only mode the current SSID is added (and becomes the only entry in `ours`).
+    static func apply(mode: HotspotMode, current: String?, list: [String], ours: [String]) -> (list: [String], ours: [String], error: String?) {
+        var kept = list.filter { !ours.contains($0) }
+        guard mode == .authOnly else { return (kept, [], nil) }
+        guard let ssid = current, !ssid.isEmpty else { return (kept, [], "no current Wi-Fi name (connect to Wi-Fi and allow precise location)") }
+        if kept.contains(ssid) { return (kept, [], nil) }
+        guard kept.count < maxSSIDs else { return (kept, [], "evaluatedSSIDs already holds \(kept.count) entries this app did not add (limit \(maxSSIDs))") }
+        kept.append(ssid)
+        return (kept, [ssid], nil)
+    }
+
+    /// Test builds 2 and 3 put the then-current SSID into evaluatedSSIDs together with the evaluation provider and
+    /// kept no record of it. Such a configuration (no record, evaluation provider set) loses the current SSID;
+    /// other entries stay.
+    static func migrateLegacy(list: [String], current: String?, recorded: Bool, evaluationProviderSet: Bool) -> (list: [String], removed: [String]) {
+        guard !recorded, evaluationProviderSet, let ssid = current, !ssid.isEmpty, list.contains(ssid) else { return (list, []) }
+        return (list.filter { $0 != ssid }, [ssid])
     }
 }

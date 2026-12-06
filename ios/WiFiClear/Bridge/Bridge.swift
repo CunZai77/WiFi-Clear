@@ -97,15 +97,22 @@ enum Bridge {
         case "selfCheck":
             SelfCheck.run(state: c.state) { result in c.evaluate("window.onSelfCheck && window.onSelfCheck(\(Js.encode(result)))") }
         case "hotspotExtensions":
+            // "auth-only" / "evaluation": one experiment each (HotspotMode); "disable"; "reset": zero the counters.
+            let action = str(0) ?? ""
+            if action == "reset" {
+                HotspotSignal.reset()
+                SelfCheck.run(state: c.state) { result in c.evaluate("window.onSelfCheck && window.onSelfCheck(\(Js.encode(result)))") }
+                return
+            }
             let done: (String?) -> Void = { failure in
-                HotspotManagerControl.lastAction = (str(0) ?? "") + ": " + (failure ?? "ok") + " (" + ISO8601DateFormatter().string(from: Date()) + ")"
+                HotspotManagerControl.lastActions[action] = (failure ?? "ok") + " (" + ISO8601DateFormatter().string(from: Date()) + ")"
                 c.refreshHotspotState {
-                    if let failure { c.error(failure) } else { c.pageMessage(str(0) == "enable" ? "ios.hotspot.enabledToast" : "ios.hotspot.disabledToast") }
+                    if let failure { c.error(failure) } else { c.pageMessage(action == "disable" ? "ios.hotspot.disabledToast" : "ios.hotspot.enabledToast") }
                     SelfCheck.run(state: c.state) { result in c.evaluate("window.onSelfCheck && window.onSelfCheck(\(Js.encode(result)))") }
                 }
             }
-            if str(0) == "enable" { HotspotManagerControl.enable(currentSSID: c.state.identity?.ssid, completion: done) }
-            else if str(0) == "disable" { HotspotManagerControl.disable(completion: done) }
+            if let mode = HotspotMode(rawValue: action) { HotspotManagerControl.enable(mode, currentSSID: c.state.identity?.ssid, completion: done) }
+            else if action == "disable" { HotspotManagerControl.disable(completion: done) }
         case "copyText":
             if let text = str(0), text.count <= 200_000 { UIPasteboard.general.string = text }
         default:
