@@ -104,6 +104,7 @@ enum Bridge {
                 SelfCheck.run(state: c.state) { result in c.evaluate("window.onSelfCheck && window.onSelfCheck(\(Js.encode(result)))") }
                 return
             }
+            HotspotManagerControl.lastActions[action] = "tapped " + ISO8601DateFormatter().string(from: Date()) + ", waiting for the system"
             let done: (String?) -> Void = { failure in
                 HotspotManagerControl.lastActions[action] = (failure ?? "ok") + " (" + ISO8601DateFormatter().string(from: Date()) + ")"
                 c.refreshHotspotState {

@@ -74,8 +74,14 @@ enum HotspotManagerControl {
     private static let oursKey = "hotspot.ourSSIDs"
     private static let modeKey = "hotspot.mode"
 
-    /// Outcome of the last attempt per action ("auth-only", "evaluation", "disable") in this run.
-    static var lastActions: [String: String] = [:]
+    /// Last tap and outcome per action ("auth-only", "evaluation", "disable"), kept across launches so a copied
+    /// self-check shows whether and when each was tried: "tapped <time>, waiting for the system" until the result,
+    /// then "ok (<time>)" or the system's error text with domain and code.
+    private static let actionsKey = "hotspot.lastActions"
+    static var lastActions: [String: String] {
+        get { (UserDefaults.standard.dictionary(forKey: actionsKey) as? [String: String]) ?? [:] }
+        set { UserDefaults.standard.set(newValue, forKey: actionsKey) }
+    }
     /// Outcome of the legacy evaluatedSSIDs clean-up, if one ran in this run.
     static var lastMigration: String?
 

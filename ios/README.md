@@ -39,8 +39,56 @@ The IPAs are unsigned. Sign them with your tool (for example a re-sign script, `
 - **Wi-Fi name and BSSID:** the profile must include *Access WiFi Information* (`com.apple.developer.networking.wifi-info`), and the user must allow precise location. Without either, the app still starts and works; the overview says the Wi-Fi name cannot be read.
 - **Multicast:** without `com.apple.developer.networking.multicast`, SSDP discovery is refused by the system (errno 65 on the owner's phone); Bonjour and the LAN sweep still run.
 - **If the app will not install after signing:** the profile does not allow one of the entitlements you applied. Re-sign with `WiFiClear.entitlements`, or install the main IPA instead of the hotspot-ext one.
-- **Hotspot extensions are in `WiFiClear.app/Extensions/`, not `PlugIns/`.** They are ExtensionKit extensions. The signing tool must keep that folder and sign both `.appex` bundles with their own profiles, before it signs the app. A tool that only looks in `PlugIns/` drops them or leaves them unsigned. The self-check shows each `.appex` there, with its bundle ID and whether it has `embedded.mobileprovision` and `_CodeSignature`. If the package was built with extensions and they are missing or unsigned, the self-check says so in one sentence and the "turn on" button is disabled.
+- **Hotspot extensions are in `WiFiClear.app/Extensions/`, not `PlugIns/`** (step-by-step re-signing below). They are ExtensionKit extensions. The signing tool must keep that folder and sign both `.appex` bundles with their own profiles, before it signs the app. A tool that only looks in `PlugIns/` drops them or leaves them unsigned. The self-check shows each `.appex` there, with its bundle ID and whether it has `embedded.mobileprovision` and `_CodeSignature`. If the package was built with extensions and they are missing, have no profile, or have not reported yet, the self-check says which in one sentence above the experiment buttons; the buttons stay usable and every attempt is recorded.
 - Never commit certificates, provisioning profiles or private keys to this repository.
+
+### Extensions without an embedded provisioning profile
+
+Test build 4 on the owner's phone: both `.appex` bundles were in `Extensions/` with a `_CodeSignature` but no `embedded.mobileprovision`. The CI IPA has neither, so the signing tool signed the extensions without giving them profiles. What iOS does with such an extension:
+
+- **Every extension needs its own profile.**
+  - Apple: "Apple platforms, except macOS, won't run arbitrary third-party code. All execution of third-party code must be authorized by Apple. This authorization comes in the form of a provisioning profile". "App" there "encompasses apps, app extensions, App Clips, system extensions, and XPC Services".
+  - On platforms other than macOS, every entitlement "must be authorized by a profile".
+  - The profile is expected at `<bundle>/embedded.mobileprovision`.
+  - Source: [TN3125 Inside Code Signing: Provisioning Profiles](https://developer.apple.com/documentation/technotes/tn3125-inside-code-signing-provisioning-profiles).
+- **Install:** the package installed on the owner's phone. That is an observation, not a documented guarantee. Apple only says entitlements "are validated by the OS during an install or launch" ([TN2415 Entitlements Troubleshooting](https://developer.apple.com/library/archive/technotes/tn2415/_index.html)). I found no source saying which of the two steps rejects an extension without a profile.
+- **Can the system call it?** Expected no, because its code and entitlements are not authorized by an embedded profile [TN3125]. TN3125 also notes that a profile can be installed on the device as a whole (Settings) instead of embedded. So a missing embedded profile does not prove the extension can never run, which is why the self-check only warns and never blocks the experiments. I found no source that describes the exact failure for an ExtensionKit extension (refused launch, or launch without entitlements).
+- **Do restricted entitlements (`networkextension: hotspot-provider`, app groups, keychain groups) take effect?** Not without a profile that authorizes them [TN3125]. I found no source for ExtensionKit specifically.
+- **What the self-check shows:**
+  - The extensions are missing from the package.
+  - They are present without an embedded profile (or signature).
+  - They have profiles but have not reported their signed entitlements yet.
+
+  The copied report states which of these it is, and the time and result of the last tap on each experiment (or "未点过").
+
+### Re-signing with an enterprise certificate (app plus hotspot extensions)
+
+For the hotspot-ext IPA. The main IPA has no extensions and needs only the app's profile.
+
+1. **Three App IDs and three in-house provisioning profiles,** one per bundle and each matching its bundle ID:
+   - `cn.wificlear.app.ios` (the app)
+   - `cn.wificlear.app.ios.hotspot-authentication`
+   - `cn.wificlear.app.ios.hotspot-evaluation`
+
+   If you change the bundle IDs, keep the extensions' IDs prefixed by the app's.
+2. **All three App IDs in the same App Group** (`com.apple.security.application-groups`, any name; the app and extensions find the group they really share at run time).
+3. **Network Extensions → Hotspot Provider on both extension App IDs.** Their profiles must contain `com.apple.developer.networking.networkextension = [hotspot-provider]`. The app's profile needs it too, for `NEHotspotManager`. The app's profile should also keep `wifi-info` and `HotspotConfiguration`.
+4. **Sign the extensions first, then the app,** because the app's signature seals the nested bundles. For each `.appex` in `WiFiClear.app/Extensions/` (not `PlugIns/`):
+   - copy its profile to `<appex>/embedded.mobileprovision`;
+   - sign it with entitlements taken from that profile (replace the wildcard team prefix, keep only the keys the bundle needs).
+
+   Then do the same for `WiFiClear.app` with the app's profile. Leave the folder layout unchanged.
+5. **Check before installing:** run `ios/tools/verify-signing.sh <signed.ipa>` on a Mac. For the app and each extension it prints the signed entitlements (`codesign -d --entitlements - --xml`) and the embedded profile's entitlements next to each other, then whether each extension shares an app group with the app and has `hotspot-provider`. It prints only bundle IDs and entitlement keys and values. Profiles are decoded with `openssl smime` (fallback `security cms -D`) so nothing is imported into a keychain.
+
+Signing tools differ in whether they handle `Extensions/`:
+- [fastlane's `resign.sh`](https://github.com/fastlane/fastlane/blob/master/sigh/lib/assets/resign.sh) (checked at commit 7600ee9, 2026-11-30) re-signs every nested `*.app` / `*.appex` at any depth, `Extensions/` included, before the app. It stops with an error if a nested bundle has no profile. Pass one profile per bundle ID: `-p cn.wificlear.app.ios=app.mobileprovision -p cn.wificlear.app.ios.hotspot-authentication=auth.mobileprovision -p cn.wificlear.app.ios.hotspot-evaluation=eval.mobileprovision` (via `fastlane sigh resign` or the script).
+- A tool that only assigns profiles under `PlugIns/` will produce exactly what test build 4 showed.
+
+**Why the extensions stay in `Extensions/`:**
+- Apple's bundle layout table lists `PlugIns/` for iOS app extensions ([Placing content in a bundle](https://developer.apple.com/documentation/bundleresources/placing-content-in-a-bundle)).
+- The hotspot providers are ExtensionKit extensions: Xcode's templates derive from the ExtensionKit extension template, and Xcode embeds them in `$(EXTENSIONS_FOLDER_PATH)` = `Extensions/`.
+- I found no source saying ExtensionKit discovers extensions placed in `PlugIns/` on iOS. Moving them could stop the system from finding them at all.
+- So the package layout is unchanged; the fix is to sign `Extensions/` correctly (above).
 
 ## Data sources for nearby networks and signal
 
@@ -64,7 +112,7 @@ What the value is, from Apple's sources:
 
 What the app does with it (test build 4; mechanism and sources in [COVERAGE.md](COVERAGE.md#hotspot-extension-mechanism-test-build-4)):
 - Nothing is enabled by default. The card at the top of Settings → 权限与数据来源 offers two experiments, each with its own button and last result:
-  - **A, authentication extension only (recommended):** authentication extension set, evaluation extension unset, current SSID added to `evaluatedSSIDs`. This is the setup Apple DTS describes for apps without the HotspotHelper entitlement. Then rejoin the current Wi-Fi.
+  - **A, authentication extension only:** authentication extension set, evaluation extension unset, current SSID added to `evaluatedSSIDs`. This is the setup Apple DTS describes for apps without the HotspotHelper entitlement. Then rejoin the current Wi-Fi.
   - **B, both extensions:** this app's `evaluatedSSIDs` entries removed, so the evaluation extension is asked about networks as they are joined. DTS says it needs HotspotHelper, and its sandbox cannot hand data to the app, so B mainly shows whether it is called at all.
 - Only entries this app added are ever removed from `evaluatedSSIDs`. A test build 2/3 configuration (current SSID listed next to the evaluation extension) is cleaned once on the next check.
 - The evaluation extension claims nothing (confidence none, empty filtered list). The authentication extension answers "success" at once. Neither changes the connection.

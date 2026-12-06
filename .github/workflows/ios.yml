@@ -120,6 +120,11 @@ jobs:
             echo "- \`$NAME\` · $(stat -f %z "$OUT/$NAME") bytes · SHA-256 \`$(cut -d' ' -f1 "$OUT/$NAME.sha256")\`" >> "$GITHUB_STEP_SUMMARY"
           done
 
+      - name: Smoke-test the signing check script on the unsigned hotspot-ext IPA
+        run: |
+          IPA=$(ls "$RUNNER_TEMP"/ipa/*-hotspot-ext-unsigned.ipa)
+          bash tools/verify-signing.sh "$IPA"
+
       - name: Build for the simulator
         run: |
           set -o pipefail

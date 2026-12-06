@@ -215,7 +215,7 @@ enum SelfCheck {
                               "migration": manager["migration"] as? String ?? "none",
                               "entitlements": diagnosis.entitlements,
                               "signals": diagnosis.signals,
-                              "verdict": BundleInventory.verdict(build: build, contents: contents)]
+                              "verdict": BundleInventory.verdict(build: build, contents: contents, extensionReported: diagnosis.reported)]
             completion(out)
         }
     }
@@ -261,18 +261,23 @@ enum BundleInventory {
         }
     }
 
-    /// "signingDropped" when the package was built with the extensions but they are not in Extensions/ any more,
-    /// or one of them has no profile or signature (not checked in the simulator, where nothing is signed).
-    static func verdict(build: JSON, contents: [JSON]) -> String {
+    /// For a package built with the extensions, what the signing tool left (a hint only; it never blocks anything):
+    /// - "extensionsMissing": no .appex in Extensions/ (the signing tool removed them);
+    /// - "extensionsNoProfile": an .appex has no embedded.mobileprovision (or no signature);
+    /// - "extensionsUnverified": profiles are there, but no extension has reported its signed entitlements yet;
+    /// - "ok": an extension reported. The profile and signature checks are skipped in the simulator (nothing is signed).
+    static func verdict(build: JSON, contents: [JSON], extensionReported: Bool) -> String {
         let variant = build["variant"] as? String ?? ""
         guard variant == withExtensions else { return variant.isEmpty ? "unmarked" : variant }
         let ext = contents.first { $0["name"] as? String == "Extensions" }
         let appex = ext?["appex"] as? [JSON] ?? []
-        if appex.isEmpty { return "signingDropped" }
-        #if !targetEnvironment(simulator)
-        if appex.contains(where: { $0["provision"] as? Bool != true || $0["codeSignature"] as? Bool != true }) { return "signingDropped" }
-        #endif
+        if appex.isEmpty { return "extensionsMissing" }
+        #if targetEnvironment(simulator)
         return "ok"
+        #else
+        if appex.contains(where: { $0["provision"] as? Bool != true || $0["codeSignature"] as? Bool != true }) { return "extensionsNoProfile" }
+        return extensionReported ? "ok" : "extensionsUnverified"
+        #endif
     }
 }
 
@@ -301,7 +306,7 @@ enum HotspotDiagnosis {
         return nil
     }
 
-    static func run(manager: JSON) -> (rows: [JSON], entitlements: JSON, signals: JSON) {
+    static func run(manager: JSON) -> (rows: [JSON], entitlements: JSON, signals: JSON, reported: Bool) {
         let enabled = manager["enabled"] as? Bool == true
         let mode = manager["mode"] as? String ?? "off"
         let report = HotspotStore.read()
@@ -412,6 +417,7 @@ enum HotspotDiagnosis {
         ent["evaluationProfile"] = describe(profileEntitlements(kindSuffix: HotspotManagerControl.evaluationSuffix))
         ent["authentication"] = describe(report?.authenticationRecord?.entitlements)
         ent["authenticationProfile"] = describe(profileEntitlements(kindSuffix: HotspotManagerControl.authenticationSuffix))
-        return (rows, ent, signals)
+        let reported = report?.evaluationRecord?.entitlements != nil || report?.authenticationRecord?.entitlements != nil
+        return (rows, ent, signals, reported)
     }
 }
