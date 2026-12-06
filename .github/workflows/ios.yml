@@ -72,6 +72,22 @@ jobs:
               print(re.sub(r'\s+', ' ', m.group(0)))
               print('----')
           PY
+            echo "== Xcode templates mentioning hotspot"
+            T="$(xcode-select -p)/../Developer/Platforms/iPhoneOS.platform/Developer/Library/Xcode/Templates"
+            for d in "$(xcode-select -p)/Library/Xcode/Templates" "$(xcode-select -p)/Platforms/iPhoneOS.platform/Developer/Library/Xcode/Templates" "$(xcode-select -p)/../Developer/Library/Xcode/Templates"; do
+              [ -d "$d" ] || continue
+              grep -rIl -i "hotspot" "$d" 2>/dev/null | head -20 | while read -r f; do echo "-- $f"; head -c 4000 "$f"; echo; done
+            done
+            echo "== simulator runtime extension points and strings"
+            for r in /Library/Developer/CoreSimulator/Volumes/*/Library/Developer/CoreSimulator/Profiles/Runtimes/*.simruntime /Library/Developer/CoreSimulator/Profiles/Runtimes/*.simruntime; do
+              [ -d "$r" ] || continue
+              ROOT="$r/Contents/Resources/RuntimeRoot"
+              echo "runtime $r"
+              find "$ROOT" -iname "*hotspot*" 2>/dev/null | head -20
+              find "$ROOT" -name "*.appextensionpoint" 2>/dev/null | grep -i -E "network|hotspot" | while read -r f; do echo "-- $f"; plutil -p "$f" 2>/dev/null | head -60; done
+              NEB="$ROOT/System/Library/Frameworks/NetworkExtension.framework/NetworkExtension"
+              [ -f "$NEB" ] && strings "$NEB" | grep -i -E "hotspot.*(extension|provider|entitle)|extension.*hotspot|com\.apple\.networkextension\.hotspot" | sort -u | head -60
+            done
             echo "== ExtensionKit extension points mentioning hotspot"
             grep -rIl -i "hotspot" "$SDK/System/Library/ExtensionKit" "$SDK/System/Library/Frameworks/NetworkExtension.framework" 2>/dev/null | head -20 || true
             find "$SDK/System/Library" -path "*ExtensionKit*" -iname "*hotspot*" 2>/dev/null | head; find "$SDK" -iname "*.appextensionpoint" 2>/dev/null | grep -i -E "network|hotspot" | head
