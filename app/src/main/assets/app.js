@@ -369,16 +369,31 @@ document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('[d
 
 // iOS "permissions and data sources" self-check. The copy is plain English text for sending back; it masks the
 // Wi-Fi name and BSSID and holds no location or device identifiers.
-let selfCheckResult=null;
+let selfCheckResult=null,selfCheckCopyPending=false,hotspotBusy='';
 function selfCheck(){selfCheckResult=null;showSheet(selfCheckView(null));if(native&&window.Android.selfCheck)Android.selfCheck();}
-window.onSelfCheck=r=>{selfCheckResult=r;if($('#sheet').open&&document.querySelector('#self-check')){$('#sheet-body').innerHTML=selfCheckView(r);hydrate();}};
+window.onSelfCheck=r=>{selfCheckResult=r;hotspotBusy='';
+ // "Copy" always re-runs the check first, so the copied time is current.
+ if(selfCheckCopyPending){selfCheckCopyPending=false;if(native&&window.Android.copyText){Android.copyText(selfCheckText(r));toast(T('ios.selfCheck.copied'));}}
+if($('#sheet').open&&document.querySelector('#self-check')){$('#sheet-body').innerHTML=selfCheckView(r);hydrate();}};
+// Back in the foreground (e.g. from Settings after rejoining Wi-Fi): re-run an open or earlier self-check.
+window.onAppForeground=()=>{if(native&&window.Android.selfCheck&&(selfCheckResult||document.querySelector('#self-check')))Android.selfCheck();};
+// Top of the self-check when the package carries usable hotspot extensions: turn them on here, then the two
+// steps that make the system call them.
+function hotspotCard(r){
+ const h=r.hotspot||{};
+ if(!h.supported||!h.embedded||h.verdict==='signingDropped')return '';
+ const last=String(h.lastAction||''),enableFailed=/^enable: /.test(last)&&!/^enable: ok/.test(last);
+ if(h.enabled)return `<div class="self-check-card" id="hotspot-card"><h3>${T('ios.hotspot.enabledTitle')}</h3>${/^enable: ok/.test(last)?`<p>${T('ios.hotspot.enableOk')}</p>`:''}<ol><li>${T('ios.hotspot.step1')}</li><li>${T('ios.hotspot.step2')}</li></ol><p>${T('ios.hotspot.stepBack')}</p></div>`;
+ const busy=hotspotBusy==='hotspot-enable';
+ return `<div class="self-check-card" id="hotspot-card"><h3>${T('ios.hotspot.cardTitle')}</h3><p>${T('ios.hotspot.cardBody')}</p><div class="sheet-actions"><button class="primary" data-action="hotspot-enable" ${busy?'disabled':''}>${busy?T('ios.hotspot.enabling'):T('ios.hotspot.enable')}</button></div>${enableFailed&&!busy?`<p>${T('ios.hotspot.enableFailed')}</p><p><code>${esc(last)}</code></p>`:''}</div>`;
+}
 function selfCheckView(r){
  if(!r)return `<div id="self-check"><h2>${T('ios.selfCheck.title')}</h2><p>${T('ios.selfCheck.intro')}</p><p>${T('ios.selfCheck.running')}</p></div>`;
  const flag=v=>v===true?T('ios.selfCheck.yes'):v===false?T('ios.selfCheck.no'):T('ios.selfCheck.unknown'),p=r.profile||{};
  const profile=p.found?(p.error?esc(p.error):`<details><summary>${T('ios.selfCheck.profileList',{count:(p.entitlements||[]).length})}</summary><ul class="self-check-list">${(p.entitlements||[]).map(e=>`<li><code>${esc(e.key)}</code> = ${esc(e.value)}</li>`).join('')}</ul></details>`):T('ios.selfCheck.noProfile');
  const keys=(r.keys||[]).map(k=>`<div class="setting-row"><div><h3><code>${esc(k.key)}</code></h3><p>${T('ios.selfCheck.inProfile')}: ${p.found&&!p.error?flag(k.profile):'—'} · ${T('ios.selfCheck.granted')}: ${flag(k.granted)}</p></div></div>`).join('');
  const sources=(r.sources||[]).map(s=>`<div class="setting-row"><div><h3>${T('ios.source.'+s.id)} · ${s.available?T('ios.selfCheck.available'):T('ios.selfCheck.unavailable')}</h3><p>${esc(s.detail||'')}${s.ssid?`<br>${esc(s.ssid)} · ${esc(s.bssid||'')}`:''}</p></div></div>`).join('');
- return `<div id="self-check"><h2>${T('ios.selfCheck.title')}</h2><p>${T('ios.selfCheck.intro')}</p><div class="sheet-actions"><button class="primary" data-action="self-check-copy">${T('ios.selfCheck.copy')}</button><button class="secondary" data-action="self-check">${T('ios.selfCheck.rerun')}</button></div>${bundleSection(r)}<h3>${T('ios.selfCheck.entitlements')}</h3><p>${profile}</p>${keys}<h3>${T('ios.selfCheck.sources')}</h3>${sources}${hotspotSection(r)}<p class="setting-tip">${esc(r.system||'')}${r.simulator?' · '+T('ios.selfCheck.simulator'):''} · ${T('ios.selfCheck.radioSource')}: ${esc(r.radio?.source||'')}</p><details><summary>${T('ios.selfCheck.notes')}</summary><p>${esc(r.radio?.notes||'')}</p></details></div>`;
+ return `<div id="self-check"><h2>${T('ios.selfCheck.title')}</h2><p>${T('ios.selfCheck.intro')}</p>${hotspotCard(r)}<div class="sheet-actions"><button class="primary" data-action="self-check-copy">${T('ios.selfCheck.copy')}</button><button class="secondary" data-action="self-check">${T('ios.selfCheck.rerun')}</button></div>${bundleSection(r)}<h3>${T('ios.selfCheck.entitlements')}</h3><p>${profile}</p>${keys}<h3>${T('ios.selfCheck.sources')}</h3>${sources}${hotspotSection(r)}<p class="setting-tip">${esc(r.system||'')}${r.simulator?' · '+T('ios.selfCheck.simulator'):''} · ${T('ios.selfCheck.radioSource')}: ${esc(r.radio?.source||'')}</p><details><summary>${T('ios.selfCheck.notes')}</summary><p>${esc(r.radio?.notes||'')}</p></details></div>`;
 }
 // Switches the iOS 26 hotspot extensions on or off (NEHotspotManager); the native side re-runs the check after.
 function hotspotSection(r){
@@ -386,8 +401,8 @@ function hotspotSection(r){
  // Without usable extensions the button stays visible but disabled, with the reason above it.
  const missing=dropped?T('ios.build.signingDropped'):!h.embedded?T('ios.hotspot.notInBuild'):'';
  const body=!h.supported?T('ios.hotspot.unsupported'):missing||`${T('ios.hotspot.note')}</p><p>${T('ios.hotspot.howTo')}`;
- const button=!h.supported?'':missing?`<button class="primary" disabled aria-disabled="true">${T('ios.hotspot.enable')}</button>`:h.enabled?`<button class="secondary" data-action="hotspot-disable">${T('ios.hotspot.disable')}</button>`:`<button class="primary" data-action="hotspot-enable">${T('ios.hotspot.enable')}</button>`;
- return `<h3>${T('ios.hotspot.title')}</h3><p>${body}</p>${button?`<div class="sheet-actions">${button}</div>`:''}${h.lastAction?`<p class="setting-tip"><code>${esc(h.lastAction)}</code></p>`:''}`;
+ const button=!h.supported?'':missing?`<button class="primary" disabled aria-disabled="true">${T('ios.hotspot.enable')}</button>`:h.enabled?`<button class="secondary" data-action="hotspot-disable">${T('ios.hotspot.disable')}</button>`:'';
+ return `<h3 id="hotspot-section">${T('ios.hotspot.title')}</h3><p>${body}</p>${button?`<div class="sheet-actions">${button}</div>`:''}${h.lastAction?`<p class="setting-tip"><code>${esc(h.lastAction)}</code></p>`:''}`;
 }
 // Build variant written into Info.plist by CI, and what is really in Extensions/ and PlugIns/.
 function buildVariantName(v){return v==='with-extensions'?T('ios.build.with'):v==='without-extensions'?T('ios.build.without'):v?v:T('ios.build.unmarked');}
@@ -397,17 +412,17 @@ function bundleSection(r){
  const dirs=(r.bundle||[]).map(d=>`<div class="setting-row"><div><h3><code>${esc(d.name)}/</code> · ${d.exists?T('ios.build.folderPresent'):T('ios.build.folderMissing')}</h3>${d.exists?((d.appex||[]).length?`<ul class="self-check-list">${d.appex.map(x=>`<li><code>${esc(x.name)}</code> · <code>${esc(x.bundleId||'?')}</code><br>embedded.mobileprovision: ${flag(x.provision)} · _CodeSignature: ${flag(x.codeSignature)}</li>`).join('')}</ul>`:`<p>${T('ios.build.noAppex')}</p>`):''}</div></div>`).join('');
  return `<h3>${T('ios.build.title')}</h3>${head}${dirs}`;
 }
+// Short report for chat: time, system, build, the key entitlements, one line per data source, hotspot state.
+// Wi-Fi names and BSSIDs are masked; the profile's full entitlement list is not included.
 function selfCheckText(r){
- const mask=v=>{v=String(v||'');return v?v.slice(0,1)+'***':'';},maskMac=m=>String(m||'').split(':').map((x,i)=>i<3?x:'**').join(':'),p=r.profile||{};
- const lines=['WiFi Clear iOS self-check',new Date(r.time).toISOString(),(r.system||'')+(r.simulator?' (simulator)':''),'radio source: '+(r.radio?.source||''),'',
-  'profile: '+(p.found?(p.error||(p.entitlements||[]).map(e=>e.key+'='+e.value).join('; ')):'none'),'granted entitlements readable: '+!!r.grantedReadable];
- const b=r.build||{};lines.splice(3,0,'build: variant='+(b.variant||'unmarked')+', version='+(b.version||'')+' ('+(b.build||'')+'), commit='+(b.commit||'')+', verdict='+(r.hotspot?.verdict||''));
- for(const d of r.bundle||[])lines.push(d.name+'/: '+(d.exists?(d.appex||[]).map(x=>x.name+' '+x.bundleId+' mobileprovision='+(x.provision?1:0)+' _CodeSignature='+(x.codeSignature?1:0)).join('; ')||'no .appex':'missing'));
+ const mask=v=>{v=String(v||'');return v?v.slice(0,1)+'***':'';},maskMac=m=>String(m||'').split(':').map((x,i)=>i<3?x:'**').join(':'),b=r.build||{},h=r.hotspot||{};
+ const lines=['WiFi Clear iOS self-check',new Date(r.time).toISOString(),(r.system||'')+(r.simulator?' (simulator)':''),
+  'build: '+(b.variant||'unmarked')+', '+(b.version||'')+' ('+(b.build||'')+'), commit '+(b.commit||'-'),'profile: '+(r.profile?.found?(r.profile.error?'unreadable':'found'):'none')+', granted readable: '+!!r.grantedReadable,''];
  for(const k of r.keys||[])lines.push(k.key+': profile='+(k.profile??'?')+', granted='+(k.granted??'?'));
  lines.push('');
  for(const s of r.sources||[])lines.push(s.id+': '+(s.available?'available':'unavailable')+' - '+(s.detail||'')+(s.ssid?' ['+mask(s.ssid)+' / '+maskMac(s.bssid)+']':''));
- lines.push('','mobilewifi steps: '+Object.entries(r.radio?.steps||{}).map(([k,v])=>k+'='+v).join(', '),'hotspot extensions: '+JSON.stringify(r.hotspot||{}),'report channel: '+(r.radio?.channel||''));
- lines.push('','notes: '+(r.radio?.notes||''),'current record keys: '+(r.radio?.currentKeys||[]).join(', '),'symbols: '+Object.entries(r.radio?.symbols||{}).map(([k,v])=>k+'='+(v?1:0)).join(', '));
+ lines.push('','hotspot: supported='+!!h.supported+', embedded='+!!h.embedded+', enabled='+!!h.enabled+', verdict='+(h.verdict||'')+', lastAction='+(h.lastAction||'none'));
+ for(const d of r.bundle||[])lines.push(d.name+'/: '+(d.exists?(d.appex||[]).map(x=>x.name+' '+x.bundleId+' mobileprovision='+(x.provision?1:0)+' _CodeSignature='+(x.codeSignature?1:0)).join('; ')||'no .appex':'missing'));
  return lines.join('\n');
 }
 function toast(s){$('#toast').textContent=s;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),3500);}
@@ -437,8 +452,8 @@ document.addEventListener('click',e=>{
  case 'connection':details(data.connection||{},true);break;
  case 'settings':settings();break;
  case 'self-check':selfCheck();break;
- case 'hotspot-enable':case 'hotspot-disable':if(native&&window.Android.hotspotExtensions){Android.hotspotExtensions(a.dataset.action==='hotspot-enable'?'enable':'disable');showSheet(selfCheckView(null));}break;
- case 'self-check-copy':if(selfCheckResult&&native&&window.Android.copyText){Android.copyText(selfCheckText(selfCheckResult));toast(T('ios.selfCheck.copied'));}break;
+ case 'hotspot-enable':case 'hotspot-disable':if(native&&window.Android.hotspotExtensions&&!hotspotBusy){hotspotBusy=a.dataset.action;Android.hotspotExtensions(a.dataset.action==='hotspot-enable'?'enable':'disable');if(selfCheckResult&&document.querySelector('#self-check')){$('#sheet-body').innerHTML=selfCheckView(selfCheckResult);hydrate();}}break;
+ case 'self-check-copy':if(native&&window.Android.selfCheck&&window.Android.copyText){selfCheckCopyPending=true;toast(T('ios.selfCheck.copyRunning'));Android.selfCheck();}break;
  case 'roam-start':startRoam();break;
  case 'roam-stop':stopRoam();break;
  case 'roam-export':if(roamSession&&!roamSession.running){showSheet(`<h2>${T('export.roamTitle')}</h2><p>${T('export.roamBody')}</p><div class="sheet-actions"><button class="primary" data-action="confirm-roam-export">${T('export.confirm')}</button><button class="secondary" data-action="close">${T('common.cancel')}</button></div>`);}break;

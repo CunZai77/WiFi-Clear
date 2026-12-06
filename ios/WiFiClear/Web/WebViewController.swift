@@ -156,6 +156,9 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         state.refreshIdentity(force: true)
         startTicker()
         publish()
+        // Back from Settings (e.g. after rejoining Wi-Fi for the hotspot extensions): the page re-runs an open or
+        // earlier self-check, so its result and time are current.
+        if pageReady { refreshHotspotState { [weak self] in self?.evaluate("window.onAppForeground && window.onAppForeground()") } }
     }
 
     @objc private func paused() {

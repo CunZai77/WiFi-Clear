@@ -28,10 +28,10 @@ enum ScreenshotScript {
         case "settings": steps = ["document.querySelector('.mobile-settings,[data-action=\"settings\"]').click()"]
         case "selfcheck": steps = ["document.querySelector('.mobile-settings,[data-action=\"settings\"]').click()", "document.querySelector('[data-action=\"self-check\"]').click()"]
         case "selfcheck-hotspot": steps = ["document.querySelector('.mobile-settings,[data-action=\"settings\"]').click()", "document.querySelector('[data-action=\"self-check\"]').click()", "",
-                                          "var t=document.querySelector('[data-action^=\"hotspot-\"]')||[...document.querySelectorAll('#self-check h3')].pop();t&&t.scrollIntoView({block:'center'})"]
+                                          "var t=document.querySelector('#hotspot-section');t&&t.scrollIntoView({block:'start'})"]
         case "selfcheck-enable": steps = ["document.querySelector('.mobile-settings,[data-action=\"settings\"]').click()", "document.querySelector('[data-action=\"self-check\"]').click()", "",
                                           "var i=setInterval(function(){var b=document.querySelector('[data-action=\"hotspot-enable\"]');if(b){clearInterval(i);b.click();}},300)", "", "", "",
-                                          "var t=document.querySelector('[data-action^=\"hotspot-\"]')||[...document.querySelectorAll('#self-check h3')].pop();t&&t.scrollIntoView({block:'center'})"]
+                                          "var t=document.querySelector('#hotspot-card');t&&t.scrollIntoView({block:'start'})"]
         case "channels": steps = ["document.querySelector('nav [data-page=\"channels\"]').click()"]
         case "networks": steps = ["document.querySelector('nav [data-page=\"networks\"]').click()"]
         default: steps = []

@@ -159,7 +159,7 @@ enum HotspotManagerControl {
 
     static func describe(_ error: Error) -> String {
         let ns = error as NSError
-        return "\(String(describing: error)) (\(ns.domain) \(ns.code))"
+        return "\(String(describing: error)) (\(ns.domain) \(ns.code)): \(ns.localizedDescription)"
     }
 }
 

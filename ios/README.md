@@ -66,7 +66,7 @@ What the app does with it:
 - The evaluation extension records `filterScanList` lists and `evaluate` networks and claims nothing: confidence none, empty filtered list.
 - The authentication extension records `authenticate` / `maintain` networks and answers "success" at once.
 - Each record holds SSID, BSSID, `signalStrength` and `isSecure`. The report goes to the app through an App Group container if the profile has one, otherwise a keychain item in `TEAMID.cn.wificlear.shared`.
-- Nothing is enabled by default. Settings → 权限与数据来源 → "启用热点扩展（实验）" saves an `NEHotspotManager` configuration with both extensions and the current SSID in `evaluatedSSIDs`. "停用热点扩展" removes it.
+- Nothing is enabled by default. The card at the top of Settings → 权限与数据来源, "启用热点扩展", saves an `NEHotspotManager` configuration with both extensions and the current SSID in `evaluatedSSIDs`. "停用热点扩展" removes it.
 - How to trigger callbacks: open Settings > Wi-Fi for a few seconds (scan list), or disconnect and rejoin the current Wi-Fi (authenticate). The page says the same.
 - Pages: a relative signal for the current network shows as "%" with the note "not dBm". A nearby list shows name, BSSID, % and security, never a channel. The Channels page says that the system gave no channels.
 
@@ -89,7 +89,9 @@ Settings → 权限与数据来源 (Permissions and data sources):
 - **Extensions in the bundle:** whether `Extensions/` and `PlugIns/` exist, the `.appex` bundles in each, and for each one its bundle ID and whether `embedded.mobileprovision` and `_CodeSignature` are present. Nothing else in the bundle is listed.
 - **Entitlements:** those in `embedded.mobileprovision` and which ones the running app actually has. That covers the five Wi-Fi keys, the two sharing keys and every `networkextension` value, one row each.
 - **Data sources**, one row each: fetchCurrent with every `NEHotspotNetwork` field as returned, MobileWiFi step by step, NEHotspotHelper, NEHotspotManager, each extension, HotspotConfiguration, scan, signal, channel, rate and multicast. The extension rows show registration, callbacks, the size of the last list and its fields.
-- **"复制结果"** copies a plain-text report without location or device identifiers. Wi-Fi names and BSSIDs are masked.
+- **Hotspot card at the top:** when the package carries usable hotspot extensions, the first thing on the page is a card with one sentence and a "启用热点扩展" button. Its result appears in the card: success, or the system's error text, domain and code (also kept as `lastAction`). Once enabled, the card shows the two steps that make the system call the extensions: rejoin the current Wi-Fi in Settings > Wi-Fi, and stay on that page for ten seconds.
+- **Re-runs by itself** when the app returns to the foreground, if the self-check is open or has run before.
+- **"复制结果"** always runs the check again first, then copies a short plain-text report. It holds the time, system version, build variant, the key entitlement rows, one line per data source and the hotspot extension state, without the profile's full entitlement list, location or device identifiers. Wi-Fi names and BSSIDs are masked.
 
 ## Known limits
 
