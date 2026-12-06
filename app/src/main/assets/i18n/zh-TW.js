@@ -875,6 +875,8 @@
  "ios.hotspot.matrixBody":"依序嘗試擴充功能、evaluatedSSIDs 和其他儲存欄位的各種組合，記錄系統是否儲存成功或錯誤原文，最後還原到點擊前的設定。結果會寫進複製的報告。",
  "ios.hotspot.matrixButton":"執行設定矩陣",
  "ios.hotspot.matrixDone":"設定矩陣已完成，各項結果和還原步驟見卡片",
+ "ios.hotspot.matrixNeedsWifi":"請先連上 Wi-Fi：設定矩陣需要目前 Wi-Fi 名稱，本次沒有執行。",
+ "ios.hotspot.matrixRestoreFailed":"設定矩陣沒能還原到之前的設定，系統保留了最後一次儲存的設定。請點下方「停用熱點擴充」。",
  "ios.hotspot.matrixRunning":"正在嘗試各設定…",
  "ios.hotspot.matrixTitle":"設定矩陣",
  "ios.hotspot.neverTapped":"未點過",

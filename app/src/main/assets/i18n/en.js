@@ -875,6 +875,8 @@
  "ios.hotspot.matrixBody":"Tries each combination of extensions, evaluatedSSIDs and the other saved fields one after another, records whether the system saved it or its exact error, then restores the configuration from before the tap. The results go into the copied report.",
  "ios.hotspot.matrixButton":"Run the configuration matrix",
  "ios.hotspot.matrixDone":"Configuration matrix finished; each result and the restore step are listed in the card",
+ "ios.hotspot.matrixNeedsWifi":"Connect to Wi-Fi first: the configuration matrix needs the current Wi-Fi name and did not run.",
+ "ios.hotspot.matrixRestoreFailed":"The configuration matrix could not restore the previous configuration; the system kept the last one it saved. Tap “Turn off hotspot extensions” below.",
  "ios.hotspot.matrixRunning":"Trying configurations…",
  "ios.hotspot.matrixTitle":"Configuration matrix",
  "ios.hotspot.neverTapped":"never tapped",

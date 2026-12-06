@@ -875,6 +875,8 @@
  "ios.hotspot.matrixBody":"Uzantı, evaluatedSSIDs ve diğer kayıtlı alanların her birleşimini sırayla dener, sistemin kaydedip kaydetmediğini veya tam hata metnini not eder, sonra dokunmadan önceki yapılandırmayı geri yükler. Sonuçlar kopyalanan rapora girer.",
  "ios.hotspot.matrixButton":"Yapılandırma matrisini çalıştır",
  "ios.hotspot.matrixDone":"Yapılandırma matrisi bitti; her sonuç ve geri yükleme adımı kartta",
+ "ios.hotspot.matrixNeedsWifi":"Önce Wi-Fi'ye bağlanın: yapılandırma matrisi mevcut Wi-Fi adına ihtiyaç duyar ve çalıştırılmadı.",
+ "ios.hotspot.matrixRestoreFailed":"Yapılandırma matrisi önceki yapılandırmayı geri yükleyemedi; sistem son kaydedileni tutuyor. Aşağıdaki “Hotspot uzantılarını kapat” düğmesine dokunun.",
  "ios.hotspot.matrixRunning":"Yapılandırmalar deneniyor…",
  "ios.hotspot.matrixTitle":"Yapılandırma matrisi",
  "ios.hotspot.neverTapped":"hiç dokunulmadı",

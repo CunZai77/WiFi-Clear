@@ -875,6 +875,8 @@
  "ios.hotspot.matrixBody":"依次尝试扩展、evaluatedSSIDs 和其他保存字段的各种组合，记录系统是否保存成功或错误原文，最后恢复到点击前的配置。结果会写进复制的报告。",
  "ios.hotspot.matrixButton":"运行配置矩阵",
  "ios.hotspot.matrixDone":"配置矩阵已完成，各项结果和恢复步骤见卡片",
+ "ios.hotspot.matrixNeedsWifi":"请先连上 Wi-Fi：配置矩阵需要当前 Wi-Fi 名称，本次没有运行。",
+ "ios.hotspot.matrixRestoreFailed":"配置矩阵没能恢复到之前的配置，系统保留了最后一次保存的配置。请点下方「停用热点扩展」。",
  "ios.hotspot.matrixRunning":"正在尝试各配置…",
  "ios.hotspot.matrixTitle":"配置矩阵",
  "ios.hotspot.neverTapped":"未点过",

@@ -224,6 +224,7 @@ enum HotspotManagerControl {
                 Self.mode = records.mode
                 ours = records.ours
                 if let error { throw error }
+                matrixRestoreFailed = nil
                 noteMode(HotspotTransaction.mode(of: manager.config, currentSSID: currentSSID))
             } catch { failure = describe(error) }
             let result = failure
@@ -241,6 +242,7 @@ enum HotspotManagerControl {
                 try await manager.removeFromPreferences()
                 ours = []
                 mode = nil
+                matrixRestoreFailed = nil
                 noteMode("off")
             } catch { failure = describe(error) }
             HotspotStore.clear()
@@ -249,47 +251,39 @@ enum HotspotManagerControl {
         }
     }
 
-    /// Tries each configuration of HotspotTransaction.matrix with saveToPreferences, records the result of each,
-    /// then puts back the configuration that was saved before (or removes it if there was none).
+    /// The last matrix left the configuration different from before (shown prominently until a later save or
+    /// "turn off" succeeds).
+    private static let matrixRestoreKey = "hotspot.matrixRestoreFailed"
+    static var matrixRestoreFailed: String? {
+        get { UserDefaults.standard.string(forKey: matrixRestoreKey) }
+        set { UserDefaults.standard.set(newValue, forKey: matrixRestoreKey) }
+    }
+
+    /// Runs HotspotMatrix: tries each configuration of HotspotTransaction.matrix with saveToPreferences, records the
+    /// result of each, then restores the configuration from before. Not run without a current Wi-Fi name.
     static func runMatrix(currentSSID: String?, completion: @escaping (String?) -> Void) {
         guard #available(iOS 26.0, *) else { completion("iOS 26 or later is required"); return }
         let ext = embedded()
+        let stamp = ISO8601DateFormatter().string(from: Date())
+        let ssid = (currentSSID?.isEmpty == false) ? currentSSID : nil
+        guard ssid != nil else {
+            completion("no current Wi-Fi name: connect to Wi-Fi first")
+            return
+        }
         Task {
             let manager = NEHotspotManager.shared
-            var lines: [String] = []
-            let stamp = ISO8601DateFormatter().string(from: Date())
-            do { try await manager.loadFromPreferences() } catch {
-                lines.append("load before the matrix failed: " + describe(error))
-            }
-            let before = manager.config
-            lines.append("matrix \(stamp); before: \(before.summary); extensions in build: evaluation=\(ext.evaluation != nil), authentication=\(ext.authentication != nil)")
-            for item in HotspotTransaction.matrix(evaluation: ext.evaluation, authentication: ext.authentication, current: currentSSID) {
-                guard let config = item.config else { lines.append("\(item.id) \(item.title): skipped (no current Wi-Fi name)"); continue }
-                if (config.evaluation == nil && item.id != "a" && item.id != "b" && item.id != "f") || (config.authentication == nil && item.id != "e") {
-                    lines.append("\(item.id) \(item.title): skipped (extension missing from this build)"); continue
-                }
-                try? await manager.loadFromPreferences()
-                let error = await HotspotTransaction.save(manager, config, load: { try await manager.loadFromPreferences() }, save: { try await manager.saveToPreferences() })
-                var line = "\(item.id) \(item.title): " + (error.map { "FAILED " + describe($0) } ?? "saved")
-                if error == nil {
-                    try? await manager.loadFromPreferences()
-                    line += "; read back: " + manager.config.summary
-                }
-                lines.append(line)
-            }
-            // Put back what was saved before.
-            try? await manager.loadFromPreferences()
-            if before.isDefault {
-                do { try await manager.removeFromPreferences(); lines.append("restore: removed (no configuration before)") }
-                catch { lines.append("restore: remove failed " + describe(error)) }
-            } else {
-                let error = await HotspotTransaction.save(manager, before, load: { try await manager.loadFromPreferences() }, save: { try await manager.saveToPreferences() })
-                lines.append("restore: " + (error.map { "FAILED " + describe($0) } ?? "saved") )
-            }
-            try? await manager.loadFromPreferences()
-            lines.append("after: " + manager.config.summary)
-            matrixLines = lines
-            let result: String? = nil
+            let calls = HotspotMatrix.Calls(load: { try await manager.loadFromPreferences() }, save: { try await manager.saveToPreferences() },
+                                            remove: { try await manager.removeFromPreferences() }, describe: { describe($0) })
+            let cases = HotspotTransaction.matrix(evaluation: ext.evaluation, authentication: ext.authentication, current: ssid)
+            let outcome = await HotspotMatrix.run(manager, cases: cases, hasCurrentSSID: true, available: { config, id in
+                // A case is run only when this build has the extensions it names.
+                let needsEvaluation = !["a", "b", "f"].contains(id), needsAuthentication = id != "e"
+                return (!needsEvaluation || config.evaluation != nil) && (!needsAuthentication || config.authentication != nil)
+            }, calls: calls, stamp: stamp)
+            matrixLines = outcome.lines
+            matrixRestoreFailed = outcome.restoreFailure
+            noteMode(HotspotTransaction.mode(of: manager.config, currentSSID: ssid))
+            let result: String? = outcome.restoreFailure.map { "configuration matrix: restore failed (\($0)); use the turn-off button" }
             DispatchQueue.main.async { completion(result) }
         }
     }

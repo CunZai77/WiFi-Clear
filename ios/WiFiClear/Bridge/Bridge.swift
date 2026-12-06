@@ -105,6 +105,13 @@ enum Bridge {
                 SelfCheck.run(state: c.state) { result in c.evaluate("window.onSelfCheck && window.onSelfCheck(\(Js.encode(result)))") }
                 return
             }
+            if action == "matrix", (c.state.identity?.ssid ?? "").isEmpty {
+                // The matrix needs the current Wi-Fi name for half of its cases: not run at all without it.
+                HotspotManagerControl.lastActions[action] = "not run: no current Wi-Fi name, connect to Wi-Fi first (" + ISO8601DateFormatter().string(from: Date()) + ")"
+                c.pageMessage("ios.hotspot.matrixNeedsWifi")
+                SelfCheck.run(state: c.state) { result in c.evaluate("window.onSelfCheck && window.onSelfCheck(\(Js.encode(result)))") }
+                return
+            }
             HotspotManagerControl.lastActions[action] = "tapped " + ISO8601DateFormatter().string(from: Date()) + ", waiting for the system"
             let done: (String?) -> Void = { failure in
                 HotspotManagerControl.lastActions[action] = (failure ?? "ok") + " (" + ISO8601DateFormatter().string(from: Date()) + ")"

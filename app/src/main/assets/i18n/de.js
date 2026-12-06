@@ -875,6 +875,8 @@
  "ios.hotspot.matrixBody":"Probiert nacheinander jede Kombination aus Erweiterungen, evaluatedSSIDs und weiteren gespeicherten Feldern, notiert, ob das System sie gespeichert hat, oder den genauen Fehler, und stellt danach die Konfiguration von vor dem Tippen wieder her. Die Ergebnisse stehen im kopierten Bericht.",
  "ios.hotspot.matrixButton":"Konfigurationsmatrix ausführen",
  "ios.hotspot.matrixDone":"Konfigurationsmatrix fertig; jedes Ergebnis und die Wiederherstellung stehen in der Karte",
+ "ios.hotspot.matrixNeedsWifi":"Zuerst mit dem WLAN verbinden: Die Konfigurationsmatrix braucht den aktuellen WLAN-Namen und wurde nicht ausgeführt.",
+ "ios.hotspot.matrixRestoreFailed":"Die Konfigurationsmatrix konnte die vorherige Konfiguration nicht wiederherstellen; das System behält die zuletzt gespeicherte. Tippe unten auf „Hotspot-Erweiterungen ausschalten“.",
  "ios.hotspot.matrixRunning":"Konfigurationen werden probiert…",
  "ios.hotspot.matrixTitle":"Konfigurationsmatrix",
  "ios.hotspot.neverTapped":"nie angetippt",

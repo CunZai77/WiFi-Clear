@@ -260,6 +260,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 #self-check .hotspot-exp{margin:12px 0 0;padding:10px 0 0;border-top:1px solid var(--line-strong)}
 #self-check .hotspot-exp h4{margin:0 0 4px;font-size:15px;font-weight:650}
 #self-check .hotspot-exp.active h4{color:var(--accent-text)}
+#self-check .hotspot-warning{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--bad-soft);color:var(--bad-text);overflow-wrap:anywhere}
 .danger{background:var(--bad-text);color:#fff}
 [data-theme="dark"] .danger{background:var(--bad);color:#140806}
 .primary:disabled,.secondary:disabled,.danger:disabled{opacity:.45;cursor:not-allowed}

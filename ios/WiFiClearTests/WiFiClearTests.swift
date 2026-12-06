@@ -323,4 +323,79 @@ final class WiFiClearTests: XCTestCase {
         XCTAssertEqual(HotspotSigning.appIdentifier("TEAM.cn.app", bundleId: "cn.app.ext"), "mismatch")
         XCTAssertEqual(HotspotSigning.appIdentifier(nil, bundleId: "cn.app.ext"), "missing")
     }
+
+    /// Behaves like the phone in the second matrix run: saving isEnabled=false with providers set is refused with
+    /// configurationInvalid, removeFromPreferences is accepted.
+    final class StrictManager: HotspotConfigTarget {
+        var config = HotspotConfig()
+        var saved = HotspotConfig()
+        var saves = 0
+        var removeFails = false
+        func load() async throws { config = saved }
+        func save() async throws {
+            saves += 1
+            if !config.enabled && !config.isDefault { throw NSError(domain: "NEHotspotManagerErrorDomain", code: 2) }
+            saved = config
+        }
+        func remove() async throws {
+            if removeFails { throw NSError(domain: "NEHotspotManagerErrorDomain", code: 1) }
+            saved = HotspotConfig()
+        }
+        var calls: HotspotMatrix.Calls {
+            HotspotMatrix.Calls(load: { try await self.load() }, save: { try await self.save() }, remove: { try await self.remove() },
+                                describe: { e in "\((e as NSError).domain) \((e as NSError).code)" })
+        }
+    }
+
+    static let offWithProviders = HotspotConfig(enabled: false, evaluation: "x.e", authentication: "x.a", ssids: [])
+
+    func testMatrixFromOffRestoresOffThroughRemove() async {
+        let m = StrictManager()
+        m.saved = Self.offWithProviders
+        // The old restore (saving the "before" values) is what the phone refused.
+        m.config = m.saved
+        let old = await HotspotTransaction.save(m, Self.offWithProviders, load: { try await m.load() }, save: { try await m.save() })
+        XCTAssertEqual((old as NSError?)?.code, 2)
+
+        let cases = HotspotTransaction.matrix(evaluation: "x.e", authentication: "x.a", current: "net").filter { $0.id == "c" }
+        let out = await HotspotMatrix.run(m, cases: cases, hasCurrentSSID: true, available: { _, _ in true }, calls: m.calls, stamp: "t")
+        XCTAssertNil(out.restoreFailure)
+        XCTAssertFalse(m.saved.enabled)
+        XCTAssertTrue(out.lines.contains { $0.hasPrefix("c ") && $0.contains("saved") })
+        XCTAssertTrue(out.lines.contains("restore: removeFromPreferences ok; read back matches before"))
+        XCTAssertFalse(out.lines.contains { $0.hasPrefix("WARNING") })
+    }
+
+    func testMatrixRestoreFailureIsReportedAndStops() async {
+        let m = StrictManager()
+        m.saved = Self.offWithProviders
+        m.removeFails = true
+        let cases = HotspotTransaction.matrix(evaluation: "x.e", authentication: "x.a", current: "net").filter { $0.id == "c" }
+        let out = await HotspotMatrix.run(m, cases: cases, hasCurrentSSID: true, available: { _, _ in true }, calls: m.calls, stamp: "t")
+        XCTAssertNotNil(out.restoreFailure)
+        let savesAfterRestore = m.saves
+        XCTAssertEqual(savesAfterRestore, 1, "only case c was saved; nothing is saved after the failed restore")
+        XCTAssertTrue(m.saved.enabled)
+        XCTAssertEqual(out.lines.last?.hasPrefix("WARNING"), true)
+        XCTAssertTrue(out.lines.contains { $0.hasPrefix("after: isEnabled=true") })
+    }
+
+    func testMatrixDoesNotRunWithoutTheCurrentSSID() async {
+        let m = StrictManager()
+        m.saved = Self.offWithProviders
+        let cases = HotspotTransaction.matrix(evaluation: "x.e", authentication: "x.a", current: nil)
+        let out = await HotspotMatrix.run(m, cases: cases, hasCurrentSSID: false, available: { _, _ in true }, calls: m.calls, stamp: "t")
+        XCTAssertEqual(m.saves, 0)
+        XCTAssertEqual(m.saved, Self.offWithProviders)
+        XCTAssertEqual(out.lines.count, 1)
+        XCTAssertNil(out.restoreFailure)
+    }
+
+    func testRestoredComparison() {
+        XCTAssertTrue(HotspotMatrix.restored(before: Self.offWithProviders, after: HotspotConfig()))
+        XCTAssertFalse(HotspotMatrix.restored(before: Self.offWithProviders, after: HotspotConfig(enabled: true, evaluation: "x.e", authentication: "x.a")))
+        let on = HotspotConfig(enabled: true, evaluation: "x.e", authentication: "x.a", ssids: ["n"])
+        XCTAssertTrue(HotspotMatrix.restored(before: on, after: on))
+        XCTAssertFalse(HotspotMatrix.restored(before: on, after: HotspotConfig()))
+    }
 }

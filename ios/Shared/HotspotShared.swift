@@ -472,6 +472,86 @@ enum HotspotTransaction {
     }
 }
 
+/// The configuration matrix run (pure apart from the injected calls; unit-tested with a fake manager).
+enum HotspotMatrix {
+    struct Calls {
+        var load: () async throws -> Void
+        var save: () async throws -> Void
+        var remove: () async throws -> Void
+        var describe: (Error) -> String
+    }
+    struct Outcome {
+        var lines: [String]
+        /// nil when the configuration from before the run is back; else what went wrong.
+        var restoreFailure: String?
+    }
+
+    /// Whether the configuration read back after restoring is the one from before. A configuration that was not
+    /// enabled counts as restored when it is still not enabled: it is restored with removeFromPreferences (as the
+    /// "turn off" button does), and the system may then report the providers as unset.
+    static func restored(before: HotspotConfig, after: HotspotConfig) -> Bool {
+        before.enabled ? after == before : !after.enabled
+    }
+
+    /// Restores `before`: removeFromPreferences when it was not enabled (the same call as "turn off", which the
+    /// system accepts; saving isEnabled=false with providers set was refused with configurationInvalid on a
+    /// phone), else saves it. Then loads and compares.
+    static func restore(_ target: HotspotConfigTarget, before: HotspotConfig, calls: Calls) async -> (line: String, failure: String?) {
+        try? await calls.load()
+        var step: String
+        if !before.enabled {
+            do { try await calls.remove(); step = "removeFromPreferences ok" }
+            catch { return ("restore: removeFromPreferences FAILED " + calls.describe(error), "removeFromPreferences failed: " + calls.describe(error)) }
+        } else {
+            if let error = await HotspotTransaction.save(target, before, load: calls.load, save: calls.save) {
+                return ("restore: saveToPreferences FAILED " + calls.describe(error), "saveToPreferences failed: " + calls.describe(error))
+            }
+            step = "saveToPreferences ok"
+        }
+        do { try await calls.load() } catch {
+            return ("restore: \(step), but loading it back FAILED " + calls.describe(error), "could not load the configuration back")
+        }
+        let now = target.config
+        if restored(before: before, after: now) { return ("restore: \(step); read back matches before", nil) }
+        return ("restore: \(step), but read back differs from before: " + now.summary, "read back differs from before")
+    }
+
+    /// Saves each case in turn, records the result, then restores. Without a current SSID nothing is run.
+    static func run(_ target: HotspotConfigTarget, cases: [(id: String, title: String, config: HotspotConfig?)], hasCurrentSSID: Bool,
+                    available: (HotspotConfig, String) -> Bool, calls: Calls, stamp: String) async -> Outcome {
+        guard hasCurrentSSID else {
+            return Outcome(lines: ["matrix \(stamp): not run, no current Wi-Fi name (connect to Wi-Fi and allow precise location first)"],
+                           restoreFailure: nil)
+        }
+        var lines: [String] = []
+        do { try await calls.load() } catch {
+            return Outcome(lines: ["matrix \(stamp): not run, loadFromPreferences failed: " + calls.describe(error)], restoreFailure: nil)
+        }
+        let before = target.config
+        lines.append("matrix \(stamp); before: \(before.summary)")
+        for item in cases {
+            guard let config = item.config else { lines.append("\(item.id) \(item.title): skipped (no current Wi-Fi name)"); continue }
+            guard available(config, item.id) else { lines.append("\(item.id) \(item.title): skipped (extension missing from this build)"); continue }
+            try? await calls.load()
+            let error = await HotspotTransaction.save(target, config, load: calls.load, save: calls.save)
+            var line = "\(item.id) \(item.title): " + (error.map { "FAILED " + calls.describe($0) } ?? "saved")
+            if error == nil {
+                try? await calls.load()
+                line += "; read back: " + target.config.summary
+            }
+            lines.append(line)
+        }
+        let r = await restore(target, before: before, calls: calls)
+        lines.append(r.line)
+        try? await calls.load()
+        lines.append("after: " + target.config.summary)
+        if let failure = r.failure {
+            lines.append("WARNING: the configuration from before the matrix was NOT restored (\(failure)); nothing else was changed. Use the turn-off button (停用) to switch the hotspot extensions off.")
+        }
+        return Outcome(lines: lines, restoreFailure: r.failure)
+    }
+}
+
 /// Counts per configuration: each time the saved mode changes (or counters are reset) the counts at that moment
 /// are noted, so the counts that happened while a mode was in effect are the difference to the next note.
 struct HotspotCountSegment: Codable, Equatable {

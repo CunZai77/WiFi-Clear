@@ -214,6 +214,7 @@ enum SelfCheck {
                               "entitlements": diagnosis.entitlements,
                               "signals": diagnosis.signals,
                               "matrix": HotspotManagerControl.matrixLines,
+                              "matrixRestoreFailed": HotspotManagerControl.matrixRestoreFailed ?? "",
                               "perMode": HotspotDiagnosis.perMode(),
                               "sinceReconnect": HotspotDiagnosis.sinceReconnect(),
                               "verdict": BundleInventory.verdict(build: build, contents: contents, extensionReported: diagnosis.reported)]

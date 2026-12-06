@@ -875,6 +875,8 @@
  "ios.hotspot.matrixBody":"확장, evaluatedSSIDs 및 기타 저장 필드의 조합을 차례로 시도해 저장 성공 여부나 오류 원문을 기록하고, 마지막에 누르기 전 구성으로 되돌립니다. 결과는 복사되는 보고서에 들어갑니다.",
  "ios.hotspot.matrixButton":"구성 매트릭스 실행",
  "ios.hotspot.matrixDone":"구성 매트릭스 완료. 각 결과와 복원 단계는 카드에 표시됩니다",
+ "ios.hotspot.matrixNeedsWifi":"먼저 Wi-Fi에 연결하세요. 구성 매트릭스에는 현재 Wi-Fi 이름이 필요해 실행하지 않았습니다.",
+ "ios.hotspot.matrixRestoreFailed":"구성 매트릭스가 이전 구성으로 복원하지 못해 시스템에 마지막 저장 구성이 남아 있습니다. 아래 ‘핫스팟 확장 끄기’를 누르세요.",
  "ios.hotspot.matrixRunning":"구성 시도 중…",
  "ios.hotspot.matrixTitle":"구성 매트릭스",
  "ios.hotspot.neverTapped":"누른 적 없음",

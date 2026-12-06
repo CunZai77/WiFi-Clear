@@ -875,6 +875,8 @@
  "ios.hotspot.matrixBody":"拡張機能・evaluatedSSIDs・その他の保存項目の組み合わせを順に試し、保存できたかエラー原文を記録して、最後にタップ前の構成に戻します。結果はコピーするレポートに入ります。",
  "ios.hotspot.matrixButton":"構成マトリクスを実行",
  "ios.hotspot.matrixDone":"構成マトリクスが完了しました。各結果と復元の結果はカードに表示されます",
+ "ios.hotspot.matrixNeedsWifi":"先に Wi-Fi に接続してください。構成マトリクスには現在の Wi-Fi 名が必要なため、実行しませんでした。",
+ "ios.hotspot.matrixRestoreFailed":"構成マトリクスは元の構成に戻せず、システムは最後に保存した構成のままです。下の「ホットスポット拡張を停止」をタップしてください。",
  "ios.hotspot.matrixRunning":"構成を試しています…",
  "ios.hotspot.matrixTitle":"構成マトリクス",
  "ios.hotspot.neverTapped":"未操作",
