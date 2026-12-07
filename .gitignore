@@ -9,3 +9,4 @@ app/src/main/compatAssets/
 .env*
 local.properties
 __pycache__/
+/windows/ui/preview/shots/

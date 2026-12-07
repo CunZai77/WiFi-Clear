@@ -17,7 +17,7 @@ The interface of the Windows desktop version. It is the Android interface (`app/
 | `tools/` | Screenshot runner (`shots.cjs`), the list of views (`views.cjs`), layout checks (`checks.cjs`), the icon generator (`icon.cjs`) and the letter-spacing comparison (`cjk-spacing.cjs`) |
 | `icon/` | Windows icon: `wifi-clear.ico` (16 to 256 px), `png/` and `svg/` per size. See "Icon" below |
 | `preview/index.html` | Gallery of every screenshot with links to the live preview |
-| `preview/shots/` | Reference screenshots (see below) |
+| `preview/shots/` | Locally generated reference screenshots (see below) |
 | `BRIDGE.md` | Methods, callbacks and JSON fields the shell implements |
 | `PARITY.md` | Every Android feature and what Windows does with it |
 
