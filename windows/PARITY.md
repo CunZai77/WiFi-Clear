@@ -35,7 +35,7 @@ Inventory from Android's Overview, Channels, Networks, Roaming and Toolbox pages
 
 ## Windows integration
 
-Keep window controls, localization and renderer state outside the feature APIs in `diagnostics.h` and `wlan.h`. Use typed results for the desktop renderer and adapt them to the frontend's Android-compatible messages when `windows/ui/BRIDGE.md` arrives. Windows fields such as scan outcome, per-BSS freshness and route/source adapter should remain explicit. Absent fields stay absent.
+Window controls, localization and renderer state sit outside the feature APIs in `diagnostics.h` and `wlan.h`. The WebView2 host adapts these typed results to Android-compatible callbacks. The bridge adds explicit Windows scan, observation and route fields and omits readings Windows cannot supply. [WebView2 host and wire contract](WEBVIEW.md)
 
 | Backend API | Mapping for the desktop host |
 | --- | --- |
@@ -50,7 +50,7 @@ WebView2 Evergreen requires an installed Runtime. Microsoft documents preinstall
 
 Map a dedicated HTTPS app origin to packaged assets, deny cross-origin resource access, and keep user-writable configuration and exports outside that mapping. Verify the exact approved main document for each incoming message, deny external and frame navigation, cancel new windows and permission prompts, enforce local-only resource requests and a restrictive CSP, and expose a typed message allowlist with validated arguments and bounded cancellation. Keep host objects and arbitrary script, shell, URL and filesystem entry points off the bridge. Export through a native save dialog. [Microsoft WebView2 security guide](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/security)
 
-At this stage the Win32 fallback calls these APIs directly. WebView2 host code, production asset packaging, bridge wiring and tests that exercise origin rejection are integration work.
+The development host uses the same APIs as the Win32 fallback. Its embedded fixture exercises the local bridge and its asset allowlist. The approved desktop UI, renderer handling of unsupported capabilities and a Windows desktop Runtime test remain part of integration.
 
 ## Verification scope
 

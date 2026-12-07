@@ -66,13 +66,14 @@ Addresses addresses(const std::wstring& target, int family, DWORD& error, unsign
     return Addresses(data, FreeAddrInfoW);
 }
 
-Probe echo4(HANDLE handle, const SOCKADDR_IN& destination, unsigned sequence, unsigned ttl, unsigned timeout) {
+Probe echo4(HANDLE handle, const SOCKADDR_IN& destination, unsigned sequence, unsigned ttl, unsigned timeout,
+            unsigned payload_size) {
     Probe sample{sequence, unix_ms(), ERROR_SUCCESS, {}, {}, true};
     IP_OPTION_INFORMATION options{};
     options.Ttl = static_cast<UCHAR>(ttl);
-    char payload[32]{};
+    char payload[1464]{};
     alignas(ICMP_ECHO_REPLY) unsigned char buffer[sizeof(ICMP_ECHO_REPLY) + sizeof(payload) + 16]{};
-    if (!IcmpSendEcho(handle, destination.sin_addr.s_addr, payload, sizeof(payload), &options, buffer, sizeof(buffer), timeout)) {
+    if (!IcmpSendEcho(handle, destination.sin_addr.s_addr, payload, static_cast<WORD>(payload_size), &options, buffer, sizeof(buffer), timeout)) {
         sample.status = GetLastError();
     } else {
         const auto& reply = *reinterpret_cast<const ICMP_ECHO_REPLY*>(buffer);
@@ -85,15 +86,15 @@ Probe echo4(HANDLE handle, const SOCKADDR_IN& destination, unsigned sequence, un
     return sample;
 }
 
-Probe echo6(HANDLE handle, SOCKADDR_IN6 destination, unsigned sequence, unsigned timeout) {
+Probe echo6(HANDLE handle, SOCKADDR_IN6 destination, unsigned sequence, unsigned timeout, unsigned payload_size) {
     Probe sample{sequence, unix_ms(), ERROR_SUCCESS, {}, {}, true};
     SOCKADDR_IN6 source{};
     source.sin6_family = AF_INET6;
     IP_OPTION_INFORMATION options{};
     options.Ttl = 128;
-    char payload[32]{};
+    char payload[1464]{};
     alignas(ICMPV6_ECHO_REPLY) unsigned char buffer[sizeof(ICMPV6_ECHO_REPLY) + sizeof(payload) + 16]{};
-    if (!Icmp6SendEcho2(handle, nullptr, nullptr, nullptr, &source, &destination, payload, sizeof(payload),
+    if (!Icmp6SendEcho2(handle, nullptr, nullptr, nullptr, &source, &destination, payload, static_cast<WORD>(payload_size),
                        &options, buffer, sizeof(buffer), timeout)) {
         sample.status = GetLastError();
     } else {
@@ -195,8 +196,9 @@ DnsReply query_dns(const std::wstring& name, DnsType type) {
 }
 
 DWORD ping(const std::wstring& target, unsigned interval, unsigned timeout, unsigned count,
-           const std::atomic_bool& stop, const ProbeSink& sink) {
-    if (interval < 200 || interval > 60000 || timeout < 100 || timeout > 5000 || count > 10000)
+           const std::atomic_bool& stop, const ProbeSink& sink, unsigned payload_size) {
+    if (interval < 200 || interval > 60000 || timeout < 100 || timeout > 5000 || count > 10000 ||
+        payload_size < 16 || payload_size > 1464)
         return ERROR_INVALID_PARAMETER;
     Winsock ws;
     if (ws.error) return ws.error;
@@ -209,8 +211,8 @@ DWORD ping(const std::wstring& target, unsigned interval, unsigned timeout, unsi
     for (unsigned i = 1; !stop && (!count || i <= count); ++i) {
         const auto next = Clock::now() + std::chrono::milliseconds(interval);
         const auto sample = ipv6 ?
-            echo6(icmp.get(), *reinterpret_cast<const SOCKADDR_IN6*>(resolved->ai_addr), i, timeout) :
-            echo4(icmp.get(), *reinterpret_cast<const SOCKADDR_IN*>(resolved->ai_addr), i, 128, timeout);
+            echo6(icmp.get(), *reinterpret_cast<const SOCKADDR_IN6*>(resolved->ai_addr), i, timeout, payload_size) :
+            echo4(icmp.get(), *reinterpret_cast<const SOCKADDR_IN*>(resolved->ai_addr), i, 128, timeout, payload_size);
         sink(sample);
         if (!sample.sent) return sample.status;
         if (count && i == count) break;
@@ -230,7 +232,7 @@ DWORD trace(const std::wstring& target, unsigned hops, unsigned timeout, const s
     const std::unique_ptr<void, IcmpClose> icmp(IcmpCreateFile());
     if (icmp.get() == INVALID_HANDLE_VALUE) return GetLastError();
     for (unsigned ttl = 1; ttl <= hops && !stop; ++ttl) {
-        const auto sample = echo4(icmp.get(), *reinterpret_cast<const SOCKADDR_IN*>(resolved->ai_addr), ttl, ttl, timeout);
+        const auto sample = echo4(icmp.get(), *reinterpret_cast<const SOCKADDR_IN*>(resolved->ai_addr), ttl, ttl, timeout, 32);
         sink(sample);
         if (sample.status == IP_SUCCESS) return ERROR_SUCCESS;
         if (sample.status != IP_TTL_EXPIRED_TRANSIT && sample.status != IP_REQ_TIMED_OUT) return sample.status;

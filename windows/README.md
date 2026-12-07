@@ -24,6 +24,8 @@ Based on upstream main at aae42b0. Build with Python 3, the UCRT distribution of
 
 The EXE, ZIP and SHA-256 sidecars are emitted under `output/windows/parity-dev`. Use `--output` for a separate local test directory.
 
+The optional [WebView2 development host](WEBVIEW.md) uses bundled assets and the same native APIs. The default command above produces the Win32 build.
+
 Add `--tests` to build separate Windows model, GUI and diagnostics tests outside the ZIP. From an English Windows session, run:
 
     .\tests\model_test.exe

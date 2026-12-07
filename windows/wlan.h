@@ -69,6 +69,7 @@ struct Snapshot {
     Scan scan{Scan::cache};
     std::wstring ipv4;
     std::wstring gateways;
+    std::vector<std::wstring> dns_servers;
     std::optional<Connection> connection;
     std::vector<Network> networks;
     std::vector<AccessPoint> access_points;

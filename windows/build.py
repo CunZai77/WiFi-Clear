@@ -5,10 +5,18 @@ import argparse
 import hashlib
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tempfile
 from zipfile import ZIP_DEFLATED, ZipFile
+
+WEBVIEW_SDK_SHA256 = "1c0dacac84b70109b3fd42f90c53a0ba942abc3a87590d7a4e0ccd86e4a06cf4"
+ASSET_TYPES = {
+    ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
+    ".js": "text/javascript; charset=utf-8", ".woff2": "font/woff2", ".svg": "image/svg+xml",
+    ".png": "image/png", ".webp": "image/webp", ".tsv": "text/plain; charset=utf-8",
+}
 
 
 def run(*command, cwd=None, env=None):
@@ -21,18 +29,73 @@ def write_digest(path):
     print(f"{digest}  {path}")
 
 
+def prepare_webview(args, source, work):
+    if not args.webview_sdk:
+        return ()
+    sdk = args.webview_sdk.resolve()
+    if hashlib.sha256(sdk.read_bytes()).hexdigest() != WEBVIEW_SDK_SHA256:
+        raise ValueError("Use the pinned Microsoft.Web.WebView2 1.0.4370.26 NuGet SDK")
+    with ZipFile(sdk) as package:
+        for name in ("build/native/include/WebView2.h", "build/native/x64/WebView2Loader.dll", "LICENSE.txt"):
+            (work / Path(name).name).write_bytes(package.read(name))
+    # The SDK uses the Windows SDK casing, while LLVM-MinGW supplies eventtoken.h.
+    (work / "EventToken.h").write_text("#include <eventtoken.h>\n", encoding="ascii")
+    # LLVM-MinGW's __uuidof uses template specializations. Generate these from
+    # the official MIDL attributes so the interface IDs stay tied to the SDK.
+    midl = (work / "WebView2.h").read_text(encoding="utf-8-sig")
+    iids = re.findall(r'MIDL_INTERFACE\("([0-9a-fA-F-]{36})"\)\s+(\w+)\s*:', midl)
+    if len(iids) < 100:
+        raise ValueError("Could not read WebView2 interface IDs from the SDK")
+    with (work / "webview_uuids.inc").open("w", encoding="ascii") as output:
+        for guid, interface in iids:
+            major, minor, revision, clock, tail = guid.split("-")
+            low = clock + tail
+            bytes_ = ", ".join("0x" + low[i:i + 2] for i in range(0, len(low), 2))
+            output.write(f"__CRT_UUID_DECL({interface}, 0x{major}, 0x{minor}, 0x{revision}, {bytes_})\n")
+    app = (source / "tests" / "web_fixture" if args.webview_fixture else args.ui_assets).resolve()
+    if not (app / "index.html").is_file():
+        raise ValueError("The WebView bundle must contain index.html")
+    rows = []
+    with (work / "app.rc").open("a", encoding="utf-8") as resource:
+        for file in sorted(app.rglob("*")):
+            relative = file.relative_to(app).as_posix()
+            if (file.suffix not in ASSET_TYPES or not file.is_file() or
+                (file.suffix == ".html" and relative != "index.html") or file.name == "mock-bridge.js"):
+                continue
+            if (not re.fullmatch(r"[A-Za-z0-9_./-]{1,160}", relative) or ".." in relative or
+                file.resolve() != file or file.stat().st_size > 8 * 1024 * 1024):
+                raise ValueError(f"Unsupported WebView asset path or size: {relative}")
+            rid = 1000 + len(rows)
+            if rid >= 1256:
+                raise ValueError("Too many WebView assets")
+            name = f"web-{rid}.bin"
+            shutil.copyfile(file, work / name)
+            resource.write(f'\n{rid} RCDATA "{name}"\n')
+            rows.append(f'    {{L"{relative}", L"{ASSET_TYPES[file.suffix]}", {rid}}},')
+    if not rows:
+        raise ValueError("No WebView assets found")
+    (work / "web_assets.inc").write_text(
+        f"constexpr bool fixture_build = {str(args.webview_fixture).lower()};\n"
+        "constexpr Asset web_assets[] = {\n" + "\n".join(rows) + "\n};\n", encoding="ascii")
+    return ("-DWIFI_WEBVIEW2", "-isystem", work, source / "webview_host.cpp",
+            source / "bridge_backend.cpp", source / "bridge_protocol.cpp",
+            "-lole32", "-lshlwapi", "-luuid")
+
+
 def build(args):
     source = Path(__file__).resolve().parent
     root = source.parent
     output = args.output.resolve() if args.output else root / "output" / "windows" / "parity-dev"
     output.mkdir(parents=True, exist_ok=True)
     exe = output / "WiFi-Clear.exe"
-    archive = output / "WiFi-Clear-1.2.0-windows-parity-dev-x64.zip"
+    name = "webview-fixture" if args.webview_fixture else "webview-dev" if args.ui_assets else "parity-dev"
+    archive = output / f"WiFi-Clear-1.2.0-windows-{name}-x64.zip"
 
     with tempfile.TemporaryDirectory(prefix="wifi-clear-build-") as directory:
         work = Path(directory)
         for name in ("app.rc", "app.manifest"):
             shutil.copyfile(source / name, work / name)
+        webview = prepare_webview(args, source, work)
         shutil.copyfile(root / "app/src/main/assets/oui.tsv", work / "oui.tsv")
         run(args.magick, "-background", "none", root / "docs" / "wifi-clear-icon.svg",
             "-define", "icon:auto-resize=128,64,48,32,16", work / "wifi-clear.ico")
@@ -46,20 +109,28 @@ def build(args):
             "app.rc", "app.o", cwd=work, env=env)
         # Keep the linker's default PE subsystem version. Forcing 10.0 without
         # a suitable load-config security cookie caused 0xc000007b in Preview 1.
-        run(args.cxx, "-x", "c", "-std=c11", "-O2", "-Wno-implicit-const-int-float-conversion", "-c", root / "libs/iperf/src/cjson.c",
+        run(args.cxx, "-x", "c", "-std=c11", "-O2", "-DCJSON_NESTING_LIMIT=32", "-Wno-implicit-const-int-float-conversion",
+            "-c", root / "libs/iperf/src/cjson.c",
             "-o", work / "cjson.o", cwd=work, env=env)
         run(args.cxx, "-std=c++17", "-O2", "-Wall", "-Wextra", "-Wpedantic", "-Werror",
             "-municode", "-mwindows", "-static", "-DUNICODE", "-D_UNICODE", "-DNOMINMAX",
             "-D_WIN32_WINNT=0x0A00", "-Wl,--no-insert-timestamp", "-o", work / exe.name,
             source / "main.cpp", source / "wlan.cpp", source / "diagnostics.cpp", source / "benchmark.cpp", source / "tools_panel.cpp",
-            work / "app.o", work / "cjson.o", "-lws2_32", "-liphlpapi", "-ldnsapi",
+            *webview, work / "app.o", work / "cjson.o", "-lws2_32", "-liphlpapi", "-ldnsapi",
             "-lcomctl32", "-lcomdlg32", "-ladvapi32", "-lgdi32", "-lshell32", cwd=work, env=env)
         shutil.copyfile(work / exe.name, exe)
+        if webview:
+            shutil.copyfile(work / "WebView2Loader.dll", output / "WebView2Loader.dll")
+            shutil.copyfile(work / "LICENSE.txt", output / "WebView2-SDK-LICENSE.txt")
         if args.tests:
             test_output = output / "tests"
             test_output.mkdir(exist_ok=True)
             common = ("-std=c++17", "-static", "-DUNICODE", "-D_UNICODE", "-DNOMINMAX", "-D_WIN32_WINNT=0x0A00")
-            for name in ("model_test", "smoke", "iperf_fixture", "diagnostics_test"):
+            for name in ("model_test", "smoke", "iperf_fixture", "diagnostics_test", "bridge_test"):
+                if name == "bridge_test":
+                    run(args.cxx, *common, source / "tests/bridge_test.cpp", source / "bridge_protocol.cpp",
+                        work / "cjson.o", "-o", test_output / "bridge_test.exe", cwd=work, env=env)
+                    continue
                 flags = () if name == "model_test" else ("-municode",)
                 extra = () if name != "diagnostics_test" else (source / "wlan.cpp", source / "diagnostics.cpp",
                     source / "benchmark.cpp", work / "cjson.o", "-lws2_32", "-liphlpapi", "-ldnsapi")
@@ -68,10 +139,13 @@ def build(args):
                     "-o", test_output / f"{target}.exe", cwd=work, env=env)
 
     with ZipFile(archive, "w", ZIP_DEFLATED, compresslevel=9) as package:
-        for file in (exe, source / "README.md", source / "PARITY.md", root / "LICENSE.md", root / "NOTICE.md"):
+        for file in (exe, source / "README.md", source / "PARITY.md", source / "WEBVIEW.md", root / "LICENSE.md", root / "NOTICE.md"):
             package.write(file, file.name)
         package.write(root / "libs/iperf/LICENSE", "licenses/iperf-LICENSE.txt")
         package.write(root / "third_party/wireshark/README.md", "licenses/oui-README.md")
+        if args.webview_sdk:
+            package.write(output / "WebView2Loader.dll", "WebView2Loader.dll")
+            package.write(output / "WebView2-SDK-LICENSE.txt", "licenses/WebView2-SDK-LICENSE.txt")
     write_digest(exe)
     write_digest(archive)
 
@@ -83,4 +157,13 @@ if __name__ == "__main__":
     parser.add_argument("--magick", default="magick")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--tests", action="store_true", help="Build separate Windows regression binaries")
-    build(parser.parse_args())
+    parser.add_argument("--webview-sdk", type=Path, help="Pinned Microsoft.Web.WebView2 1.0.4370.26 .nupkg")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--webview-fixture", action="store_true", help="Embed the local WebView host regression fixture")
+    group.add_argument("--ui-assets", type=Path, help="Embed generated Windows app assets")
+    args = parser.parse_args()
+    if bool(args.webview_sdk) != bool(args.webview_fixture or args.ui_assets):
+        parser.error("--webview-sdk requires either --webview-fixture or --ui-assets")
+    if args.webview_sdk and not args.output:
+        parser.error("Use --output to keep WebView development builds separate")
+    build(args)

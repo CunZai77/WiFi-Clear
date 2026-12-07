@@ -33,7 +33,7 @@ using ProbeSink = std::function<void(const Probe&)>;
 
 // Count zero runs until cancelled. Trace uses IPv4; ordinary Ping accepts IPv4 and IPv6.
 DWORD ping(const std::wstring& target, unsigned interval_ms, unsigned timeout_ms, unsigned count,
-           const std::atomic_bool& stop, const ProbeSink& sink);
+           const std::atomic_bool& stop, const ProbeSink& sink, unsigned payload_size = 32);
 DWORD trace(const std::wstring& target, unsigned hops, unsigned timeout_ms,
             const std::atomic_bool& stop, const ProbeSink& sink);
 struct TcpResult {

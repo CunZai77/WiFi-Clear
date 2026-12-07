@@ -185,7 +185,7 @@ void read_ip(const GUID& id, Snapshot& result) {
     for (int attempt = 0; attempt < 3 && error == ERROR_BUFFER_OVERFLOW; ++attempt) {
         buffer.resize(size);
         error = GetAdaptersAddresses(AF_UNSPEC, GAA_FLAG_INCLUDE_GATEWAYS | GAA_FLAG_SKIP_ANYCAST |
-                                     GAA_FLAG_SKIP_MULTICAST | GAA_FLAG_SKIP_DNS_SERVER,
+                                     GAA_FLAG_SKIP_MULTICAST,
                                      nullptr, reinterpret_cast<PIP_ADAPTER_ADDRESSES>(buffer.data()), &size);
     }
     if (error == NO_ERROR) {
@@ -196,6 +196,10 @@ void read_ip(const GUID& id, Snapshot& result) {
             }
             for (auto* gw = adapter->FirstGatewayAddress; gw; gw = gw->Next)
                 append_address(result.gateways, gw->Address);
+            for (auto* dns = adapter->FirstDnsServerAddress; dns; dns = dns->Next) {
+                auto address = socket_address(dns->Address.lpSockaddr, dns->Address.iSockaddrLength);
+                if (!address.empty()) result.dns_servers.push_back(std::move(address));
+            }
             break;
         }
     }
@@ -352,7 +356,8 @@ Snapshot read_wifi(std::optional<GUID> preferred, bool scan, bool link_only) {
     if (state) selected->state = *state;
     read_connection(handle.get(), *selected, result);
     if (link_only) return result;
-    if (result.connection) read_ip(selected->id, result);
+    if (selected->state == wlan_interface_state_connected || selected->state == wlan_interface_state_ad_hoc_network_formed)
+        read_ip(selected->id, result);
 
     PWLAN_AVAILABLE_NETWORK_LIST raw_networks = nullptr;
     result.network_error = wlan().get_networks(handle.get(), &selected->id, 0, nullptr, &raw_networks);

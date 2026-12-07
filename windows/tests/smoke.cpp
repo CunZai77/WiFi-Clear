@@ -11,6 +11,7 @@ namespace {
 
 struct AppWindow {
     DWORD pid;
+    const wchar_t* class_name;
     HWND window{};
 };
 
@@ -19,15 +20,15 @@ BOOL CALLBACK find_window(HWND window, LPARAM context) {
     DWORD pid = 0;
     GetWindowThreadProcessId(window, &pid);
     wchar_t name[64];
-    if (pid == target.pid && GetClassNameW(window, name, 64) && std::wcscmp(name, L"WiFiClearDesktop") == 0) {
+    if (pid == target.pid && GetClassNameW(window, name, 64) && std::wcscmp(name, target.class_name) == 0) {
         target.window = window;
         return FALSE;
     }
     return TRUE;
 }
 
-template <typename Predicate> bool wait_until(Predicate predicate) {
-    const auto end = GetTickCount64() + 12000;
+template <typename Predicate> bool wait_until(Predicate predicate, DWORD timeout = 12000) {
+    const auto end = GetTickCount64() + timeout;
     do {
         if (predicate()) return true;
         Sleep(30);
@@ -135,10 +136,13 @@ bool check(HWND app, const wchar_t* resolver_input) {
 }  // namespace
 
 int wmain(int argc, wchar_t** argv) {
-    if (argc < 2 || argc > 3) {
-        std::fputs("Usage: smoke.exe path-to-WiFi-Clear.exe [localhost|127.0.0.1]\n", stderr);
+    if (argc < 2 || argc > 4) {
+        std::fputs("Usage: smoke.exe path-to-WiFi-Clear.exe [localhost|127.0.0.1] [--expect-webview|--expect-fallback]\n", stderr);
         return 2;
     }
+    const std::wstring mode = argc == 4 ? argv[3] : L"";
+    const bool web = mode == L"--expect-webview";
+    if (!mode.empty() && !web && mode != L"--expect-fallback") return 2;
     SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX | SEM_NOOPENFILEERRORBOX);
     const HANDLE image = CreateFileW(argv[1], GENERIC_READ, FILE_SHARE_READ, nullptr,
                                      OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
@@ -159,20 +163,23 @@ int wmain(int argc, wchar_t** argv) {
     STARTUPINFOW startup{};
     startup.cb = sizeof(startup);
     PROCESS_INFORMATION process{};
-    if (!CreateProcessW(argv[1], nullptr, nullptr, nullptr, FALSE, 0, nullptr, nullptr, &startup, &process)) {
+    auto command = L"\"" + std::wstring(argv[1]) + L"\"";
+    if (!mode.empty()) command += L" --webview-fixture";
+    if (!CreateProcessW(argv[1], command.data(), nullptr, nullptr, FALSE, 0, nullptr, nullptr, &startup, &process)) {
         std::fprintf(stderr, "Launch failed with Windows error %lu.\n", GetLastError());
         return 1;
     }
     CloseHandle(process.hThread);
 
-    AppWindow target{process.dwProcessId};
+    AppWindow target{process.dwProcessId, web ? L"WiFiClearWebDesktop" : L"WiFiClearDesktop"};
     wait_until([&] {
         EnumWindows(find_window, reinterpret_cast<LPARAM>(&target));
         return (target.window && IsWindowVisible(target.window)) ||
                WaitForSingleObject(process.hProcess, 0) == WAIT_OBJECT_0;
-    });
+    }, 22000);
     const bool appeared = target.window && IsWindowVisible(target.window);
-    const bool passed = appeared && check(target.window, argc == 3 ? argv[2] : L"localhost");
+    const bool passed = appeared && (web ? wait_until([&] { return text(target.window) == L"WEBVIEW_FIXTURE_PASS"; }, 22000)
+                                         : check(target.window, argc >= 3 ? argv[2] : L"localhost"));
     if (appeared) SendMessageW(target.window, WM_CLOSE, 0, 0);
     if (WaitForSingleObject(process.hProcess, 4000) != WAIT_OBJECT_0) TerminateProcess(process.hProcess, 1);
     DWORD exit_code = 1;
@@ -182,6 +189,7 @@ int wmain(int argc, wchar_t** argv) {
         std::fprintf(stderr, "GUI smoke test failed. Window appeared: %d. Process exit code: 0x%08lx.\n", appeared, exit_code);
         return 1;
     }
-    std::wprintf(L"GUI startup, refresh/rescan, navigation, resolver, subnet masks, continuous Ping and Stop, IPv4 trace, DNS validation, embedded OUI and storage calculator passed.\n");
+    if (web) std::wprintf(L"WebView2 host fixture completed successfully.\n");
+    else std::wprintf(L"GUI startup, refresh/rescan, navigation, resolver, subnet masks, continuous Ping and Stop, IPv4 trace, DNS validation, embedded OUI and storage calculator passed.\n");
     return 0;
 }

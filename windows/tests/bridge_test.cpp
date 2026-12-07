@@ -1,0 +1,43 @@
+#include "../bridge_protocol.h"
+
+#include <cassert>
+#include <iostream>
+
+int main() {
+    using namespace wifi::bridge;
+    assert(document_uri(L"https://app.wificlear/index.html"));
+    for (const auto* uri : {L"https://app.wificlear/index.html#x", L"https://app.wificlear:443/index.html",
+                           L"https://app.wificlear/index.html?v=1", L"https://app.wificlear.evil.invalid/index.html",
+                           L"http://app.wificlear/index.html", L"https://app.wificlear@evil.invalid/index.html"})
+        assert(!document_uri(uri));
+    assert(resource_path(L"https://app.wificlear/windows/desktop.js?v=1.2.0") == L"windows/desktop.js");
+    for (const auto* uri : {L"https://app.wificlear//a", L"https://app.wificlear/../a", L"https://app.wificlear/a?x=1",
+                           L"https://app.wificlear/%2e/a", L"https://app.wificlear/a#x", L"file:///index.html"})
+        assert(!resource_path(uri));
+    assert(decode(R"({"m":"refresh","a":[]})").request->op == Op::refresh);
+    assert(decode(R"({"m":"openSettings","a":["location-settings"]})").request->op == Op::settings);
+    assert(decode(R"({"m":"applyLanguage","a":["zh-TW"]})").request->op == Op::language);
+    assert(!decode(R"({"m":"openSettings","a":["ms-settings:"]})").request);
+    assert(!decode(R"({"m":"refresh","a":[1]})").request);
+    assert(!decode(R"({"m":"refresh","m":"scan","a":[]})").request);
+    assert(!decode(R"({"m":"refresh","a":[],"unused":[]})").request);
+    assert(!decode(R"({"m":"refresh\u0000bad","a":[]})").request);
+    assert(!decode(R"({"m":"refresh","a":[]})" " trailing").request);
+    assert(!decode(R"({"m":"sendTerminal","a":["test"]})").request);
+    assert(!decode(R"({"m":"requestPermissions","a":["camera"]})").request);
+    auto ping = decode(R"({"m":"startSuite","a":["{\"kind\":\"ping\",\"target\":\"::1\",\"count\":0,\"interval\":1000,\"timeout\":500,\"size\":256}"]})");
+    assert(ping.request && ping.request->suite && ping.request->op == Op::ping && ping.request->payload == 256);
+    assert(!decode(R"({"m":"startSuite","a":["{\"kind\":\"ping\",\"target\":\"-c\",\"count\":0}"]})").request);
+    assert(!decode(R"({"m":"startSuite","a":["{\"kind\":\"ping\",\"target\":\"::1\",\"timeout\":1e30}"]})").request);
+    assert(!decode(R"({"m":"startSuite","a":["{\"kind\":\"ping\",\"target\":\"::1\\u0000bad\"}"]})").request);
+    assert(!decode(R"({"m":"startSuite","a":["{\"kind\":\"ping\",\"target\":\"::1\",\"size\":1465}"]})").request);
+    const auto tcp = decode(R"({"m":"runProfessional","a":["{\"kind\":\"ports\",\"target\":\"127.0.0.1\",\"ports\":\"443\",\"port\":22,\"timeout\":800,\"count\":10,\"user\":\"\",\"password\":\"\"}"]})");
+    assert(tcp.request && tcp.request->op == Op::tcp && tcp.request->port == 443);
+    assert(!decode(R"({"m":"startSuite","a":["{\"kind\":\"ports\",\"target\":\"127.0.0.1\",\"ports\":\"1-4\"}"]})").request);
+    assert(!decode(R"({"m":"startSuite","a":["{\"kind\":\"speed\",\"mode\":\"iperf\",\"target\":\"127.0.0.1\",\"direction\":\"up\",\"exe\":\"anything\"}"]})").request);
+    assert(!decode(R"({"m":"startSuite","a":["{\"kind\":\"speed\",\"mode\":\"iperf\",\"target\":\"203.0.113.1\",\"direction\":\"both\"}"]})").request);
+    assert(decode(R"({"m":"startSuite","a":["{\"kind\":\"speed\",\"mode\":\"iperf\",\"target\":\"192.168.1.1\",\"direction\":\"both\"}"]})").request->option == "both");
+    assert(decode(R"({"m":"runProfessional","a":["{\"kind\":\"dns\",\"target\":\"localhost\",\"dnsType\":\"A\"}"]})").request->op == Op::dns);
+    assert(!decode(std::string(message_limit + 1, 'x')).request);
+    std::cout << "Exact document origin, resource path and typed Windows bridge checks passed.\n";
+}

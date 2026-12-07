@@ -1,6 +1,9 @@
 #include "wlan.h"
 #include "calculators.h"
 #include "tools_panel.h"
+#ifdef WIFI_WEBVIEW2
+#include "webview_host.h"
+#endif
 
 #include <commctrl.h>
 #include <shellapi.h>
@@ -947,7 +950,12 @@ LRESULT Window::handle(UINT msg, WPARAM wparam, LPARAM lparam) {
 
 }  // namespace
 
-int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
+int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR command, int show) {
+#ifdef WIFI_WEBVIEW2
+    if (wifi::run_webview(instance, show, command)) return 0;
+#else
+    static_cast<void>(command);
+#endif
     Window window;
     if (!window.create(instance, show)) return 1;
     MSG message{};
