@@ -1,0 +1,6025 @@
+{
+ "generated": "2026-12-01T09:41:00 (fixed clock)",
+ "sizes": [
+  [
+   "1920x1080",
+   1920,
+   1080
+  ],
+  [
+   "1280x800",
+   1280,
+   800
+  ],
+  [
+   "720x900",
+   720,
+   900
+  ],
+  [
+   "480x860",
+   480,
+   860
+  ]
+ ],
+ "views": [
+  {
+   "file": "1920x1080/light/overview.png",
+   "group": "page",
+   "title": "Overview",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light"
+  },
+  {
+   "file": "1920x1080/light/overview-fair.png",
+   "group": "page",
+   "title": "Overview · fair signal",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&signal=fair"
+  },
+  {
+   "file": "1920x1080/light/overview-weak.png",
+   "group": "page",
+   "title": "Overview · weak signal",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&signal=weak"
+  },
+  {
+   "file": "1920x1080/light/networks.png",
+   "group": "page",
+   "title": "Nearby Wi-Fi",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=networks&noside=1"
+  },
+  {
+   "file": "1920x1080/light/network-details.png",
+   "group": "page",
+   "title": "Nearby Wi-Fi · details",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=networks&sheet=details&bssid=0a:41:9d:22:05:11"
+  },
+  {
+   "file": "1920x1080/light/networks-5ghz-name.png",
+   "group": "page",
+   "title": "Nearby Wi-Fi · 5 GHz, by name",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=networks&filter=5&sort=name&noside=1"
+  },
+  {
+   "file": "1920x1080/light/networks-search.png",
+   "group": "page",
+   "title": "Nearby Wi-Fi · search",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=networks&q=lab&noside=1"
+  },
+  {
+   "file": "1920x1080/light/channels-24.png",
+   "group": "page",
+   "title": "Channels · 2.4 GHz",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=channels&band=2.4"
+  },
+  {
+   "file": "1920x1080/light/channels-5.png",
+   "group": "page",
+   "title": "Channels · 5 GHz",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=channels&band=5"
+  },
+  {
+   "file": "1920x1080/light/channels-6.png",
+   "group": "page",
+   "title": "Channels · 6 GHz",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=channels&band=6"
+  },
+  {
+   "file": "1920x1080/light/toolbox.png",
+   "group": "page",
+   "title": "Toolbox",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&history=1"
+  },
+  {
+   "file": "1920x1080/light/tool-history.png",
+   "group": "page",
+   "title": "Tool history",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&history=1"
+  },
+  {
+   "file": "1920x1080/light/reports.png",
+   "group": "page",
+   "title": "Report centre",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional"
+  },
+  {
+   "file": "1920x1080/light/roaming.png",
+   "group": "page",
+   "title": "Roaming test",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=roaming"
+  },
+  {
+   "file": "1920x1080/light/glossary.png",
+   "group": "page",
+   "title": "Glossary",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=learn"
+  },
+  {
+   "file": "1920x1080/light/settings.png",
+   "group": "page",
+   "title": "Settings and about",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&sheet=settings"
+  },
+  {
+   "file": "1920x1080/light/export.png",
+   "group": "page",
+   "title": "Export report",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&sheet=export"
+  },
+  {
+   "file": "1920x1080/light/help.png",
+   "group": "page",
+   "title": "Glossary entry (sheet)",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&sheet=help"
+  },
+  {
+   "file": "1920x1080/light/tool-survey.png",
+   "group": "page",
+   "title": "Tool · survey",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=survey"
+  },
+  {
+   "file": "1920x1080/light/tool-discovery.png",
+   "group": "page",
+   "title": "Tool · discovery",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=discovery&run=1"
+  },
+  {
+   "file": "1920x1080/light/tool-cameras.png",
+   "group": "page",
+   "title": "Tool · cameras",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=cameras&run=1"
+  },
+  {
+   "file": "1920x1080/light/tool-attenuation.png",
+   "group": "page",
+   "title": "Tool · attenuation",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=attenuation"
+  },
+  {
+   "file": "1920x1080/light/tool-aptest.png",
+   "group": "page",
+   "title": "Tool · aptest",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=aptest"
+  },
+  {
+   "file": "1920x1080/light/tool-speedtest.png",
+   "group": "page",
+   "title": "Tool · speedtest",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=speedtest&run=1"
+  },
+  {
+   "file": "1920x1080/light/tool-storage.png",
+   "group": "page",
+   "title": "Tool · storage",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=storage&run=1"
+  },
+  {
+   "file": "1920x1080/light/tool-focal.png",
+   "group": "page",
+   "title": "Tool · focal",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=focal&run=1"
+  },
+  {
+   "file": "1920x1080/light/tool-bandwidth.png",
+   "group": "page",
+   "title": "Tool · bandwidth",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=bandwidth&run=1"
+  },
+  {
+   "file": "1920x1080/light/tool-wifiview.png",
+   "group": "page",
+   "title": "Tool · wifiview",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=wifiview"
+  },
+  {
+   "file": "1920x1080/light/tool-health.png",
+   "group": "page",
+   "title": "Tool · health",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=health&run=1"
+  },
+  {
+   "file": "1920x1080/light/tool-acceptance.png",
+   "group": "page",
+   "title": "Tool · acceptance",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=acceptance"
+  },
+  {
+   "file": "1920x1080/light/tool-coverage.png",
+   "group": "page",
+   "title": "Tool · coverage",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=coverage"
+  },
+  {
+   "file": "1920x1080/light/tool-interference.png",
+   "group": "page",
+   "title": "Tool · interference",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=interference"
+  },
+  {
+   "file": "1920x1080/light/tool-publicip.png",
+   "group": "page",
+   "title": "Tool · publicip",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=publicip"
+  },
+  {
+   "file": "1920x1080/light/tool-mac.png",
+   "group": "page",
+   "title": "Tool · mac",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=mac"
+  },
+  {
+   "file": "1920x1080/light/tool-poe.png",
+   "group": "page",
+   "title": "Tool · poe",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=poe&run=1"
+  },
+  {
+   "file": "1920x1080/light/tool-bridge.png",
+   "group": "page",
+   "title": "Tool · bridge",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=bridge&run=1"
+  },
+  {
+   "file": "1920x1080/light/tool-subnet.png",
+   "group": "page",
+   "title": "Tool · subnet",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=subnet&run=1"
+  },
+  {
+   "file": "1920x1080/light/tool-ping.png",
+   "group": "page",
+   "title": "Tool · ping",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=ping&run=1"
+  },
+  {
+   "file": "1920x1080/light/tool-telnet.png",
+   "group": "page",
+   "title": "Tool · telnet",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=telnet"
+  },
+  {
+   "file": "1920x1080/light/tool-ssh.png",
+   "group": "page",
+   "title": "Tool · ssh",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=ssh&run=1"
+  },
+  {
+   "file": "1920x1080/light/tool-trace.png",
+   "group": "page",
+   "title": "Tool · trace",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=trace&run=1"
+  },
+  {
+   "file": "1920x1080/light/tool-ports.png",
+   "group": "page",
+   "title": "Tool · ports",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=ports&run=1"
+  },
+  {
+   "file": "1920x1080/light/state-loading-overview.png",
+   "group": "state",
+   "title": "Loading · overview",
+   "state": "loading",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=loading"
+  },
+  {
+   "file": "1920x1080/light/state-loading-networks.png",
+   "group": "state",
+   "title": "Loading · networks",
+   "state": "loading",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=loading&page=networks&noside=1"
+  },
+  {
+   "file": "1920x1080/light/state-loading-channels.png",
+   "group": "state",
+   "title": "Loading · channels",
+   "state": "loading",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=loading&page=channels&band=5"
+  },
+  {
+   "file": "1920x1080/light/state-loading-toolbox.png",
+   "group": "state",
+   "title": "Loading · toolbox",
+   "state": "loading",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=loading&page=professional"
+  },
+  {
+   "file": "1920x1080/light/state-noadapter-overview.png",
+   "group": "state",
+   "title": "No wireless adapter · overview",
+   "state": "noadapter",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=noadapter"
+  },
+  {
+   "file": "1920x1080/light/state-noadapter-networks.png",
+   "group": "state",
+   "title": "No wireless adapter · networks",
+   "state": "noadapter",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=noadapter&page=networks&noside=1"
+  },
+  {
+   "file": "1920x1080/light/state-noadapter-channels.png",
+   "group": "state",
+   "title": "No wireless adapter · channels",
+   "state": "noadapter",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=noadapter&page=channels&band=5"
+  },
+  {
+   "file": "1920x1080/light/state-noadapter-toolbox.png",
+   "group": "state",
+   "title": "No wireless adapter · toolbox",
+   "state": "noadapter",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=noadapter&page=professional"
+  },
+  {
+   "file": "1920x1080/light/state-radiooff-overview.png",
+   "group": "state",
+   "title": "Wi-Fi radio off · overview",
+   "state": "radiooff",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=radiooff"
+  },
+  {
+   "file": "1920x1080/light/state-radiooff-networks.png",
+   "group": "state",
+   "title": "Wi-Fi radio off · networks",
+   "state": "radiooff",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=radiooff&page=networks&noside=1"
+  },
+  {
+   "file": "1920x1080/light/state-radiooff-channels.png",
+   "group": "state",
+   "title": "Wi-Fi radio off · channels",
+   "state": "radiooff",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=radiooff&page=channels&band=5"
+  },
+  {
+   "file": "1920x1080/light/state-radiooff-toolbox.png",
+   "group": "state",
+   "title": "Wi-Fi radio off · toolbox",
+   "state": "radiooff",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=radiooff&page=professional"
+  },
+  {
+   "file": "1920x1080/light/state-denied-overview.png",
+   "group": "state",
+   "title": "Location permission denied · overview",
+   "state": "denied",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=denied"
+  },
+  {
+   "file": "1920x1080/light/state-denied-networks.png",
+   "group": "state",
+   "title": "Location permission denied · networks",
+   "state": "denied",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=denied&page=networks&noside=1"
+  },
+  {
+   "file": "1920x1080/light/state-denied-channels.png",
+   "group": "state",
+   "title": "Location permission denied · channels",
+   "state": "denied",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=denied&page=channels&band=5"
+  },
+  {
+   "file": "1920x1080/light/state-denied-toolbox.png",
+   "group": "state",
+   "title": "Location permission denied · toolbox",
+   "state": "denied",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=denied&page=professional"
+  },
+  {
+   "file": "1920x1080/light/state-disconnected-overview.png",
+   "group": "state",
+   "title": "Not connected · overview",
+   "state": "disconnected",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=disconnected"
+  },
+  {
+   "file": "1920x1080/light/state-disconnected-networks.png",
+   "group": "state",
+   "title": "Not connected · networks",
+   "state": "disconnected",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=disconnected&page=networks&noside=1"
+  },
+  {
+   "file": "1920x1080/light/state-disconnected-channels.png",
+   "group": "state",
+   "title": "Not connected · channels",
+   "state": "disconnected",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=disconnected&page=channels&band=5"
+  },
+  {
+   "file": "1920x1080/light/state-disconnected-toolbox.png",
+   "group": "state",
+   "title": "Not connected · toolbox",
+   "state": "disconnected",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=disconnected&page=professional"
+  },
+  {
+   "file": "1920x1080/light/state-cached-overview.png",
+   "group": "state",
+   "title": "Scan from cache · overview",
+   "state": "cached",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=cached"
+  },
+  {
+   "file": "1920x1080/light/state-cached-networks.png",
+   "group": "state",
+   "title": "Scan from cache · networks",
+   "state": "cached",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=cached&page=networks&noside=1"
+  },
+  {
+   "file": "1920x1080/light/state-cached-channels.png",
+   "group": "state",
+   "title": "Scan from cache · channels",
+   "state": "cached",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=cached&page=channels&band=5"
+  },
+  {
+   "file": "1920x1080/light/state-cached-toolbox.png",
+   "group": "state",
+   "title": "Scan from cache · toolbox",
+   "state": "cached",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=cached&page=professional"
+  },
+  {
+   "file": "1920x1080/light/state-empty-overview.png",
+   "group": "state",
+   "title": "Empty list · overview",
+   "state": "empty",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=empty"
+  },
+  {
+   "file": "1920x1080/light/state-empty-networks.png",
+   "group": "state",
+   "title": "Empty list · networks",
+   "state": "empty",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=empty&page=networks&noside=1"
+  },
+  {
+   "file": "1920x1080/light/state-empty-channels.png",
+   "group": "state",
+   "title": "Empty list · channels",
+   "state": "empty",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=empty&page=channels&band=5"
+  },
+  {
+   "file": "1920x1080/light/state-empty-toolbox.png",
+   "group": "state",
+   "title": "Empty list · toolbox",
+   "state": "empty",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=empty&page=professional"
+  },
+  {
+   "file": "1920x1080/light/state-error-overview.png",
+   "group": "state",
+   "title": "Read error · overview",
+   "state": "error",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=error"
+  },
+  {
+   "file": "1920x1080/light/state-error-networks.png",
+   "group": "state",
+   "title": "Read error · networks",
+   "state": "error",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=error&page=networks&noside=1"
+  },
+  {
+   "file": "1920x1080/light/state-error-channels.png",
+   "group": "state",
+   "title": "Read error · channels",
+   "state": "error",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=error&page=channels&band=5"
+  },
+  {
+   "file": "1920x1080/light/state-error-toolbox.png",
+   "group": "state",
+   "title": "Read error · toolbox",
+   "state": "error",
+   "size": "1920x1080",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=error&page=professional"
+  },
+  {
+   "file": "1920x1080/dark/overview.png",
+   "group": "page",
+   "title": "Overview",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark"
+  },
+  {
+   "file": "1920x1080/dark/overview-fair.png",
+   "group": "page",
+   "title": "Overview · fair signal",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&signal=fair"
+  },
+  {
+   "file": "1920x1080/dark/overview-weak.png",
+   "group": "page",
+   "title": "Overview · weak signal",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&signal=weak"
+  },
+  {
+   "file": "1920x1080/dark/networks.png",
+   "group": "page",
+   "title": "Nearby Wi-Fi",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=networks&noside=1"
+  },
+  {
+   "file": "1920x1080/dark/network-details.png",
+   "group": "page",
+   "title": "Nearby Wi-Fi · details",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=networks&sheet=details&bssid=0a:41:9d:22:05:11"
+  },
+  {
+   "file": "1920x1080/dark/networks-5ghz-name.png",
+   "group": "page",
+   "title": "Nearby Wi-Fi · 5 GHz, by name",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=networks&filter=5&sort=name&noside=1"
+  },
+  {
+   "file": "1920x1080/dark/networks-search.png",
+   "group": "page",
+   "title": "Nearby Wi-Fi · search",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=networks&q=lab&noside=1"
+  },
+  {
+   "file": "1920x1080/dark/channels-24.png",
+   "group": "page",
+   "title": "Channels · 2.4 GHz",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=channels&band=2.4"
+  },
+  {
+   "file": "1920x1080/dark/channels-5.png",
+   "group": "page",
+   "title": "Channels · 5 GHz",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=channels&band=5"
+  },
+  {
+   "file": "1920x1080/dark/channels-6.png",
+   "group": "page",
+   "title": "Channels · 6 GHz",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=channels&band=6"
+  },
+  {
+   "file": "1920x1080/dark/toolbox.png",
+   "group": "page",
+   "title": "Toolbox",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&history=1"
+  },
+  {
+   "file": "1920x1080/dark/tool-history.png",
+   "group": "page",
+   "title": "Tool history",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&history=1"
+  },
+  {
+   "file": "1920x1080/dark/reports.png",
+   "group": "page",
+   "title": "Report centre",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional"
+  },
+  {
+   "file": "1920x1080/dark/roaming.png",
+   "group": "page",
+   "title": "Roaming test",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=roaming"
+  },
+  {
+   "file": "1920x1080/dark/glossary.png",
+   "group": "page",
+   "title": "Glossary",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=learn"
+  },
+  {
+   "file": "1920x1080/dark/settings.png",
+   "group": "page",
+   "title": "Settings and about",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&sheet=settings"
+  },
+  {
+   "file": "1920x1080/dark/export.png",
+   "group": "page",
+   "title": "Export report",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&sheet=export"
+  },
+  {
+   "file": "1920x1080/dark/help.png",
+   "group": "page",
+   "title": "Glossary entry (sheet)",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&sheet=help"
+  },
+  {
+   "file": "1920x1080/dark/tool-survey.png",
+   "group": "page",
+   "title": "Tool · survey",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=survey"
+  },
+  {
+   "file": "1920x1080/dark/tool-discovery.png",
+   "group": "page",
+   "title": "Tool · discovery",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=discovery&run=1"
+  },
+  {
+   "file": "1920x1080/dark/tool-cameras.png",
+   "group": "page",
+   "title": "Tool · cameras",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=cameras&run=1"
+  },
+  {
+   "file": "1920x1080/dark/tool-attenuation.png",
+   "group": "page",
+   "title": "Tool · attenuation",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=attenuation"
+  },
+  {
+   "file": "1920x1080/dark/tool-aptest.png",
+   "group": "page",
+   "title": "Tool · aptest",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=aptest"
+  },
+  {
+   "file": "1920x1080/dark/tool-speedtest.png",
+   "group": "page",
+   "title": "Tool · speedtest",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=speedtest&run=1"
+  },
+  {
+   "file": "1920x1080/dark/tool-storage.png",
+   "group": "page",
+   "title": "Tool · storage",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=storage&run=1"
+  },
+  {
+   "file": "1920x1080/dark/tool-focal.png",
+   "group": "page",
+   "title": "Tool · focal",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=focal&run=1"
+  },
+  {
+   "file": "1920x1080/dark/tool-bandwidth.png",
+   "group": "page",
+   "title": "Tool · bandwidth",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=bandwidth&run=1"
+  },
+  {
+   "file": "1920x1080/dark/tool-wifiview.png",
+   "group": "page",
+   "title": "Tool · wifiview",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=wifiview"
+  },
+  {
+   "file": "1920x1080/dark/tool-health.png",
+   "group": "page",
+   "title": "Tool · health",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=health&run=1"
+  },
+  {
+   "file": "1920x1080/dark/tool-acceptance.png",
+   "group": "page",
+   "title": "Tool · acceptance",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=acceptance"
+  },
+  {
+   "file": "1920x1080/dark/tool-coverage.png",
+   "group": "page",
+   "title": "Tool · coverage",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=coverage"
+  },
+  {
+   "file": "1920x1080/dark/tool-interference.png",
+   "group": "page",
+   "title": "Tool · interference",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=interference"
+  },
+  {
+   "file": "1920x1080/dark/tool-publicip.png",
+   "group": "page",
+   "title": "Tool · publicip",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=publicip"
+  },
+  {
+   "file": "1920x1080/dark/tool-mac.png",
+   "group": "page",
+   "title": "Tool · mac",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=mac"
+  },
+  {
+   "file": "1920x1080/dark/tool-poe.png",
+   "group": "page",
+   "title": "Tool · poe",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=poe&run=1"
+  },
+  {
+   "file": "1920x1080/dark/tool-bridge.png",
+   "group": "page",
+   "title": "Tool · bridge",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=bridge&run=1"
+  },
+  {
+   "file": "1920x1080/dark/tool-subnet.png",
+   "group": "page",
+   "title": "Tool · subnet",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=subnet&run=1"
+  },
+  {
+   "file": "1920x1080/dark/tool-ping.png",
+   "group": "page",
+   "title": "Tool · ping",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=ping&run=1"
+  },
+  {
+   "file": "1920x1080/dark/tool-telnet.png",
+   "group": "page",
+   "title": "Tool · telnet",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=telnet"
+  },
+  {
+   "file": "1920x1080/dark/tool-ssh.png",
+   "group": "page",
+   "title": "Tool · ssh",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=ssh&run=1"
+  },
+  {
+   "file": "1920x1080/dark/tool-trace.png",
+   "group": "page",
+   "title": "Tool · trace",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=trace&run=1"
+  },
+  {
+   "file": "1920x1080/dark/tool-ports.png",
+   "group": "page",
+   "title": "Tool · ports",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=ports&run=1"
+  },
+  {
+   "file": "1920x1080/dark/state-loading-overview.png",
+   "group": "state",
+   "title": "Loading · overview",
+   "state": "loading",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=loading"
+  },
+  {
+   "file": "1920x1080/dark/state-loading-networks.png",
+   "group": "state",
+   "title": "Loading · networks",
+   "state": "loading",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=loading&page=networks&noside=1"
+  },
+  {
+   "file": "1920x1080/dark/state-loading-channels.png",
+   "group": "state",
+   "title": "Loading · channels",
+   "state": "loading",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=loading&page=channels&band=5"
+  },
+  {
+   "file": "1920x1080/dark/state-loading-toolbox.png",
+   "group": "state",
+   "title": "Loading · toolbox",
+   "state": "loading",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=loading&page=professional"
+  },
+  {
+   "file": "1920x1080/dark/state-noadapter-overview.png",
+   "group": "state",
+   "title": "No wireless adapter · overview",
+   "state": "noadapter",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=noadapter"
+  },
+  {
+   "file": "1920x1080/dark/state-noadapter-networks.png",
+   "group": "state",
+   "title": "No wireless adapter · networks",
+   "state": "noadapter",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=noadapter&page=networks&noside=1"
+  },
+  {
+   "file": "1920x1080/dark/state-noadapter-channels.png",
+   "group": "state",
+   "title": "No wireless adapter · channels",
+   "state": "noadapter",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=noadapter&page=channels&band=5"
+  },
+  {
+   "file": "1920x1080/dark/state-noadapter-toolbox.png",
+   "group": "state",
+   "title": "No wireless adapter · toolbox",
+   "state": "noadapter",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=noadapter&page=professional"
+  },
+  {
+   "file": "1920x1080/dark/state-radiooff-overview.png",
+   "group": "state",
+   "title": "Wi-Fi radio off · overview",
+   "state": "radiooff",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=radiooff"
+  },
+  {
+   "file": "1920x1080/dark/state-radiooff-networks.png",
+   "group": "state",
+   "title": "Wi-Fi radio off · networks",
+   "state": "radiooff",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=radiooff&page=networks&noside=1"
+  },
+  {
+   "file": "1920x1080/dark/state-radiooff-channels.png",
+   "group": "state",
+   "title": "Wi-Fi radio off · channels",
+   "state": "radiooff",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=radiooff&page=channels&band=5"
+  },
+  {
+   "file": "1920x1080/dark/state-radiooff-toolbox.png",
+   "group": "state",
+   "title": "Wi-Fi radio off · toolbox",
+   "state": "radiooff",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=radiooff&page=professional"
+  },
+  {
+   "file": "1920x1080/dark/state-denied-overview.png",
+   "group": "state",
+   "title": "Location permission denied · overview",
+   "state": "denied",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=denied"
+  },
+  {
+   "file": "1920x1080/dark/state-denied-networks.png",
+   "group": "state",
+   "title": "Location permission denied · networks",
+   "state": "denied",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=denied&page=networks&noside=1"
+  },
+  {
+   "file": "1920x1080/dark/state-denied-channels.png",
+   "group": "state",
+   "title": "Location permission denied · channels",
+   "state": "denied",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=denied&page=channels&band=5"
+  },
+  {
+   "file": "1920x1080/dark/state-denied-toolbox.png",
+   "group": "state",
+   "title": "Location permission denied · toolbox",
+   "state": "denied",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=denied&page=professional"
+  },
+  {
+   "file": "1920x1080/dark/state-disconnected-overview.png",
+   "group": "state",
+   "title": "Not connected · overview",
+   "state": "disconnected",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=disconnected"
+  },
+  {
+   "file": "1920x1080/dark/state-disconnected-networks.png",
+   "group": "state",
+   "title": "Not connected · networks",
+   "state": "disconnected",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=disconnected&page=networks&noside=1"
+  },
+  {
+   "file": "1920x1080/dark/state-disconnected-channels.png",
+   "group": "state",
+   "title": "Not connected · channels",
+   "state": "disconnected",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=disconnected&page=channels&band=5"
+  },
+  {
+   "file": "1920x1080/dark/state-disconnected-toolbox.png",
+   "group": "state",
+   "title": "Not connected · toolbox",
+   "state": "disconnected",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=disconnected&page=professional"
+  },
+  {
+   "file": "1920x1080/dark/state-cached-overview.png",
+   "group": "state",
+   "title": "Scan from cache · overview",
+   "state": "cached",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=cached"
+  },
+  {
+   "file": "1920x1080/dark/state-cached-networks.png",
+   "group": "state",
+   "title": "Scan from cache · networks",
+   "state": "cached",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=cached&page=networks&noside=1"
+  },
+  {
+   "file": "1920x1080/dark/state-cached-channels.png",
+   "group": "state",
+   "title": "Scan from cache · channels",
+   "state": "cached",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=cached&page=channels&band=5"
+  },
+  {
+   "file": "1920x1080/dark/state-cached-toolbox.png",
+   "group": "state",
+   "title": "Scan from cache · toolbox",
+   "state": "cached",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=cached&page=professional"
+  },
+  {
+   "file": "1920x1080/dark/state-empty-overview.png",
+   "group": "state",
+   "title": "Empty list · overview",
+   "state": "empty",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=empty"
+  },
+  {
+   "file": "1920x1080/dark/state-empty-networks.png",
+   "group": "state",
+   "title": "Empty list · networks",
+   "state": "empty",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=empty&page=networks&noside=1"
+  },
+  {
+   "file": "1920x1080/dark/state-empty-channels.png",
+   "group": "state",
+   "title": "Empty list · channels",
+   "state": "empty",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=empty&page=channels&band=5"
+  },
+  {
+   "file": "1920x1080/dark/state-empty-toolbox.png",
+   "group": "state",
+   "title": "Empty list · toolbox",
+   "state": "empty",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=empty&page=professional"
+  },
+  {
+   "file": "1920x1080/dark/state-error-overview.png",
+   "group": "state",
+   "title": "Read error · overview",
+   "state": "error",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=error"
+  },
+  {
+   "file": "1920x1080/dark/state-error-networks.png",
+   "group": "state",
+   "title": "Read error · networks",
+   "state": "error",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=error&page=networks&noside=1"
+  },
+  {
+   "file": "1920x1080/dark/state-error-channels.png",
+   "group": "state",
+   "title": "Read error · channels",
+   "state": "error",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=error&page=channels&band=5"
+  },
+  {
+   "file": "1920x1080/dark/state-error-toolbox.png",
+   "group": "state",
+   "title": "Read error · toolbox",
+   "state": "error",
+   "size": "1920x1080",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=error&page=professional"
+  },
+  {
+   "file": "1280x800/light/overview.png",
+   "group": "page",
+   "title": "Overview",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light"
+  },
+  {
+   "file": "1280x800/light/overview-fair.png",
+   "group": "page",
+   "title": "Overview · fair signal",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&signal=fair"
+  },
+  {
+   "file": "1280x800/light/overview-weak.png",
+   "group": "page",
+   "title": "Overview · weak signal",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&signal=weak"
+  },
+  {
+   "file": "1280x800/light/networks.png",
+   "group": "page",
+   "title": "Nearby Wi-Fi",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=networks&noside=1"
+  },
+  {
+   "file": "1280x800/light/network-details.png",
+   "group": "page",
+   "title": "Nearby Wi-Fi · details",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=networks&sheet=details&bssid=0a:41:9d:22:05:11"
+  },
+  {
+   "file": "1280x800/light/networks-5ghz-name.png",
+   "group": "page",
+   "title": "Nearby Wi-Fi · 5 GHz, by name",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=networks&filter=5&sort=name&noside=1"
+  },
+  {
+   "file": "1280x800/light/networks-search.png",
+   "group": "page",
+   "title": "Nearby Wi-Fi · search",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=networks&q=lab&noside=1"
+  },
+  {
+   "file": "1280x800/light/channels-24.png",
+   "group": "page",
+   "title": "Channels · 2.4 GHz",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=channels&band=2.4"
+  },
+  {
+   "file": "1280x800/light/channels-5.png",
+   "group": "page",
+   "title": "Channels · 5 GHz",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=channels&band=5"
+  },
+  {
+   "file": "1280x800/light/channels-6.png",
+   "group": "page",
+   "title": "Channels · 6 GHz",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=channels&band=6"
+  },
+  {
+   "file": "1280x800/light/toolbox.png",
+   "group": "page",
+   "title": "Toolbox",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&history=1"
+  },
+  {
+   "file": "1280x800/light/tool-history.png",
+   "group": "page",
+   "title": "Tool history",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&history=1"
+  },
+  {
+   "file": "1280x800/light/reports.png",
+   "group": "page",
+   "title": "Report centre",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional"
+  },
+  {
+   "file": "1280x800/light/roaming.png",
+   "group": "page",
+   "title": "Roaming test",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=roaming"
+  },
+  {
+   "file": "1280x800/light/glossary.png",
+   "group": "page",
+   "title": "Glossary",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=learn"
+  },
+  {
+   "file": "1280x800/light/settings.png",
+   "group": "page",
+   "title": "Settings and about",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&sheet=settings"
+  },
+  {
+   "file": "1280x800/light/export.png",
+   "group": "page",
+   "title": "Export report",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&sheet=export"
+  },
+  {
+   "file": "1280x800/light/help.png",
+   "group": "page",
+   "title": "Glossary entry (sheet)",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&sheet=help"
+  },
+  {
+   "file": "1280x800/light/tool-survey.png",
+   "group": "page",
+   "title": "Tool · survey",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=survey"
+  },
+  {
+   "file": "1280x800/light/tool-discovery.png",
+   "group": "page",
+   "title": "Tool · discovery",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=discovery&run=1"
+  },
+  {
+   "file": "1280x800/light/tool-cameras.png",
+   "group": "page",
+   "title": "Tool · cameras",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=cameras&run=1"
+  },
+  {
+   "file": "1280x800/light/tool-attenuation.png",
+   "group": "page",
+   "title": "Tool · attenuation",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=attenuation"
+  },
+  {
+   "file": "1280x800/light/tool-aptest.png",
+   "group": "page",
+   "title": "Tool · aptest",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=aptest"
+  },
+  {
+   "file": "1280x800/light/tool-speedtest.png",
+   "group": "page",
+   "title": "Tool · speedtest",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=speedtest&run=1"
+  },
+  {
+   "file": "1280x800/light/tool-storage.png",
+   "group": "page",
+   "title": "Tool · storage",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=storage&run=1"
+  },
+  {
+   "file": "1280x800/light/tool-focal.png",
+   "group": "page",
+   "title": "Tool · focal",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=focal&run=1"
+  },
+  {
+   "file": "1280x800/light/tool-bandwidth.png",
+   "group": "page",
+   "title": "Tool · bandwidth",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=bandwidth&run=1"
+  },
+  {
+   "file": "1280x800/light/tool-wifiview.png",
+   "group": "page",
+   "title": "Tool · wifiview",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=wifiview"
+  },
+  {
+   "file": "1280x800/light/tool-health.png",
+   "group": "page",
+   "title": "Tool · health",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=health&run=1"
+  },
+  {
+   "file": "1280x800/light/tool-acceptance.png",
+   "group": "page",
+   "title": "Tool · acceptance",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=acceptance"
+  },
+  {
+   "file": "1280x800/light/tool-coverage.png",
+   "group": "page",
+   "title": "Tool · coverage",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=coverage"
+  },
+  {
+   "file": "1280x800/light/tool-interference.png",
+   "group": "page",
+   "title": "Tool · interference",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=interference"
+  },
+  {
+   "file": "1280x800/light/tool-publicip.png",
+   "group": "page",
+   "title": "Tool · publicip",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=publicip"
+  },
+  {
+   "file": "1280x800/light/tool-mac.png",
+   "group": "page",
+   "title": "Tool · mac",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=mac"
+  },
+  {
+   "file": "1280x800/light/tool-poe.png",
+   "group": "page",
+   "title": "Tool · poe",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=poe&run=1"
+  },
+  {
+   "file": "1280x800/light/tool-bridge.png",
+   "group": "page",
+   "title": "Tool · bridge",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=bridge&run=1"
+  },
+  {
+   "file": "1280x800/light/tool-subnet.png",
+   "group": "page",
+   "title": "Tool · subnet",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=subnet&run=1"
+  },
+  {
+   "file": "1280x800/light/tool-ping.png",
+   "group": "page",
+   "title": "Tool · ping",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=ping&run=1"
+  },
+  {
+   "file": "1280x800/light/tool-telnet.png",
+   "group": "page",
+   "title": "Tool · telnet",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=telnet"
+  },
+  {
+   "file": "1280x800/light/tool-ssh.png",
+   "group": "page",
+   "title": "Tool · ssh",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=ssh&run=1"
+  },
+  {
+   "file": "1280x800/light/tool-trace.png",
+   "group": "page",
+   "title": "Tool · trace",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=trace&run=1"
+  },
+  {
+   "file": "1280x800/light/tool-ports.png",
+   "group": "page",
+   "title": "Tool · ports",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=ports&run=1"
+  },
+  {
+   "file": "1280x800/light/state-loading-overview.png",
+   "group": "state",
+   "title": "Loading · overview",
+   "state": "loading",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=loading"
+  },
+  {
+   "file": "1280x800/light/state-loading-networks.png",
+   "group": "state",
+   "title": "Loading · networks",
+   "state": "loading",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=loading&page=networks&noside=1"
+  },
+  {
+   "file": "1280x800/light/state-loading-channels.png",
+   "group": "state",
+   "title": "Loading · channels",
+   "state": "loading",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=loading&page=channels&band=5"
+  },
+  {
+   "file": "1280x800/light/state-loading-toolbox.png",
+   "group": "state",
+   "title": "Loading · toolbox",
+   "state": "loading",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=loading&page=professional"
+  },
+  {
+   "file": "1280x800/light/state-noadapter-overview.png",
+   "group": "state",
+   "title": "No wireless adapter · overview",
+   "state": "noadapter",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=noadapter"
+  },
+  {
+   "file": "1280x800/light/state-noadapter-networks.png",
+   "group": "state",
+   "title": "No wireless adapter · networks",
+   "state": "noadapter",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=noadapter&page=networks&noside=1"
+  },
+  {
+   "file": "1280x800/light/state-noadapter-channels.png",
+   "group": "state",
+   "title": "No wireless adapter · channels",
+   "state": "noadapter",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=noadapter&page=channels&band=5"
+  },
+  {
+   "file": "1280x800/light/state-noadapter-toolbox.png",
+   "group": "state",
+   "title": "No wireless adapter · toolbox",
+   "state": "noadapter",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=noadapter&page=professional"
+  },
+  {
+   "file": "1280x800/light/state-radiooff-overview.png",
+   "group": "state",
+   "title": "Wi-Fi radio off · overview",
+   "state": "radiooff",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=radiooff"
+  },
+  {
+   "file": "1280x800/light/state-radiooff-networks.png",
+   "group": "state",
+   "title": "Wi-Fi radio off · networks",
+   "state": "radiooff",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=radiooff&page=networks&noside=1"
+  },
+  {
+   "file": "1280x800/light/state-radiooff-channels.png",
+   "group": "state",
+   "title": "Wi-Fi radio off · channels",
+   "state": "radiooff",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=radiooff&page=channels&band=5"
+  },
+  {
+   "file": "1280x800/light/state-radiooff-toolbox.png",
+   "group": "state",
+   "title": "Wi-Fi radio off · toolbox",
+   "state": "radiooff",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=radiooff&page=professional"
+  },
+  {
+   "file": "1280x800/light/state-denied-overview.png",
+   "group": "state",
+   "title": "Location permission denied · overview",
+   "state": "denied",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=denied"
+  },
+  {
+   "file": "1280x800/light/state-denied-networks.png",
+   "group": "state",
+   "title": "Location permission denied · networks",
+   "state": "denied",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=denied&page=networks&noside=1"
+  },
+  {
+   "file": "1280x800/light/state-denied-channels.png",
+   "group": "state",
+   "title": "Location permission denied · channels",
+   "state": "denied",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=denied&page=channels&band=5"
+  },
+  {
+   "file": "1280x800/light/state-denied-toolbox.png",
+   "group": "state",
+   "title": "Location permission denied · toolbox",
+   "state": "denied",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=denied&page=professional"
+  },
+  {
+   "file": "1280x800/light/state-disconnected-overview.png",
+   "group": "state",
+   "title": "Not connected · overview",
+   "state": "disconnected",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=disconnected"
+  },
+  {
+   "file": "1280x800/light/state-disconnected-networks.png",
+   "group": "state",
+   "title": "Not connected · networks",
+   "state": "disconnected",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=disconnected&page=networks&noside=1"
+  },
+  {
+   "file": "1280x800/light/state-disconnected-channels.png",
+   "group": "state",
+   "title": "Not connected · channels",
+   "state": "disconnected",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=disconnected&page=channels&band=5"
+  },
+  {
+   "file": "1280x800/light/state-disconnected-toolbox.png",
+   "group": "state",
+   "title": "Not connected · toolbox",
+   "state": "disconnected",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=disconnected&page=professional"
+  },
+  {
+   "file": "1280x800/light/state-cached-overview.png",
+   "group": "state",
+   "title": "Scan from cache · overview",
+   "state": "cached",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=cached"
+  },
+  {
+   "file": "1280x800/light/state-cached-networks.png",
+   "group": "state",
+   "title": "Scan from cache · networks",
+   "state": "cached",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=cached&page=networks&noside=1"
+  },
+  {
+   "file": "1280x800/light/state-cached-channels.png",
+   "group": "state",
+   "title": "Scan from cache · channels",
+   "state": "cached",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=cached&page=channels&band=5"
+  },
+  {
+   "file": "1280x800/light/state-cached-toolbox.png",
+   "group": "state",
+   "title": "Scan from cache · toolbox",
+   "state": "cached",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=cached&page=professional"
+  },
+  {
+   "file": "1280x800/light/state-empty-overview.png",
+   "group": "state",
+   "title": "Empty list · overview",
+   "state": "empty",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=empty"
+  },
+  {
+   "file": "1280x800/light/state-empty-networks.png",
+   "group": "state",
+   "title": "Empty list · networks",
+   "state": "empty",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=empty&page=networks&noside=1"
+  },
+  {
+   "file": "1280x800/light/state-empty-channels.png",
+   "group": "state",
+   "title": "Empty list · channels",
+   "state": "empty",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=empty&page=channels&band=5"
+  },
+  {
+   "file": "1280x800/light/state-empty-toolbox.png",
+   "group": "state",
+   "title": "Empty list · toolbox",
+   "state": "empty",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=empty&page=professional"
+  },
+  {
+   "file": "1280x800/light/state-error-overview.png",
+   "group": "state",
+   "title": "Read error · overview",
+   "state": "error",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=error"
+  },
+  {
+   "file": "1280x800/light/state-error-networks.png",
+   "group": "state",
+   "title": "Read error · networks",
+   "state": "error",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=error&page=networks&noside=1"
+  },
+  {
+   "file": "1280x800/light/state-error-channels.png",
+   "group": "state",
+   "title": "Read error · channels",
+   "state": "error",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=error&page=channels&band=5"
+  },
+  {
+   "file": "1280x800/light/state-error-toolbox.png",
+   "group": "state",
+   "title": "Read error · toolbox",
+   "state": "error",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=error&page=professional"
+  },
+  {
+   "file": "1280x800/dark/overview.png",
+   "group": "page",
+   "title": "Overview",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark"
+  },
+  {
+   "file": "1280x800/dark/overview-fair.png",
+   "group": "page",
+   "title": "Overview · fair signal",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&signal=fair"
+  },
+  {
+   "file": "1280x800/dark/overview-weak.png",
+   "group": "page",
+   "title": "Overview · weak signal",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&signal=weak"
+  },
+  {
+   "file": "1280x800/dark/networks.png",
+   "group": "page",
+   "title": "Nearby Wi-Fi",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=networks&noside=1"
+  },
+  {
+   "file": "1280x800/dark/network-details.png",
+   "group": "page",
+   "title": "Nearby Wi-Fi · details",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=networks&sheet=details&bssid=0a:41:9d:22:05:11"
+  },
+  {
+   "file": "1280x800/dark/networks-5ghz-name.png",
+   "group": "page",
+   "title": "Nearby Wi-Fi · 5 GHz, by name",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=networks&filter=5&sort=name&noside=1"
+  },
+  {
+   "file": "1280x800/dark/networks-search.png",
+   "group": "page",
+   "title": "Nearby Wi-Fi · search",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=networks&q=lab&noside=1"
+  },
+  {
+   "file": "1280x800/dark/channels-24.png",
+   "group": "page",
+   "title": "Channels · 2.4 GHz",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=channels&band=2.4"
+  },
+  {
+   "file": "1280x800/dark/channels-5.png",
+   "group": "page",
+   "title": "Channels · 5 GHz",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=channels&band=5"
+  },
+  {
+   "file": "1280x800/dark/channels-6.png",
+   "group": "page",
+   "title": "Channels · 6 GHz",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=channels&band=6"
+  },
+  {
+   "file": "1280x800/dark/toolbox.png",
+   "group": "page",
+   "title": "Toolbox",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&history=1"
+  },
+  {
+   "file": "1280x800/dark/tool-history.png",
+   "group": "page",
+   "title": "Tool history",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&history=1"
+  },
+  {
+   "file": "1280x800/dark/reports.png",
+   "group": "page",
+   "title": "Report centre",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional"
+  },
+  {
+   "file": "1280x800/dark/roaming.png",
+   "group": "page",
+   "title": "Roaming test",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=roaming"
+  },
+  {
+   "file": "1280x800/dark/glossary.png",
+   "group": "page",
+   "title": "Glossary",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=learn"
+  },
+  {
+   "file": "1280x800/dark/settings.png",
+   "group": "page",
+   "title": "Settings and about",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&sheet=settings"
+  },
+  {
+   "file": "1280x800/dark/export.png",
+   "group": "page",
+   "title": "Export report",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&sheet=export"
+  },
+  {
+   "file": "1280x800/dark/help.png",
+   "group": "page",
+   "title": "Glossary entry (sheet)",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&sheet=help"
+  },
+  {
+   "file": "1280x800/dark/tool-survey.png",
+   "group": "page",
+   "title": "Tool · survey",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=survey"
+  },
+  {
+   "file": "1280x800/dark/tool-discovery.png",
+   "group": "page",
+   "title": "Tool · discovery",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=discovery&run=1"
+  },
+  {
+   "file": "1280x800/dark/tool-cameras.png",
+   "group": "page",
+   "title": "Tool · cameras",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=cameras&run=1"
+  },
+  {
+   "file": "1280x800/dark/tool-attenuation.png",
+   "group": "page",
+   "title": "Tool · attenuation",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=attenuation"
+  },
+  {
+   "file": "1280x800/dark/tool-aptest.png",
+   "group": "page",
+   "title": "Tool · aptest",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=aptest"
+  },
+  {
+   "file": "1280x800/dark/tool-speedtest.png",
+   "group": "page",
+   "title": "Tool · speedtest",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=speedtest&run=1"
+  },
+  {
+   "file": "1280x800/dark/tool-storage.png",
+   "group": "page",
+   "title": "Tool · storage",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=storage&run=1"
+  },
+  {
+   "file": "1280x800/dark/tool-focal.png",
+   "group": "page",
+   "title": "Tool · focal",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=focal&run=1"
+  },
+  {
+   "file": "1280x800/dark/tool-bandwidth.png",
+   "group": "page",
+   "title": "Tool · bandwidth",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=bandwidth&run=1"
+  },
+  {
+   "file": "1280x800/dark/tool-wifiview.png",
+   "group": "page",
+   "title": "Tool · wifiview",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=wifiview"
+  },
+  {
+   "file": "1280x800/dark/tool-health.png",
+   "group": "page",
+   "title": "Tool · health",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=health&run=1"
+  },
+  {
+   "file": "1280x800/dark/tool-acceptance.png",
+   "group": "page",
+   "title": "Tool · acceptance",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=acceptance"
+  },
+  {
+   "file": "1280x800/dark/tool-coverage.png",
+   "group": "page",
+   "title": "Tool · coverage",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=coverage"
+  },
+  {
+   "file": "1280x800/dark/tool-interference.png",
+   "group": "page",
+   "title": "Tool · interference",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=interference"
+  },
+  {
+   "file": "1280x800/dark/tool-publicip.png",
+   "group": "page",
+   "title": "Tool · publicip",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=publicip"
+  },
+  {
+   "file": "1280x800/dark/tool-mac.png",
+   "group": "page",
+   "title": "Tool · mac",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=mac"
+  },
+  {
+   "file": "1280x800/dark/tool-poe.png",
+   "group": "page",
+   "title": "Tool · poe",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=poe&run=1"
+  },
+  {
+   "file": "1280x800/dark/tool-bridge.png",
+   "group": "page",
+   "title": "Tool · bridge",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=bridge&run=1"
+  },
+  {
+   "file": "1280x800/dark/tool-subnet.png",
+   "group": "page",
+   "title": "Tool · subnet",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=subnet&run=1"
+  },
+  {
+   "file": "1280x800/dark/tool-ping.png",
+   "group": "page",
+   "title": "Tool · ping",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=ping&run=1"
+  },
+  {
+   "file": "1280x800/dark/tool-telnet.png",
+   "group": "page",
+   "title": "Tool · telnet",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=telnet"
+  },
+  {
+   "file": "1280x800/dark/tool-ssh.png",
+   "group": "page",
+   "title": "Tool · ssh",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=ssh&run=1"
+  },
+  {
+   "file": "1280x800/dark/tool-trace.png",
+   "group": "page",
+   "title": "Tool · trace",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=trace&run=1"
+  },
+  {
+   "file": "1280x800/dark/tool-ports.png",
+   "group": "page",
+   "title": "Tool · ports",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=ports&run=1"
+  },
+  {
+   "file": "1280x800/dark/state-loading-overview.png",
+   "group": "state",
+   "title": "Loading · overview",
+   "state": "loading",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=loading"
+  },
+  {
+   "file": "1280x800/dark/state-loading-networks.png",
+   "group": "state",
+   "title": "Loading · networks",
+   "state": "loading",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=loading&page=networks&noside=1"
+  },
+  {
+   "file": "1280x800/dark/state-loading-channels.png",
+   "group": "state",
+   "title": "Loading · channels",
+   "state": "loading",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=loading&page=channels&band=5"
+  },
+  {
+   "file": "1280x800/dark/state-loading-toolbox.png",
+   "group": "state",
+   "title": "Loading · toolbox",
+   "state": "loading",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=loading&page=professional"
+  },
+  {
+   "file": "1280x800/dark/state-noadapter-overview.png",
+   "group": "state",
+   "title": "No wireless adapter · overview",
+   "state": "noadapter",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=noadapter"
+  },
+  {
+   "file": "1280x800/dark/state-noadapter-networks.png",
+   "group": "state",
+   "title": "No wireless adapter · networks",
+   "state": "noadapter",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=noadapter&page=networks&noside=1"
+  },
+  {
+   "file": "1280x800/dark/state-noadapter-channels.png",
+   "group": "state",
+   "title": "No wireless adapter · channels",
+   "state": "noadapter",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=noadapter&page=channels&band=5"
+  },
+  {
+   "file": "1280x800/dark/state-noadapter-toolbox.png",
+   "group": "state",
+   "title": "No wireless adapter · toolbox",
+   "state": "noadapter",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=noadapter&page=professional"
+  },
+  {
+   "file": "1280x800/dark/state-radiooff-overview.png",
+   "group": "state",
+   "title": "Wi-Fi radio off · overview",
+   "state": "radiooff",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=radiooff"
+  },
+  {
+   "file": "1280x800/dark/state-radiooff-networks.png",
+   "group": "state",
+   "title": "Wi-Fi radio off · networks",
+   "state": "radiooff",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=radiooff&page=networks&noside=1"
+  },
+  {
+   "file": "1280x800/dark/state-radiooff-channels.png",
+   "group": "state",
+   "title": "Wi-Fi radio off · channels",
+   "state": "radiooff",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=radiooff&page=channels&band=5"
+  },
+  {
+   "file": "1280x800/dark/state-radiooff-toolbox.png",
+   "group": "state",
+   "title": "Wi-Fi radio off · toolbox",
+   "state": "radiooff",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=radiooff&page=professional"
+  },
+  {
+   "file": "1280x800/dark/state-denied-overview.png",
+   "group": "state",
+   "title": "Location permission denied · overview",
+   "state": "denied",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=denied"
+  },
+  {
+   "file": "1280x800/dark/state-denied-networks.png",
+   "group": "state",
+   "title": "Location permission denied · networks",
+   "state": "denied",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=denied&page=networks&noside=1"
+  },
+  {
+   "file": "1280x800/dark/state-denied-channels.png",
+   "group": "state",
+   "title": "Location permission denied · channels",
+   "state": "denied",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=denied&page=channels&band=5"
+  },
+  {
+   "file": "1280x800/dark/state-denied-toolbox.png",
+   "group": "state",
+   "title": "Location permission denied · toolbox",
+   "state": "denied",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=denied&page=professional"
+  },
+  {
+   "file": "1280x800/dark/state-disconnected-overview.png",
+   "group": "state",
+   "title": "Not connected · overview",
+   "state": "disconnected",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=disconnected"
+  },
+  {
+   "file": "1280x800/dark/state-disconnected-networks.png",
+   "group": "state",
+   "title": "Not connected · networks",
+   "state": "disconnected",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=disconnected&page=networks&noside=1"
+  },
+  {
+   "file": "1280x800/dark/state-disconnected-channels.png",
+   "group": "state",
+   "title": "Not connected · channels",
+   "state": "disconnected",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=disconnected&page=channels&band=5"
+  },
+  {
+   "file": "1280x800/dark/state-disconnected-toolbox.png",
+   "group": "state",
+   "title": "Not connected · toolbox",
+   "state": "disconnected",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=disconnected&page=professional"
+  },
+  {
+   "file": "1280x800/dark/state-cached-overview.png",
+   "group": "state",
+   "title": "Scan from cache · overview",
+   "state": "cached",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=cached"
+  },
+  {
+   "file": "1280x800/dark/state-cached-networks.png",
+   "group": "state",
+   "title": "Scan from cache · networks",
+   "state": "cached",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=cached&page=networks&noside=1"
+  },
+  {
+   "file": "1280x800/dark/state-cached-channels.png",
+   "group": "state",
+   "title": "Scan from cache · channels",
+   "state": "cached",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=cached&page=channels&band=5"
+  },
+  {
+   "file": "1280x800/dark/state-cached-toolbox.png",
+   "group": "state",
+   "title": "Scan from cache · toolbox",
+   "state": "cached",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=cached&page=professional"
+  },
+  {
+   "file": "1280x800/dark/state-empty-overview.png",
+   "group": "state",
+   "title": "Empty list · overview",
+   "state": "empty",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=empty"
+  },
+  {
+   "file": "1280x800/dark/state-empty-networks.png",
+   "group": "state",
+   "title": "Empty list · networks",
+   "state": "empty",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=empty&page=networks&noside=1"
+  },
+  {
+   "file": "1280x800/dark/state-empty-channels.png",
+   "group": "state",
+   "title": "Empty list · channels",
+   "state": "empty",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=empty&page=channels&band=5"
+  },
+  {
+   "file": "1280x800/dark/state-empty-toolbox.png",
+   "group": "state",
+   "title": "Empty list · toolbox",
+   "state": "empty",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=empty&page=professional"
+  },
+  {
+   "file": "1280x800/dark/state-error-overview.png",
+   "group": "state",
+   "title": "Read error · overview",
+   "state": "error",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=error"
+  },
+  {
+   "file": "1280x800/dark/state-error-networks.png",
+   "group": "state",
+   "title": "Read error · networks",
+   "state": "error",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=error&page=networks&noside=1"
+  },
+  {
+   "file": "1280x800/dark/state-error-channels.png",
+   "group": "state",
+   "title": "Read error · channels",
+   "state": "error",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=error&page=channels&band=5"
+  },
+  {
+   "file": "1280x800/dark/state-error-toolbox.png",
+   "group": "state",
+   "title": "Read error · toolbox",
+   "state": "error",
+   "size": "1280x800",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=error&page=professional"
+  },
+  {
+   "file": "720x900/light/overview.png",
+   "group": "page",
+   "title": "Overview",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light"
+  },
+  {
+   "file": "720x900/light/overview-fair.png",
+   "group": "page",
+   "title": "Overview · fair signal",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&signal=fair"
+  },
+  {
+   "file": "720x900/light/overview-weak.png",
+   "group": "page",
+   "title": "Overview · weak signal",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&signal=weak"
+  },
+  {
+   "file": "720x900/light/networks.png",
+   "group": "page",
+   "title": "Nearby Wi-Fi",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=networks&noside=1"
+  },
+  {
+   "file": "720x900/light/network-details.png",
+   "group": "page",
+   "title": "Nearby Wi-Fi · details",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=networks&sheet=details&bssid=0a:41:9d:22:05:11"
+  },
+  {
+   "file": "720x900/light/networks-5ghz-name.png",
+   "group": "page",
+   "title": "Nearby Wi-Fi · 5 GHz, by name",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=networks&filter=5&sort=name&noside=1"
+  },
+  {
+   "file": "720x900/light/networks-search.png",
+   "group": "page",
+   "title": "Nearby Wi-Fi · search",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=networks&q=lab&noside=1"
+  },
+  {
+   "file": "720x900/light/channels-24.png",
+   "group": "page",
+   "title": "Channels · 2.4 GHz",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=channels&band=2.4"
+  },
+  {
+   "file": "720x900/light/channels-5.png",
+   "group": "page",
+   "title": "Channels · 5 GHz",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=channels&band=5"
+  },
+  {
+   "file": "720x900/light/channels-6.png",
+   "group": "page",
+   "title": "Channels · 6 GHz",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=channels&band=6"
+  },
+  {
+   "file": "720x900/light/toolbox.png",
+   "group": "page",
+   "title": "Toolbox",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&history=1"
+  },
+  {
+   "file": "720x900/light/tool-history.png",
+   "group": "page",
+   "title": "Tool history",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&history=1"
+  },
+  {
+   "file": "720x900/light/reports.png",
+   "group": "page",
+   "title": "Report centre",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional"
+  },
+  {
+   "file": "720x900/light/roaming.png",
+   "group": "page",
+   "title": "Roaming test",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=roaming"
+  },
+  {
+   "file": "720x900/light/glossary.png",
+   "group": "page",
+   "title": "Glossary",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=learn"
+  },
+  {
+   "file": "720x900/light/settings.png",
+   "group": "page",
+   "title": "Settings and about",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&sheet=settings"
+  },
+  {
+   "file": "720x900/light/export.png",
+   "group": "page",
+   "title": "Export report",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&sheet=export"
+  },
+  {
+   "file": "720x900/light/help.png",
+   "group": "page",
+   "title": "Glossary entry (sheet)",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&sheet=help"
+  },
+  {
+   "file": "720x900/light/tool-survey.png",
+   "group": "page",
+   "title": "Tool · survey",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=survey"
+  },
+  {
+   "file": "720x900/light/tool-discovery.png",
+   "group": "page",
+   "title": "Tool · discovery",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=discovery&run=1"
+  },
+  {
+   "file": "720x900/light/tool-cameras.png",
+   "group": "page",
+   "title": "Tool · cameras",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=cameras&run=1"
+  },
+  {
+   "file": "720x900/light/tool-attenuation.png",
+   "group": "page",
+   "title": "Tool · attenuation",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=attenuation"
+  },
+  {
+   "file": "720x900/light/tool-aptest.png",
+   "group": "page",
+   "title": "Tool · aptest",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=aptest"
+  },
+  {
+   "file": "720x900/light/tool-speedtest.png",
+   "group": "page",
+   "title": "Tool · speedtest",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=speedtest&run=1"
+  },
+  {
+   "file": "720x900/light/tool-storage.png",
+   "group": "page",
+   "title": "Tool · storage",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=storage&run=1"
+  },
+  {
+   "file": "720x900/light/tool-focal.png",
+   "group": "page",
+   "title": "Tool · focal",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=focal&run=1"
+  },
+  {
+   "file": "720x900/light/tool-bandwidth.png",
+   "group": "page",
+   "title": "Tool · bandwidth",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=bandwidth&run=1"
+  },
+  {
+   "file": "720x900/light/tool-wifiview.png",
+   "group": "page",
+   "title": "Tool · wifiview",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=wifiview"
+  },
+  {
+   "file": "720x900/light/tool-health.png",
+   "group": "page",
+   "title": "Tool · health",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=health&run=1"
+  },
+  {
+   "file": "720x900/light/tool-acceptance.png",
+   "group": "page",
+   "title": "Tool · acceptance",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=acceptance"
+  },
+  {
+   "file": "720x900/light/tool-coverage.png",
+   "group": "page",
+   "title": "Tool · coverage",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=coverage"
+  },
+  {
+   "file": "720x900/light/tool-interference.png",
+   "group": "page",
+   "title": "Tool · interference",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=interference"
+  },
+  {
+   "file": "720x900/light/tool-publicip.png",
+   "group": "page",
+   "title": "Tool · publicip",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=publicip"
+  },
+  {
+   "file": "720x900/light/tool-mac.png",
+   "group": "page",
+   "title": "Tool · mac",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=mac"
+  },
+  {
+   "file": "720x900/light/tool-poe.png",
+   "group": "page",
+   "title": "Tool · poe",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=poe&run=1"
+  },
+  {
+   "file": "720x900/light/tool-bridge.png",
+   "group": "page",
+   "title": "Tool · bridge",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=bridge&run=1"
+  },
+  {
+   "file": "720x900/light/tool-subnet.png",
+   "group": "page",
+   "title": "Tool · subnet",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=subnet&run=1"
+  },
+  {
+   "file": "720x900/light/tool-ping.png",
+   "group": "page",
+   "title": "Tool · ping",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=ping&run=1"
+  },
+  {
+   "file": "720x900/light/tool-telnet.png",
+   "group": "page",
+   "title": "Tool · telnet",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=telnet"
+  },
+  {
+   "file": "720x900/light/tool-ssh.png",
+   "group": "page",
+   "title": "Tool · ssh",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=ssh&run=1"
+  },
+  {
+   "file": "720x900/light/tool-trace.png",
+   "group": "page",
+   "title": "Tool · trace",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=trace&run=1"
+  },
+  {
+   "file": "720x900/light/tool-ports.png",
+   "group": "page",
+   "title": "Tool · ports",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=ports&run=1"
+  },
+  {
+   "file": "720x900/light/state-loading-overview.png",
+   "group": "state",
+   "title": "Loading · overview",
+   "state": "loading",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=loading"
+  },
+  {
+   "file": "720x900/light/state-loading-networks.png",
+   "group": "state",
+   "title": "Loading · networks",
+   "state": "loading",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=loading&page=networks&noside=1"
+  },
+  {
+   "file": "720x900/light/state-loading-channels.png",
+   "group": "state",
+   "title": "Loading · channels",
+   "state": "loading",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=loading&page=channels&band=5"
+  },
+  {
+   "file": "720x900/light/state-loading-toolbox.png",
+   "group": "state",
+   "title": "Loading · toolbox",
+   "state": "loading",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=loading&page=professional"
+  },
+  {
+   "file": "720x900/light/state-noadapter-overview.png",
+   "group": "state",
+   "title": "No wireless adapter · overview",
+   "state": "noadapter",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=noadapter"
+  },
+  {
+   "file": "720x900/light/state-noadapter-networks.png",
+   "group": "state",
+   "title": "No wireless adapter · networks",
+   "state": "noadapter",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=noadapter&page=networks&noside=1"
+  },
+  {
+   "file": "720x900/light/state-noadapter-channels.png",
+   "group": "state",
+   "title": "No wireless adapter · channels",
+   "state": "noadapter",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=noadapter&page=channels&band=5"
+  },
+  {
+   "file": "720x900/light/state-noadapter-toolbox.png",
+   "group": "state",
+   "title": "No wireless adapter · toolbox",
+   "state": "noadapter",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=noadapter&page=professional"
+  },
+  {
+   "file": "720x900/light/state-radiooff-overview.png",
+   "group": "state",
+   "title": "Wi-Fi radio off · overview",
+   "state": "radiooff",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=radiooff"
+  },
+  {
+   "file": "720x900/light/state-radiooff-networks.png",
+   "group": "state",
+   "title": "Wi-Fi radio off · networks",
+   "state": "radiooff",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=radiooff&page=networks&noside=1"
+  },
+  {
+   "file": "720x900/light/state-radiooff-channels.png",
+   "group": "state",
+   "title": "Wi-Fi radio off · channels",
+   "state": "radiooff",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=radiooff&page=channels&band=5"
+  },
+  {
+   "file": "720x900/light/state-radiooff-toolbox.png",
+   "group": "state",
+   "title": "Wi-Fi radio off · toolbox",
+   "state": "radiooff",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=radiooff&page=professional"
+  },
+  {
+   "file": "720x900/light/state-denied-overview.png",
+   "group": "state",
+   "title": "Location permission denied · overview",
+   "state": "denied",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=denied"
+  },
+  {
+   "file": "720x900/light/state-denied-networks.png",
+   "group": "state",
+   "title": "Location permission denied · networks",
+   "state": "denied",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=denied&page=networks&noside=1"
+  },
+  {
+   "file": "720x900/light/state-denied-channels.png",
+   "group": "state",
+   "title": "Location permission denied · channels",
+   "state": "denied",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=denied&page=channels&band=5"
+  },
+  {
+   "file": "720x900/light/state-denied-toolbox.png",
+   "group": "state",
+   "title": "Location permission denied · toolbox",
+   "state": "denied",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=denied&page=professional"
+  },
+  {
+   "file": "720x900/light/state-disconnected-overview.png",
+   "group": "state",
+   "title": "Not connected · overview",
+   "state": "disconnected",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=disconnected"
+  },
+  {
+   "file": "720x900/light/state-disconnected-networks.png",
+   "group": "state",
+   "title": "Not connected · networks",
+   "state": "disconnected",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=disconnected&page=networks&noside=1"
+  },
+  {
+   "file": "720x900/light/state-disconnected-channels.png",
+   "group": "state",
+   "title": "Not connected · channels",
+   "state": "disconnected",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=disconnected&page=channels&band=5"
+  },
+  {
+   "file": "720x900/light/state-disconnected-toolbox.png",
+   "group": "state",
+   "title": "Not connected · toolbox",
+   "state": "disconnected",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=disconnected&page=professional"
+  },
+  {
+   "file": "720x900/light/state-cached-overview.png",
+   "group": "state",
+   "title": "Scan from cache · overview",
+   "state": "cached",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=cached"
+  },
+  {
+   "file": "720x900/light/state-cached-networks.png",
+   "group": "state",
+   "title": "Scan from cache · networks",
+   "state": "cached",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=cached&page=networks&noside=1"
+  },
+  {
+   "file": "720x900/light/state-cached-channels.png",
+   "group": "state",
+   "title": "Scan from cache · channels",
+   "state": "cached",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=cached&page=channels&band=5"
+  },
+  {
+   "file": "720x900/light/state-cached-toolbox.png",
+   "group": "state",
+   "title": "Scan from cache · toolbox",
+   "state": "cached",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=cached&page=professional"
+  },
+  {
+   "file": "720x900/light/state-empty-overview.png",
+   "group": "state",
+   "title": "Empty list · overview",
+   "state": "empty",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=empty"
+  },
+  {
+   "file": "720x900/light/state-empty-networks.png",
+   "group": "state",
+   "title": "Empty list · networks",
+   "state": "empty",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=empty&page=networks&noside=1"
+  },
+  {
+   "file": "720x900/light/state-empty-channels.png",
+   "group": "state",
+   "title": "Empty list · channels",
+   "state": "empty",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=empty&page=channels&band=5"
+  },
+  {
+   "file": "720x900/light/state-empty-toolbox.png",
+   "group": "state",
+   "title": "Empty list · toolbox",
+   "state": "empty",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=empty&page=professional"
+  },
+  {
+   "file": "720x900/light/state-error-overview.png",
+   "group": "state",
+   "title": "Read error · overview",
+   "state": "error",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=error"
+  },
+  {
+   "file": "720x900/light/state-error-networks.png",
+   "group": "state",
+   "title": "Read error · networks",
+   "state": "error",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=error&page=networks&noside=1"
+  },
+  {
+   "file": "720x900/light/state-error-channels.png",
+   "group": "state",
+   "title": "Read error · channels",
+   "state": "error",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=error&page=channels&band=5"
+  },
+  {
+   "file": "720x900/light/state-error-toolbox.png",
+   "group": "state",
+   "title": "Read error · toolbox",
+   "state": "error",
+   "size": "720x900",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=error&page=professional"
+  },
+  {
+   "file": "720x900/dark/overview.png",
+   "group": "page",
+   "title": "Overview",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark"
+  },
+  {
+   "file": "720x900/dark/overview-fair.png",
+   "group": "page",
+   "title": "Overview · fair signal",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&signal=fair"
+  },
+  {
+   "file": "720x900/dark/overview-weak.png",
+   "group": "page",
+   "title": "Overview · weak signal",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&signal=weak"
+  },
+  {
+   "file": "720x900/dark/networks.png",
+   "group": "page",
+   "title": "Nearby Wi-Fi",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=networks&noside=1"
+  },
+  {
+   "file": "720x900/dark/network-details.png",
+   "group": "page",
+   "title": "Nearby Wi-Fi · details",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=networks&sheet=details&bssid=0a:41:9d:22:05:11"
+  },
+  {
+   "file": "720x900/dark/networks-5ghz-name.png",
+   "group": "page",
+   "title": "Nearby Wi-Fi · 5 GHz, by name",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=networks&filter=5&sort=name&noside=1"
+  },
+  {
+   "file": "720x900/dark/networks-search.png",
+   "group": "page",
+   "title": "Nearby Wi-Fi · search",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=networks&q=lab&noside=1"
+  },
+  {
+   "file": "720x900/dark/channels-24.png",
+   "group": "page",
+   "title": "Channels · 2.4 GHz",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=channels&band=2.4"
+  },
+  {
+   "file": "720x900/dark/channels-5.png",
+   "group": "page",
+   "title": "Channels · 5 GHz",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=channels&band=5"
+  },
+  {
+   "file": "720x900/dark/channels-6.png",
+   "group": "page",
+   "title": "Channels · 6 GHz",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=channels&band=6"
+  },
+  {
+   "file": "720x900/dark/toolbox.png",
+   "group": "page",
+   "title": "Toolbox",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&history=1"
+  },
+  {
+   "file": "720x900/dark/tool-history.png",
+   "group": "page",
+   "title": "Tool history",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&history=1"
+  },
+  {
+   "file": "720x900/dark/reports.png",
+   "group": "page",
+   "title": "Report centre",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional"
+  },
+  {
+   "file": "720x900/dark/roaming.png",
+   "group": "page",
+   "title": "Roaming test",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=roaming"
+  },
+  {
+   "file": "720x900/dark/glossary.png",
+   "group": "page",
+   "title": "Glossary",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=learn"
+  },
+  {
+   "file": "720x900/dark/settings.png",
+   "group": "page",
+   "title": "Settings and about",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&sheet=settings"
+  },
+  {
+   "file": "720x900/dark/export.png",
+   "group": "page",
+   "title": "Export report",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&sheet=export"
+  },
+  {
+   "file": "720x900/dark/help.png",
+   "group": "page",
+   "title": "Glossary entry (sheet)",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&sheet=help"
+  },
+  {
+   "file": "720x900/dark/tool-survey.png",
+   "group": "page",
+   "title": "Tool · survey",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=survey"
+  },
+  {
+   "file": "720x900/dark/tool-discovery.png",
+   "group": "page",
+   "title": "Tool · discovery",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=discovery&run=1"
+  },
+  {
+   "file": "720x900/dark/tool-cameras.png",
+   "group": "page",
+   "title": "Tool · cameras",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=cameras&run=1"
+  },
+  {
+   "file": "720x900/dark/tool-attenuation.png",
+   "group": "page",
+   "title": "Tool · attenuation",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=attenuation"
+  },
+  {
+   "file": "720x900/dark/tool-aptest.png",
+   "group": "page",
+   "title": "Tool · aptest",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=aptest"
+  },
+  {
+   "file": "720x900/dark/tool-speedtest.png",
+   "group": "page",
+   "title": "Tool · speedtest",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=speedtest&run=1"
+  },
+  {
+   "file": "720x900/dark/tool-storage.png",
+   "group": "page",
+   "title": "Tool · storage",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=storage&run=1"
+  },
+  {
+   "file": "720x900/dark/tool-focal.png",
+   "group": "page",
+   "title": "Tool · focal",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=focal&run=1"
+  },
+  {
+   "file": "720x900/dark/tool-bandwidth.png",
+   "group": "page",
+   "title": "Tool · bandwidth",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=bandwidth&run=1"
+  },
+  {
+   "file": "720x900/dark/tool-wifiview.png",
+   "group": "page",
+   "title": "Tool · wifiview",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=wifiview"
+  },
+  {
+   "file": "720x900/dark/tool-health.png",
+   "group": "page",
+   "title": "Tool · health",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=health&run=1"
+  },
+  {
+   "file": "720x900/dark/tool-acceptance.png",
+   "group": "page",
+   "title": "Tool · acceptance",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=acceptance"
+  },
+  {
+   "file": "720x900/dark/tool-coverage.png",
+   "group": "page",
+   "title": "Tool · coverage",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=coverage"
+  },
+  {
+   "file": "720x900/dark/tool-interference.png",
+   "group": "page",
+   "title": "Tool · interference",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=interference"
+  },
+  {
+   "file": "720x900/dark/tool-publicip.png",
+   "group": "page",
+   "title": "Tool · publicip",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=publicip"
+  },
+  {
+   "file": "720x900/dark/tool-mac.png",
+   "group": "page",
+   "title": "Tool · mac",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=mac"
+  },
+  {
+   "file": "720x900/dark/tool-poe.png",
+   "group": "page",
+   "title": "Tool · poe",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=poe&run=1"
+  },
+  {
+   "file": "720x900/dark/tool-bridge.png",
+   "group": "page",
+   "title": "Tool · bridge",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=bridge&run=1"
+  },
+  {
+   "file": "720x900/dark/tool-subnet.png",
+   "group": "page",
+   "title": "Tool · subnet",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=subnet&run=1"
+  },
+  {
+   "file": "720x900/dark/tool-ping.png",
+   "group": "page",
+   "title": "Tool · ping",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=ping&run=1"
+  },
+  {
+   "file": "720x900/dark/tool-telnet.png",
+   "group": "page",
+   "title": "Tool · telnet",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=telnet"
+  },
+  {
+   "file": "720x900/dark/tool-ssh.png",
+   "group": "page",
+   "title": "Tool · ssh",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=ssh&run=1"
+  },
+  {
+   "file": "720x900/dark/tool-trace.png",
+   "group": "page",
+   "title": "Tool · trace",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=trace&run=1"
+  },
+  {
+   "file": "720x900/dark/tool-ports.png",
+   "group": "page",
+   "title": "Tool · ports",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=ports&run=1"
+  },
+  {
+   "file": "720x900/dark/state-loading-overview.png",
+   "group": "state",
+   "title": "Loading · overview",
+   "state": "loading",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=loading"
+  },
+  {
+   "file": "720x900/dark/state-loading-networks.png",
+   "group": "state",
+   "title": "Loading · networks",
+   "state": "loading",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=loading&page=networks&noside=1"
+  },
+  {
+   "file": "720x900/dark/state-loading-channels.png",
+   "group": "state",
+   "title": "Loading · channels",
+   "state": "loading",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=loading&page=channels&band=5"
+  },
+  {
+   "file": "720x900/dark/state-loading-toolbox.png",
+   "group": "state",
+   "title": "Loading · toolbox",
+   "state": "loading",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=loading&page=professional"
+  },
+  {
+   "file": "720x900/dark/state-noadapter-overview.png",
+   "group": "state",
+   "title": "No wireless adapter · overview",
+   "state": "noadapter",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=noadapter"
+  },
+  {
+   "file": "720x900/dark/state-noadapter-networks.png",
+   "group": "state",
+   "title": "No wireless adapter · networks",
+   "state": "noadapter",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=noadapter&page=networks&noside=1"
+  },
+  {
+   "file": "720x900/dark/state-noadapter-channels.png",
+   "group": "state",
+   "title": "No wireless adapter · channels",
+   "state": "noadapter",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=noadapter&page=channels&band=5"
+  },
+  {
+   "file": "720x900/dark/state-noadapter-toolbox.png",
+   "group": "state",
+   "title": "No wireless adapter · toolbox",
+   "state": "noadapter",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=noadapter&page=professional"
+  },
+  {
+   "file": "720x900/dark/state-radiooff-overview.png",
+   "group": "state",
+   "title": "Wi-Fi radio off · overview",
+   "state": "radiooff",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=radiooff"
+  },
+  {
+   "file": "720x900/dark/state-radiooff-networks.png",
+   "group": "state",
+   "title": "Wi-Fi radio off · networks",
+   "state": "radiooff",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=radiooff&page=networks&noside=1"
+  },
+  {
+   "file": "720x900/dark/state-radiooff-channels.png",
+   "group": "state",
+   "title": "Wi-Fi radio off · channels",
+   "state": "radiooff",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=radiooff&page=channels&band=5"
+  },
+  {
+   "file": "720x900/dark/state-radiooff-toolbox.png",
+   "group": "state",
+   "title": "Wi-Fi radio off · toolbox",
+   "state": "radiooff",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=radiooff&page=professional"
+  },
+  {
+   "file": "720x900/dark/state-denied-overview.png",
+   "group": "state",
+   "title": "Location permission denied · overview",
+   "state": "denied",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=denied"
+  },
+  {
+   "file": "720x900/dark/state-denied-networks.png",
+   "group": "state",
+   "title": "Location permission denied · networks",
+   "state": "denied",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=denied&page=networks&noside=1"
+  },
+  {
+   "file": "720x900/dark/state-denied-channels.png",
+   "group": "state",
+   "title": "Location permission denied · channels",
+   "state": "denied",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=denied&page=channels&band=5"
+  },
+  {
+   "file": "720x900/dark/state-denied-toolbox.png",
+   "group": "state",
+   "title": "Location permission denied · toolbox",
+   "state": "denied",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=denied&page=professional"
+  },
+  {
+   "file": "720x900/dark/state-disconnected-overview.png",
+   "group": "state",
+   "title": "Not connected · overview",
+   "state": "disconnected",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=disconnected"
+  },
+  {
+   "file": "720x900/dark/state-disconnected-networks.png",
+   "group": "state",
+   "title": "Not connected · networks",
+   "state": "disconnected",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=disconnected&page=networks&noside=1"
+  },
+  {
+   "file": "720x900/dark/state-disconnected-channels.png",
+   "group": "state",
+   "title": "Not connected · channels",
+   "state": "disconnected",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=disconnected&page=channels&band=5"
+  },
+  {
+   "file": "720x900/dark/state-disconnected-toolbox.png",
+   "group": "state",
+   "title": "Not connected · toolbox",
+   "state": "disconnected",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=disconnected&page=professional"
+  },
+  {
+   "file": "720x900/dark/state-cached-overview.png",
+   "group": "state",
+   "title": "Scan from cache · overview",
+   "state": "cached",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=cached"
+  },
+  {
+   "file": "720x900/dark/state-cached-networks.png",
+   "group": "state",
+   "title": "Scan from cache · networks",
+   "state": "cached",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=cached&page=networks&noside=1"
+  },
+  {
+   "file": "720x900/dark/state-cached-channels.png",
+   "group": "state",
+   "title": "Scan from cache · channels",
+   "state": "cached",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=cached&page=channels&band=5"
+  },
+  {
+   "file": "720x900/dark/state-cached-toolbox.png",
+   "group": "state",
+   "title": "Scan from cache · toolbox",
+   "state": "cached",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=cached&page=professional"
+  },
+  {
+   "file": "720x900/dark/state-empty-overview.png",
+   "group": "state",
+   "title": "Empty list · overview",
+   "state": "empty",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=empty"
+  },
+  {
+   "file": "720x900/dark/state-empty-networks.png",
+   "group": "state",
+   "title": "Empty list · networks",
+   "state": "empty",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=empty&page=networks&noside=1"
+  },
+  {
+   "file": "720x900/dark/state-empty-channels.png",
+   "group": "state",
+   "title": "Empty list · channels",
+   "state": "empty",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=empty&page=channels&band=5"
+  },
+  {
+   "file": "720x900/dark/state-empty-toolbox.png",
+   "group": "state",
+   "title": "Empty list · toolbox",
+   "state": "empty",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=empty&page=professional"
+  },
+  {
+   "file": "720x900/dark/state-error-overview.png",
+   "group": "state",
+   "title": "Read error · overview",
+   "state": "error",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=error"
+  },
+  {
+   "file": "720x900/dark/state-error-networks.png",
+   "group": "state",
+   "title": "Read error · networks",
+   "state": "error",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=error&page=networks&noside=1"
+  },
+  {
+   "file": "720x900/dark/state-error-channels.png",
+   "group": "state",
+   "title": "Read error · channels",
+   "state": "error",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=error&page=channels&band=5"
+  },
+  {
+   "file": "720x900/dark/state-error-toolbox.png",
+   "group": "state",
+   "title": "Read error · toolbox",
+   "state": "error",
+   "size": "720x900",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=error&page=professional"
+  },
+  {
+   "file": "480x860/light/overview.png",
+   "group": "page",
+   "title": "Overview",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light"
+  },
+  {
+   "file": "480x860/light/overview-fair.png",
+   "group": "page",
+   "title": "Overview · fair signal",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&signal=fair"
+  },
+  {
+   "file": "480x860/light/overview-weak.png",
+   "group": "page",
+   "title": "Overview · weak signal",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&signal=weak"
+  },
+  {
+   "file": "480x860/light/networks.png",
+   "group": "page",
+   "title": "Nearby Wi-Fi",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=networks&noside=1"
+  },
+  {
+   "file": "480x860/light/network-details.png",
+   "group": "page",
+   "title": "Nearby Wi-Fi · details",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=networks&sheet=details&bssid=0a:41:9d:22:05:11"
+  },
+  {
+   "file": "480x860/light/networks-5ghz-name.png",
+   "group": "page",
+   "title": "Nearby Wi-Fi · 5 GHz, by name",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=networks&filter=5&sort=name&noside=1"
+  },
+  {
+   "file": "480x860/light/networks-search.png",
+   "group": "page",
+   "title": "Nearby Wi-Fi · search",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=networks&q=lab&noside=1"
+  },
+  {
+   "file": "480x860/light/channels-24.png",
+   "group": "page",
+   "title": "Channels · 2.4 GHz",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=channels&band=2.4"
+  },
+  {
+   "file": "480x860/light/channels-5.png",
+   "group": "page",
+   "title": "Channels · 5 GHz",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=channels&band=5"
+  },
+  {
+   "file": "480x860/light/channels-6.png",
+   "group": "page",
+   "title": "Channels · 6 GHz",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=channels&band=6"
+  },
+  {
+   "file": "480x860/light/toolbox.png",
+   "group": "page",
+   "title": "Toolbox",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&history=1"
+  },
+  {
+   "file": "480x860/light/tool-history.png",
+   "group": "page",
+   "title": "Tool history",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&history=1"
+  },
+  {
+   "file": "480x860/light/reports.png",
+   "group": "page",
+   "title": "Report centre",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional"
+  },
+  {
+   "file": "480x860/light/roaming.png",
+   "group": "page",
+   "title": "Roaming test",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=roaming"
+  },
+  {
+   "file": "480x860/light/glossary.png",
+   "group": "page",
+   "title": "Glossary",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=learn"
+  },
+  {
+   "file": "480x860/light/settings.png",
+   "group": "page",
+   "title": "Settings and about",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&sheet=settings"
+  },
+  {
+   "file": "480x860/light/export.png",
+   "group": "page",
+   "title": "Export report",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&sheet=export"
+  },
+  {
+   "file": "480x860/light/help.png",
+   "group": "page",
+   "title": "Glossary entry (sheet)",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&sheet=help"
+  },
+  {
+   "file": "480x860/light/tool-survey.png",
+   "group": "page",
+   "title": "Tool · survey",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=survey"
+  },
+  {
+   "file": "480x860/light/tool-discovery.png",
+   "group": "page",
+   "title": "Tool · discovery",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=discovery&run=1"
+  },
+  {
+   "file": "480x860/light/tool-cameras.png",
+   "group": "page",
+   "title": "Tool · cameras",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=cameras&run=1"
+  },
+  {
+   "file": "480x860/light/tool-attenuation.png",
+   "group": "page",
+   "title": "Tool · attenuation",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=attenuation"
+  },
+  {
+   "file": "480x860/light/tool-aptest.png",
+   "group": "page",
+   "title": "Tool · aptest",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=aptest"
+  },
+  {
+   "file": "480x860/light/tool-speedtest.png",
+   "group": "page",
+   "title": "Tool · speedtest",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=speedtest&run=1"
+  },
+  {
+   "file": "480x860/light/tool-storage.png",
+   "group": "page",
+   "title": "Tool · storage",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=storage&run=1"
+  },
+  {
+   "file": "480x860/light/tool-focal.png",
+   "group": "page",
+   "title": "Tool · focal",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=focal&run=1"
+  },
+  {
+   "file": "480x860/light/tool-bandwidth.png",
+   "group": "page",
+   "title": "Tool · bandwidth",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=bandwidth&run=1"
+  },
+  {
+   "file": "480x860/light/tool-wifiview.png",
+   "group": "page",
+   "title": "Tool · wifiview",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=wifiview"
+  },
+  {
+   "file": "480x860/light/tool-health.png",
+   "group": "page",
+   "title": "Tool · health",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=health&run=1"
+  },
+  {
+   "file": "480x860/light/tool-acceptance.png",
+   "group": "page",
+   "title": "Tool · acceptance",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=acceptance"
+  },
+  {
+   "file": "480x860/light/tool-coverage.png",
+   "group": "page",
+   "title": "Tool · coverage",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=coverage"
+  },
+  {
+   "file": "480x860/light/tool-interference.png",
+   "group": "page",
+   "title": "Tool · interference",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=interference"
+  },
+  {
+   "file": "480x860/light/tool-publicip.png",
+   "group": "page",
+   "title": "Tool · publicip",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=publicip"
+  },
+  {
+   "file": "480x860/light/tool-mac.png",
+   "group": "page",
+   "title": "Tool · mac",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=mac"
+  },
+  {
+   "file": "480x860/light/tool-poe.png",
+   "group": "page",
+   "title": "Tool · poe",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=poe&run=1"
+  },
+  {
+   "file": "480x860/light/tool-bridge.png",
+   "group": "page",
+   "title": "Tool · bridge",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=bridge&run=1"
+  },
+  {
+   "file": "480x860/light/tool-subnet.png",
+   "group": "page",
+   "title": "Tool · subnet",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=subnet&run=1"
+  },
+  {
+   "file": "480x860/light/tool-ping.png",
+   "group": "page",
+   "title": "Tool · ping",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=ping&run=1"
+  },
+  {
+   "file": "480x860/light/tool-telnet.png",
+   "group": "page",
+   "title": "Tool · telnet",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=telnet"
+  },
+  {
+   "file": "480x860/light/tool-ssh.png",
+   "group": "page",
+   "title": "Tool · ssh",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=ssh&run=1"
+  },
+  {
+   "file": "480x860/light/tool-trace.png",
+   "group": "page",
+   "title": "Tool · trace",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=trace&run=1"
+  },
+  {
+   "file": "480x860/light/tool-ports.png",
+   "group": "page",
+   "title": "Tool · ports",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=ports&run=1"
+  },
+  {
+   "file": "480x860/light/state-loading-overview.png",
+   "group": "state",
+   "title": "Loading · overview",
+   "state": "loading",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=loading"
+  },
+  {
+   "file": "480x860/light/state-loading-networks.png",
+   "group": "state",
+   "title": "Loading · networks",
+   "state": "loading",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=loading&page=networks&noside=1"
+  },
+  {
+   "file": "480x860/light/state-loading-channels.png",
+   "group": "state",
+   "title": "Loading · channels",
+   "state": "loading",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=loading&page=channels&band=5"
+  },
+  {
+   "file": "480x860/light/state-loading-toolbox.png",
+   "group": "state",
+   "title": "Loading · toolbox",
+   "state": "loading",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=loading&page=professional"
+  },
+  {
+   "file": "480x860/light/state-noadapter-overview.png",
+   "group": "state",
+   "title": "No wireless adapter · overview",
+   "state": "noadapter",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=noadapter"
+  },
+  {
+   "file": "480x860/light/state-noadapter-networks.png",
+   "group": "state",
+   "title": "No wireless adapter · networks",
+   "state": "noadapter",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=noadapter&page=networks&noside=1"
+  },
+  {
+   "file": "480x860/light/state-noadapter-channels.png",
+   "group": "state",
+   "title": "No wireless adapter · channels",
+   "state": "noadapter",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=noadapter&page=channels&band=5"
+  },
+  {
+   "file": "480x860/light/state-noadapter-toolbox.png",
+   "group": "state",
+   "title": "No wireless adapter · toolbox",
+   "state": "noadapter",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=noadapter&page=professional"
+  },
+  {
+   "file": "480x860/light/state-radiooff-overview.png",
+   "group": "state",
+   "title": "Wi-Fi radio off · overview",
+   "state": "radiooff",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=radiooff"
+  },
+  {
+   "file": "480x860/light/state-radiooff-networks.png",
+   "group": "state",
+   "title": "Wi-Fi radio off · networks",
+   "state": "radiooff",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=radiooff&page=networks&noside=1"
+  },
+  {
+   "file": "480x860/light/state-radiooff-channels.png",
+   "group": "state",
+   "title": "Wi-Fi radio off · channels",
+   "state": "radiooff",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=radiooff&page=channels&band=5"
+  },
+  {
+   "file": "480x860/light/state-radiooff-toolbox.png",
+   "group": "state",
+   "title": "Wi-Fi radio off · toolbox",
+   "state": "radiooff",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=radiooff&page=professional"
+  },
+  {
+   "file": "480x860/light/state-denied-overview.png",
+   "group": "state",
+   "title": "Location permission denied · overview",
+   "state": "denied",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=denied"
+  },
+  {
+   "file": "480x860/light/state-denied-networks.png",
+   "group": "state",
+   "title": "Location permission denied · networks",
+   "state": "denied",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=denied&page=networks&noside=1"
+  },
+  {
+   "file": "480x860/light/state-denied-channels.png",
+   "group": "state",
+   "title": "Location permission denied · channels",
+   "state": "denied",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=denied&page=channels&band=5"
+  },
+  {
+   "file": "480x860/light/state-denied-toolbox.png",
+   "group": "state",
+   "title": "Location permission denied · toolbox",
+   "state": "denied",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=denied&page=professional"
+  },
+  {
+   "file": "480x860/light/state-disconnected-overview.png",
+   "group": "state",
+   "title": "Not connected · overview",
+   "state": "disconnected",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=disconnected"
+  },
+  {
+   "file": "480x860/light/state-disconnected-networks.png",
+   "group": "state",
+   "title": "Not connected · networks",
+   "state": "disconnected",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=disconnected&page=networks&noside=1"
+  },
+  {
+   "file": "480x860/light/state-disconnected-channels.png",
+   "group": "state",
+   "title": "Not connected · channels",
+   "state": "disconnected",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=disconnected&page=channels&band=5"
+  },
+  {
+   "file": "480x860/light/state-disconnected-toolbox.png",
+   "group": "state",
+   "title": "Not connected · toolbox",
+   "state": "disconnected",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=disconnected&page=professional"
+  },
+  {
+   "file": "480x860/light/state-cached-overview.png",
+   "group": "state",
+   "title": "Scan from cache · overview",
+   "state": "cached",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=cached"
+  },
+  {
+   "file": "480x860/light/state-cached-networks.png",
+   "group": "state",
+   "title": "Scan from cache · networks",
+   "state": "cached",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=cached&page=networks&noside=1"
+  },
+  {
+   "file": "480x860/light/state-cached-channels.png",
+   "group": "state",
+   "title": "Scan from cache · channels",
+   "state": "cached",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=cached&page=channels&band=5"
+  },
+  {
+   "file": "480x860/light/state-cached-toolbox.png",
+   "group": "state",
+   "title": "Scan from cache · toolbox",
+   "state": "cached",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=cached&page=professional"
+  },
+  {
+   "file": "480x860/light/state-empty-overview.png",
+   "group": "state",
+   "title": "Empty list · overview",
+   "state": "empty",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=empty"
+  },
+  {
+   "file": "480x860/light/state-empty-networks.png",
+   "group": "state",
+   "title": "Empty list · networks",
+   "state": "empty",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=empty&page=networks&noside=1"
+  },
+  {
+   "file": "480x860/light/state-empty-channels.png",
+   "group": "state",
+   "title": "Empty list · channels",
+   "state": "empty",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=empty&page=channels&band=5"
+  },
+  {
+   "file": "480x860/light/state-empty-toolbox.png",
+   "group": "state",
+   "title": "Empty list · toolbox",
+   "state": "empty",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=empty&page=professional"
+  },
+  {
+   "file": "480x860/light/state-error-overview.png",
+   "group": "state",
+   "title": "Read error · overview",
+   "state": "error",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=error"
+  },
+  {
+   "file": "480x860/light/state-error-networks.png",
+   "group": "state",
+   "title": "Read error · networks",
+   "state": "error",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=error&page=networks&noside=1"
+  },
+  {
+   "file": "480x860/light/state-error-channels.png",
+   "group": "state",
+   "title": "Read error · channels",
+   "state": "error",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=error&page=channels&band=5"
+  },
+  {
+   "file": "480x860/light/state-error-toolbox.png",
+   "group": "state",
+   "title": "Read error · toolbox",
+   "state": "error",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&state=error&page=professional"
+  },
+  {
+   "file": "480x860/dark/overview.png",
+   "group": "page",
+   "title": "Overview",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark"
+  },
+  {
+   "file": "480x860/dark/overview-fair.png",
+   "group": "page",
+   "title": "Overview · fair signal",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&signal=fair"
+  },
+  {
+   "file": "480x860/dark/overview-weak.png",
+   "group": "page",
+   "title": "Overview · weak signal",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&signal=weak"
+  },
+  {
+   "file": "480x860/dark/networks.png",
+   "group": "page",
+   "title": "Nearby Wi-Fi",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=networks&noside=1"
+  },
+  {
+   "file": "480x860/dark/network-details.png",
+   "group": "page",
+   "title": "Nearby Wi-Fi · details",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=networks&sheet=details&bssid=0a:41:9d:22:05:11"
+  },
+  {
+   "file": "480x860/dark/networks-5ghz-name.png",
+   "group": "page",
+   "title": "Nearby Wi-Fi · 5 GHz, by name",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=networks&filter=5&sort=name&noside=1"
+  },
+  {
+   "file": "480x860/dark/networks-search.png",
+   "group": "page",
+   "title": "Nearby Wi-Fi · search",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=networks&q=lab&noside=1"
+  },
+  {
+   "file": "480x860/dark/channels-24.png",
+   "group": "page",
+   "title": "Channels · 2.4 GHz",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=channels&band=2.4"
+  },
+  {
+   "file": "480x860/dark/channels-5.png",
+   "group": "page",
+   "title": "Channels · 5 GHz",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=channels&band=5"
+  },
+  {
+   "file": "480x860/dark/channels-6.png",
+   "group": "page",
+   "title": "Channels · 6 GHz",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=channels&band=6"
+  },
+  {
+   "file": "480x860/dark/toolbox.png",
+   "group": "page",
+   "title": "Toolbox",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&history=1"
+  },
+  {
+   "file": "480x860/dark/tool-history.png",
+   "group": "page",
+   "title": "Tool history",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&history=1"
+  },
+  {
+   "file": "480x860/dark/reports.png",
+   "group": "page",
+   "title": "Report centre",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional"
+  },
+  {
+   "file": "480x860/dark/roaming.png",
+   "group": "page",
+   "title": "Roaming test",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=roaming"
+  },
+  {
+   "file": "480x860/dark/glossary.png",
+   "group": "page",
+   "title": "Glossary",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=learn"
+  },
+  {
+   "file": "480x860/dark/settings.png",
+   "group": "page",
+   "title": "Settings and about",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&sheet=settings"
+  },
+  {
+   "file": "480x860/dark/export.png",
+   "group": "page",
+   "title": "Export report",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&sheet=export"
+  },
+  {
+   "file": "480x860/dark/help.png",
+   "group": "page",
+   "title": "Glossary entry (sheet)",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&sheet=help"
+  },
+  {
+   "file": "480x860/dark/tool-survey.png",
+   "group": "page",
+   "title": "Tool · survey",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=survey"
+  },
+  {
+   "file": "480x860/dark/tool-discovery.png",
+   "group": "page",
+   "title": "Tool · discovery",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=discovery&run=1"
+  },
+  {
+   "file": "480x860/dark/tool-cameras.png",
+   "group": "page",
+   "title": "Tool · cameras",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=cameras&run=1"
+  },
+  {
+   "file": "480x860/dark/tool-attenuation.png",
+   "group": "page",
+   "title": "Tool · attenuation",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=attenuation"
+  },
+  {
+   "file": "480x860/dark/tool-aptest.png",
+   "group": "page",
+   "title": "Tool · aptest",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=aptest"
+  },
+  {
+   "file": "480x860/dark/tool-speedtest.png",
+   "group": "page",
+   "title": "Tool · speedtest",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=speedtest&run=1"
+  },
+  {
+   "file": "480x860/dark/tool-storage.png",
+   "group": "page",
+   "title": "Tool · storage",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=storage&run=1"
+  },
+  {
+   "file": "480x860/dark/tool-focal.png",
+   "group": "page",
+   "title": "Tool · focal",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=focal&run=1"
+  },
+  {
+   "file": "480x860/dark/tool-bandwidth.png",
+   "group": "page",
+   "title": "Tool · bandwidth",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=bandwidth&run=1"
+  },
+  {
+   "file": "480x860/dark/tool-wifiview.png",
+   "group": "page",
+   "title": "Tool · wifiview",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=wifiview"
+  },
+  {
+   "file": "480x860/dark/tool-health.png",
+   "group": "page",
+   "title": "Tool · health",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=health&run=1"
+  },
+  {
+   "file": "480x860/dark/tool-acceptance.png",
+   "group": "page",
+   "title": "Tool · acceptance",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=acceptance"
+  },
+  {
+   "file": "480x860/dark/tool-coverage.png",
+   "group": "page",
+   "title": "Tool · coverage",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=coverage"
+  },
+  {
+   "file": "480x860/dark/tool-interference.png",
+   "group": "page",
+   "title": "Tool · interference",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=interference"
+  },
+  {
+   "file": "480x860/dark/tool-publicip.png",
+   "group": "page",
+   "title": "Tool · publicip",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=publicip"
+  },
+  {
+   "file": "480x860/dark/tool-mac.png",
+   "group": "page",
+   "title": "Tool · mac",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=mac"
+  },
+  {
+   "file": "480x860/dark/tool-poe.png",
+   "group": "page",
+   "title": "Tool · poe",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=poe&run=1"
+  },
+  {
+   "file": "480x860/dark/tool-bridge.png",
+   "group": "page",
+   "title": "Tool · bridge",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=bridge&run=1"
+  },
+  {
+   "file": "480x860/dark/tool-subnet.png",
+   "group": "page",
+   "title": "Tool · subnet",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=subnet&run=1"
+  },
+  {
+   "file": "480x860/dark/tool-ping.png",
+   "group": "page",
+   "title": "Tool · ping",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=ping&run=1"
+  },
+  {
+   "file": "480x860/dark/tool-telnet.png",
+   "group": "page",
+   "title": "Tool · telnet",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=telnet"
+  },
+  {
+   "file": "480x860/dark/tool-ssh.png",
+   "group": "page",
+   "title": "Tool · ssh",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=ssh&run=1"
+  },
+  {
+   "file": "480x860/dark/tool-trace.png",
+   "group": "page",
+   "title": "Tool · trace",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=trace&run=1"
+  },
+  {
+   "file": "480x860/dark/tool-ports.png",
+   "group": "page",
+   "title": "Tool · ports",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&page=professional&tool=ports&run=1"
+  },
+  {
+   "file": "480x860/dark/state-loading-overview.png",
+   "group": "state",
+   "title": "Loading · overview",
+   "state": "loading",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=loading"
+  },
+  {
+   "file": "480x860/dark/state-loading-networks.png",
+   "group": "state",
+   "title": "Loading · networks",
+   "state": "loading",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=loading&page=networks&noside=1"
+  },
+  {
+   "file": "480x860/dark/state-loading-channels.png",
+   "group": "state",
+   "title": "Loading · channels",
+   "state": "loading",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=loading&page=channels&band=5"
+  },
+  {
+   "file": "480x860/dark/state-loading-toolbox.png",
+   "group": "state",
+   "title": "Loading · toolbox",
+   "state": "loading",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=loading&page=professional"
+  },
+  {
+   "file": "480x860/dark/state-noadapter-overview.png",
+   "group": "state",
+   "title": "No wireless adapter · overview",
+   "state": "noadapter",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=noadapter"
+  },
+  {
+   "file": "480x860/dark/state-noadapter-networks.png",
+   "group": "state",
+   "title": "No wireless adapter · networks",
+   "state": "noadapter",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=noadapter&page=networks&noside=1"
+  },
+  {
+   "file": "480x860/dark/state-noadapter-channels.png",
+   "group": "state",
+   "title": "No wireless adapter · channels",
+   "state": "noadapter",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=noadapter&page=channels&band=5"
+  },
+  {
+   "file": "480x860/dark/state-noadapter-toolbox.png",
+   "group": "state",
+   "title": "No wireless adapter · toolbox",
+   "state": "noadapter",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=noadapter&page=professional"
+  },
+  {
+   "file": "480x860/dark/state-radiooff-overview.png",
+   "group": "state",
+   "title": "Wi-Fi radio off · overview",
+   "state": "radiooff",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=radiooff"
+  },
+  {
+   "file": "480x860/dark/state-radiooff-networks.png",
+   "group": "state",
+   "title": "Wi-Fi radio off · networks",
+   "state": "radiooff",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=radiooff&page=networks&noside=1"
+  },
+  {
+   "file": "480x860/dark/state-radiooff-channels.png",
+   "group": "state",
+   "title": "Wi-Fi radio off · channels",
+   "state": "radiooff",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=radiooff&page=channels&band=5"
+  },
+  {
+   "file": "480x860/dark/state-radiooff-toolbox.png",
+   "group": "state",
+   "title": "Wi-Fi radio off · toolbox",
+   "state": "radiooff",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=radiooff&page=professional"
+  },
+  {
+   "file": "480x860/dark/state-denied-overview.png",
+   "group": "state",
+   "title": "Location permission denied · overview",
+   "state": "denied",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=denied"
+  },
+  {
+   "file": "480x860/dark/state-denied-networks.png",
+   "group": "state",
+   "title": "Location permission denied · networks",
+   "state": "denied",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=denied&page=networks&noside=1"
+  },
+  {
+   "file": "480x860/dark/state-denied-channels.png",
+   "group": "state",
+   "title": "Location permission denied · channels",
+   "state": "denied",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=denied&page=channels&band=5"
+  },
+  {
+   "file": "480x860/dark/state-denied-toolbox.png",
+   "group": "state",
+   "title": "Location permission denied · toolbox",
+   "state": "denied",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=denied&page=professional"
+  },
+  {
+   "file": "480x860/dark/state-disconnected-overview.png",
+   "group": "state",
+   "title": "Not connected · overview",
+   "state": "disconnected",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=disconnected"
+  },
+  {
+   "file": "480x860/dark/state-disconnected-networks.png",
+   "group": "state",
+   "title": "Not connected · networks",
+   "state": "disconnected",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=disconnected&page=networks&noside=1"
+  },
+  {
+   "file": "480x860/dark/state-disconnected-channels.png",
+   "group": "state",
+   "title": "Not connected · channels",
+   "state": "disconnected",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=disconnected&page=channels&band=5"
+  },
+  {
+   "file": "480x860/dark/state-disconnected-toolbox.png",
+   "group": "state",
+   "title": "Not connected · toolbox",
+   "state": "disconnected",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=disconnected&page=professional"
+  },
+  {
+   "file": "480x860/dark/state-cached-overview.png",
+   "group": "state",
+   "title": "Scan from cache · overview",
+   "state": "cached",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=cached"
+  },
+  {
+   "file": "480x860/dark/state-cached-networks.png",
+   "group": "state",
+   "title": "Scan from cache · networks",
+   "state": "cached",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=cached&page=networks&noside=1"
+  },
+  {
+   "file": "480x860/dark/state-cached-channels.png",
+   "group": "state",
+   "title": "Scan from cache · channels",
+   "state": "cached",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=cached&page=channels&band=5"
+  },
+  {
+   "file": "480x860/dark/state-cached-toolbox.png",
+   "group": "state",
+   "title": "Scan from cache · toolbox",
+   "state": "cached",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=cached&page=professional"
+  },
+  {
+   "file": "480x860/dark/state-empty-overview.png",
+   "group": "state",
+   "title": "Empty list · overview",
+   "state": "empty",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=empty"
+  },
+  {
+   "file": "480x860/dark/state-empty-networks.png",
+   "group": "state",
+   "title": "Empty list · networks",
+   "state": "empty",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=empty&page=networks&noside=1"
+  },
+  {
+   "file": "480x860/dark/state-empty-channels.png",
+   "group": "state",
+   "title": "Empty list · channels",
+   "state": "empty",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=empty&page=channels&band=5"
+  },
+  {
+   "file": "480x860/dark/state-empty-toolbox.png",
+   "group": "state",
+   "title": "Empty list · toolbox",
+   "state": "empty",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=empty&page=professional"
+  },
+  {
+   "file": "480x860/dark/state-error-overview.png",
+   "group": "state",
+   "title": "Read error · overview",
+   "state": "error",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=error"
+  },
+  {
+   "file": "480x860/dark/state-error-networks.png",
+   "group": "state",
+   "title": "Read error · networks",
+   "state": "error",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=error&page=networks&noside=1"
+  },
+  {
+   "file": "480x860/dark/state-error-channels.png",
+   "group": "state",
+   "title": "Read error · channels",
+   "state": "error",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=error&page=channels&band=5"
+  },
+  {
+   "file": "480x860/dark/state-error-toolbox.png",
+   "group": "state",
+   "title": "Read error · toolbox",
+   "state": "error",
+   "size": "480x860",
+   "theme": "dark",
+   "q": "lang=zh-CN&theme=dark&state=error&page=professional"
+  },
+  {
+   "file": "en/1280x800/overview.png",
+   "group": "english",
+   "title": "Overview · English",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=en&theme=light"
+  },
+  {
+   "file": "en/1280x800/networks.png",
+   "group": "english",
+   "title": "Nearby Wi-Fi · English",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=en&theme=light&page=networks&noside=1"
+  },
+  {
+   "file": "en/1280x800/network-details.png",
+   "group": "english",
+   "title": "Nearby Wi-Fi · details · English",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=en&theme=light&page=networks&sheet=details&bssid=0a:41:9d:22:05:11"
+  },
+  {
+   "file": "en/1280x800/channels-5.png",
+   "group": "english",
+   "title": "Channels · 5 GHz · English",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=en&theme=light&page=channels&band=5"
+  },
+  {
+   "file": "en/1280x800/toolbox.png",
+   "group": "english",
+   "title": "Toolbox · English",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=en&theme=light&page=professional&history=1"
+  },
+  {
+   "file": "en/1280x800/roaming.png",
+   "group": "english",
+   "title": "Roaming test · English",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=en&theme=light&page=roaming"
+  },
+  {
+   "file": "en/1280x800/settings.png",
+   "group": "english",
+   "title": "Settings and about · English",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=en&theme=light&sheet=settings"
+  },
+  {
+   "file": "en/1280x800/tool-speedtest.png",
+   "group": "english",
+   "title": "Tool · speedtest · English",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=en&theme=light&page=professional&tool=speedtest&run=1"
+  },
+  {
+   "file": "en/1280x800/tool-subnet.png",
+   "group": "english",
+   "title": "Tool · subnet · English",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=en&theme=light&page=professional&tool=subnet&run=1"
+  },
+  {
+   "file": "en/1280x800/tool-ping.png",
+   "group": "english",
+   "title": "Tool · ping · English",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=en&theme=light&page=professional&tool=ping&run=1"
+  },
+  {
+   "file": "en/480x860/overview.png",
+   "group": "english",
+   "title": "Overview · English",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=en&theme=light"
+  },
+  {
+   "file": "en/480x860/networks.png",
+   "group": "english",
+   "title": "Nearby Wi-Fi · English",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=en&theme=light&page=networks&noside=1"
+  },
+  {
+   "file": "en/480x860/network-details.png",
+   "group": "english",
+   "title": "Nearby Wi-Fi · details · English",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=en&theme=light&page=networks&sheet=details&bssid=0a:41:9d:22:05:11"
+  },
+  {
+   "file": "en/480x860/channels-5.png",
+   "group": "english",
+   "title": "Channels · 5 GHz · English",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=en&theme=light&page=channels&band=5"
+  },
+  {
+   "file": "en/480x860/toolbox.png",
+   "group": "english",
+   "title": "Toolbox · English",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=en&theme=light&page=professional&history=1"
+  },
+  {
+   "file": "en/480x860/roaming.png",
+   "group": "english",
+   "title": "Roaming test · English",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=en&theme=light&page=roaming"
+  },
+  {
+   "file": "en/480x860/settings.png",
+   "group": "english",
+   "title": "Settings and about · English",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=en&theme=light&sheet=settings"
+  },
+  {
+   "file": "en/480x860/tool-speedtest.png",
+   "group": "english",
+   "title": "Tool · speedtest · English",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=en&theme=light&page=professional&tool=speedtest&run=1"
+  },
+  {
+   "file": "en/480x860/tool-subnet.png",
+   "group": "english",
+   "title": "Tool · subnet · English",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=en&theme=light&page=professional&tool=subnet&run=1"
+  },
+  {
+   "file": "en/480x860/tool-ping.png",
+   "group": "english",
+   "title": "Tool · ping · English",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=en&theme=light&page=professional&tool=ping&run=1"
+  },
+  {
+   "file": "dpi/150/overview.png",
+   "group": "dpi",
+   "title": "Overview · 150%",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light",
+   "dpr": 1.5
+  },
+  {
+   "file": "dpi/150/networks.png",
+   "group": "dpi",
+   "title": "Nearby Wi-Fi · 150%",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=networks&noside=1",
+   "dpr": 1.5
+  },
+  {
+   "file": "dpi/150/channels-5.png",
+   "group": "dpi",
+   "title": "Channels · 5 GHz · 150%",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=channels&band=5",
+   "dpr": 1.5
+  },
+  {
+   "file": "dpi/150/toolbox.png",
+   "group": "dpi",
+   "title": "Toolbox · 150%",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&history=1",
+   "dpr": 1.5
+  },
+  {
+   "file": "dpi/150/tool-ping.png",
+   "group": "dpi",
+   "title": "Tool · ping · 150%",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=ping&run=1",
+   "dpr": 1.5
+  },
+  {
+   "file": "dpi/200/overview.png",
+   "group": "dpi",
+   "title": "Overview · 200%",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light",
+   "dpr": 2
+  },
+  {
+   "file": "dpi/200/networks.png",
+   "group": "dpi",
+   "title": "Nearby Wi-Fi · 200%",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=networks&noside=1",
+   "dpr": 2
+  },
+  {
+   "file": "dpi/200/channels-5.png",
+   "group": "dpi",
+   "title": "Channels · 5 GHz · 200%",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=channels&band=5",
+   "dpr": 2
+  },
+  {
+   "file": "dpi/200/toolbox.png",
+   "group": "dpi",
+   "title": "Toolbox · 200%",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&history=1",
+   "dpr": 2
+  },
+  {
+   "file": "dpi/200/tool-ping.png",
+   "group": "dpi",
+   "title": "Tool · ping · 200%",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=ping&run=1",
+   "dpr": 2
+  },
+  {
+   "file": "full/1280x800/overview.png",
+   "group": "full",
+   "title": "Overview · whole page",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light",
+   "full": true
+  },
+  {
+   "file": "full/1280x800/overview-fair.png",
+   "group": "full",
+   "title": "Overview · fair signal · whole page",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&signal=fair",
+   "full": true
+  },
+  {
+   "file": "full/1280x800/overview-weak.png",
+   "group": "full",
+   "title": "Overview · weak signal · whole page",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&signal=weak",
+   "full": true
+  },
+  {
+   "file": "full/1280x800/networks.png",
+   "group": "full",
+   "title": "Nearby Wi-Fi · whole page",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=networks&noside=1",
+   "full": true
+  },
+  {
+   "file": "full/1280x800/network-details.png",
+   "group": "full",
+   "title": "Nearby Wi-Fi · details · whole page",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=networks&sheet=details&bssid=0a:41:9d:22:05:11",
+   "full": true
+  },
+  {
+   "file": "full/1280x800/networks-5ghz-name.png",
+   "group": "full",
+   "title": "Nearby Wi-Fi · 5 GHz, by name · whole page",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=networks&filter=5&sort=name&noside=1",
+   "full": true
+  },
+  {
+   "file": "full/1280x800/networks-search.png",
+   "group": "full",
+   "title": "Nearby Wi-Fi · search · whole page",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=networks&q=lab&noside=1",
+   "full": true
+  },
+  {
+   "file": "full/1280x800/channels-24.png",
+   "group": "full",
+   "title": "Channels · 2.4 GHz · whole page",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=channels&band=2.4",
+   "full": true
+  },
+  {
+   "file": "full/1280x800/channels-5.png",
+   "group": "full",
+   "title": "Channels · 5 GHz · whole page",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=channels&band=5",
+   "full": true
+  },
+  {
+   "file": "full/1280x800/channels-6.png",
+   "group": "full",
+   "title": "Channels · 6 GHz · whole page",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=channels&band=6",
+   "full": true
+  },
+  {
+   "file": "full/1280x800/toolbox.png",
+   "group": "full",
+   "title": "Toolbox · whole page",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&history=1",
+   "full": true
+  },
+  {
+   "file": "full/1280x800/tool-history.png",
+   "group": "full",
+   "title": "Tool history · whole page",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&history=1",
+   "full": true
+  },
+  {
+   "file": "full/1280x800/reports.png",
+   "group": "full",
+   "title": "Report centre · whole page",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional",
+   "full": true
+  },
+  {
+   "file": "full/1280x800/roaming.png",
+   "group": "full",
+   "title": "Roaming test · whole page",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=roaming",
+   "full": true
+  },
+  {
+   "file": "full/1280x800/glossary.png",
+   "group": "full",
+   "title": "Glossary · whole page",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=learn",
+   "full": true
+  },
+  {
+   "file": "full/1280x800/settings.png",
+   "group": "full",
+   "title": "Settings and about · whole page",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&sheet=settings",
+   "full": true
+  },
+  {
+   "file": "full/1280x800/export.png",
+   "group": "full",
+   "title": "Export report · whole page",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&sheet=export",
+   "full": true
+  },
+  {
+   "file": "full/1280x800/help.png",
+   "group": "full",
+   "title": "Glossary entry (sheet) · whole page",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&sheet=help",
+   "full": true
+  },
+  {
+   "file": "full/1280x800/tool-survey.png",
+   "group": "full",
+   "title": "Tool · survey · whole page",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=survey",
+   "full": true
+  },
+  {
+   "file": "full/1280x800/tool-discovery.png",
+   "group": "full",
+   "title": "Tool · discovery · whole page",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=discovery&run=1",
+   "full": true
+  },
+  {
+   "file": "full/1280x800/tool-cameras.png",
+   "group": "full",
+   "title": "Tool · cameras · whole page",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=cameras&run=1",
+   "full": true
+  },
+  {
+   "file": "full/1280x800/tool-attenuation.png",
+   "group": "full",
+   "title": "Tool · attenuation · whole page",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=attenuation",
+   "full": true
+  },
+  {
+   "file": "full/1280x800/tool-aptest.png",
+   "group": "full",
+   "title": "Tool · aptest · whole page",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=aptest",
+   "full": true
+  },
+  {
+   "file": "full/1280x800/tool-speedtest.png",
+   "group": "full",
+   "title": "Tool · speedtest · whole page",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=speedtest&run=1",
+   "full": true
+  },
+  {
+   "file": "full/1280x800/tool-storage.png",
+   "group": "full",
+   "title": "Tool · storage · whole page",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=storage&run=1",
+   "full": true
+  },
+  {
+   "file": "full/1280x800/tool-focal.png",
+   "group": "full",
+   "title": "Tool · focal · whole page",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=focal&run=1",
+   "full": true
+  },
+  {
+   "file": "full/1280x800/tool-bandwidth.png",
+   "group": "full",
+   "title": "Tool · bandwidth · whole page",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=bandwidth&run=1",
+   "full": true
+  },
+  {
+   "file": "full/1280x800/tool-wifiview.png",
+   "group": "full",
+   "title": "Tool · wifiview · whole page",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=wifiview",
+   "full": true
+  },
+  {
+   "file": "full/1280x800/tool-health.png",
+   "group": "full",
+   "title": "Tool · health · whole page",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=health&run=1",
+   "full": true
+  },
+  {
+   "file": "full/1280x800/tool-acceptance.png",
+   "group": "full",
+   "title": "Tool · acceptance · whole page",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=acceptance",
+   "full": true
+  },
+  {
+   "file": "full/1280x800/tool-coverage.png",
+   "group": "full",
+   "title": "Tool · coverage · whole page",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=coverage",
+   "full": true
+  },
+  {
+   "file": "full/1280x800/tool-interference.png",
+   "group": "full",
+   "title": "Tool · interference · whole page",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=interference",
+   "full": true
+  },
+  {
+   "file": "full/1280x800/tool-publicip.png",
+   "group": "full",
+   "title": "Tool · publicip · whole page",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=publicip",
+   "full": true
+  },
+  {
+   "file": "full/1280x800/tool-mac.png",
+   "group": "full",
+   "title": "Tool · mac · whole page",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=mac",
+   "full": true
+  },
+  {
+   "file": "full/1280x800/tool-poe.png",
+   "group": "full",
+   "title": "Tool · poe · whole page",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=poe&run=1",
+   "full": true
+  },
+  {
+   "file": "full/1280x800/tool-bridge.png",
+   "group": "full",
+   "title": "Tool · bridge · whole page",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=bridge&run=1",
+   "full": true
+  },
+  {
+   "file": "full/1280x800/tool-subnet.png",
+   "group": "full",
+   "title": "Tool · subnet · whole page",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=subnet&run=1",
+   "full": true
+  },
+  {
+   "file": "full/1280x800/tool-ping.png",
+   "group": "full",
+   "title": "Tool · ping · whole page",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=ping&run=1",
+   "full": true
+  },
+  {
+   "file": "full/1280x800/tool-telnet.png",
+   "group": "full",
+   "title": "Tool · telnet · whole page",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=telnet",
+   "full": true
+  },
+  {
+   "file": "full/1280x800/tool-ssh.png",
+   "group": "full",
+   "title": "Tool · ssh · whole page",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=ssh&run=1",
+   "full": true
+  },
+  {
+   "file": "full/1280x800/tool-trace.png",
+   "group": "full",
+   "title": "Tool · trace · whole page",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=trace&run=1",
+   "full": true
+  },
+  {
+   "file": "full/1280x800/tool-ports.png",
+   "group": "full",
+   "title": "Tool · ports · whole page",
+   "size": "1280x800",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=ports&run=1",
+   "full": true
+  },
+  {
+   "file": "full/480x860/overview.png",
+   "group": "full",
+   "title": "Overview · whole page",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light",
+   "full": true
+  },
+  {
+   "file": "full/480x860/overview-fair.png",
+   "group": "full",
+   "title": "Overview · fair signal · whole page",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&signal=fair",
+   "full": true
+  },
+  {
+   "file": "full/480x860/overview-weak.png",
+   "group": "full",
+   "title": "Overview · weak signal · whole page",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&signal=weak",
+   "full": true
+  },
+  {
+   "file": "full/480x860/networks.png",
+   "group": "full",
+   "title": "Nearby Wi-Fi · whole page",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=networks&noside=1",
+   "full": true
+  },
+  {
+   "file": "full/480x860/network-details.png",
+   "group": "full",
+   "title": "Nearby Wi-Fi · details · whole page",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=networks&sheet=details&bssid=0a:41:9d:22:05:11",
+   "full": true
+  },
+  {
+   "file": "full/480x860/networks-5ghz-name.png",
+   "group": "full",
+   "title": "Nearby Wi-Fi · 5 GHz, by name · whole page",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=networks&filter=5&sort=name&noside=1",
+   "full": true
+  },
+  {
+   "file": "full/480x860/networks-search.png",
+   "group": "full",
+   "title": "Nearby Wi-Fi · search · whole page",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=networks&q=lab&noside=1",
+   "full": true
+  },
+  {
+   "file": "full/480x860/channels-24.png",
+   "group": "full",
+   "title": "Channels · 2.4 GHz · whole page",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=channels&band=2.4",
+   "full": true
+  },
+  {
+   "file": "full/480x860/channels-5.png",
+   "group": "full",
+   "title": "Channels · 5 GHz · whole page",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=channels&band=5",
+   "full": true
+  },
+  {
+   "file": "full/480x860/channels-6.png",
+   "group": "full",
+   "title": "Channels · 6 GHz · whole page",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=channels&band=6",
+   "full": true
+  },
+  {
+   "file": "full/480x860/toolbox.png",
+   "group": "full",
+   "title": "Toolbox · whole page",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&history=1",
+   "full": true
+  },
+  {
+   "file": "full/480x860/tool-history.png",
+   "group": "full",
+   "title": "Tool history · whole page",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&history=1",
+   "full": true
+  },
+  {
+   "file": "full/480x860/reports.png",
+   "group": "full",
+   "title": "Report centre · whole page",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional",
+   "full": true
+  },
+  {
+   "file": "full/480x860/roaming.png",
+   "group": "full",
+   "title": "Roaming test · whole page",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=roaming",
+   "full": true
+  },
+  {
+   "file": "full/480x860/glossary.png",
+   "group": "full",
+   "title": "Glossary · whole page",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=learn",
+   "full": true
+  },
+  {
+   "file": "full/480x860/settings.png",
+   "group": "full",
+   "title": "Settings and about · whole page",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&sheet=settings",
+   "full": true
+  },
+  {
+   "file": "full/480x860/export.png",
+   "group": "full",
+   "title": "Export report · whole page",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&sheet=export",
+   "full": true
+  },
+  {
+   "file": "full/480x860/help.png",
+   "group": "full",
+   "title": "Glossary entry (sheet) · whole page",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&sheet=help",
+   "full": true
+  },
+  {
+   "file": "full/480x860/tool-survey.png",
+   "group": "full",
+   "title": "Tool · survey · whole page",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=survey",
+   "full": true
+  },
+  {
+   "file": "full/480x860/tool-discovery.png",
+   "group": "full",
+   "title": "Tool · discovery · whole page",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=discovery&run=1",
+   "full": true
+  },
+  {
+   "file": "full/480x860/tool-cameras.png",
+   "group": "full",
+   "title": "Tool · cameras · whole page",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=cameras&run=1",
+   "full": true
+  },
+  {
+   "file": "full/480x860/tool-attenuation.png",
+   "group": "full",
+   "title": "Tool · attenuation · whole page",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=attenuation",
+   "full": true
+  },
+  {
+   "file": "full/480x860/tool-aptest.png",
+   "group": "full",
+   "title": "Tool · aptest · whole page",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=aptest",
+   "full": true
+  },
+  {
+   "file": "full/480x860/tool-speedtest.png",
+   "group": "full",
+   "title": "Tool · speedtest · whole page",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=speedtest&run=1",
+   "full": true
+  },
+  {
+   "file": "full/480x860/tool-storage.png",
+   "group": "full",
+   "title": "Tool · storage · whole page",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=storage&run=1",
+   "full": true
+  },
+  {
+   "file": "full/480x860/tool-focal.png",
+   "group": "full",
+   "title": "Tool · focal · whole page",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=focal&run=1",
+   "full": true
+  },
+  {
+   "file": "full/480x860/tool-bandwidth.png",
+   "group": "full",
+   "title": "Tool · bandwidth · whole page",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=bandwidth&run=1",
+   "full": true
+  },
+  {
+   "file": "full/480x860/tool-wifiview.png",
+   "group": "full",
+   "title": "Tool · wifiview · whole page",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=wifiview",
+   "full": true
+  },
+  {
+   "file": "full/480x860/tool-health.png",
+   "group": "full",
+   "title": "Tool · health · whole page",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=health&run=1",
+   "full": true
+  },
+  {
+   "file": "full/480x860/tool-acceptance.png",
+   "group": "full",
+   "title": "Tool · acceptance · whole page",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=acceptance",
+   "full": true
+  },
+  {
+   "file": "full/480x860/tool-coverage.png",
+   "group": "full",
+   "title": "Tool · coverage · whole page",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=coverage",
+   "full": true
+  },
+  {
+   "file": "full/480x860/tool-interference.png",
+   "group": "full",
+   "title": "Tool · interference · whole page",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=interference",
+   "full": true
+  },
+  {
+   "file": "full/480x860/tool-publicip.png",
+   "group": "full",
+   "title": "Tool · publicip · whole page",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=publicip",
+   "full": true
+  },
+  {
+   "file": "full/480x860/tool-mac.png",
+   "group": "full",
+   "title": "Tool · mac · whole page",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=mac",
+   "full": true
+  },
+  {
+   "file": "full/480x860/tool-poe.png",
+   "group": "full",
+   "title": "Tool · poe · whole page",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=poe&run=1",
+   "full": true
+  },
+  {
+   "file": "full/480x860/tool-bridge.png",
+   "group": "full",
+   "title": "Tool · bridge · whole page",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=bridge&run=1",
+   "full": true
+  },
+  {
+   "file": "full/480x860/tool-subnet.png",
+   "group": "full",
+   "title": "Tool · subnet · whole page",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=subnet&run=1",
+   "full": true
+  },
+  {
+   "file": "full/480x860/tool-ping.png",
+   "group": "full",
+   "title": "Tool · ping · whole page",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=ping&run=1",
+   "full": true
+  },
+  {
+   "file": "full/480x860/tool-telnet.png",
+   "group": "full",
+   "title": "Tool · telnet · whole page",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=telnet",
+   "full": true
+  },
+  {
+   "file": "full/480x860/tool-ssh.png",
+   "group": "full",
+   "title": "Tool · ssh · whole page",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=ssh&run=1",
+   "full": true
+  },
+  {
+   "file": "full/480x860/tool-trace.png",
+   "group": "full",
+   "title": "Tool · trace · whole page",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=trace&run=1",
+   "full": true
+  },
+  {
+   "file": "full/480x860/tool-ports.png",
+   "group": "full",
+   "title": "Tool · ports · whole page",
+   "size": "480x860",
+   "theme": "light",
+   "q": "lang=zh-CN&theme=light&page=professional&tool=ports&run=1",
+   "full": true
+  }
+ ]
+}

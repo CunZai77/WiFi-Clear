@@ -1,0 +1,109 @@
+/* WiFi Clear for Windows: desktop layout over style.css (same tokens, same components).
+   ≤850px: the phone layout from style.css (single column, floating glass tab bar) is kept as it is.
+   ≥851px: sidebar navigation (style.css), here without the 1340px cap so content fills the window.
+   ≥1100px: multi-column pages. */
+
+/* Windows has no gesture bar or status bar: no system insets. Scrollbars follow the theme. */
+html.platform-windows{scrollbar-color:var(--line-strong) transparent}
+.platform-windows body{min-height:100vh}
+
+@media(min-width:851px){
+  main{max-width:none}
+  /* The sidebar's foot: the "stays on your device" note keeps its text unclipped at any length. */
+  .local-note>div{min-width:0;overflow-wrap:anywhere}
+  /* Inside a tool, roaming or the glossary the top bar starts with a back button, as on the phone. */
+  body.in-tool .topbar-back{display:inline-flex;background:transparent!important;margin-left:-10px}
+  .topbar{justify-content:flex-start}
+  .topbar .breadcrumb{flex:1}
+}
+
+/* Rows of icons spread across the whole card whatever their number. */
+.king-grid{display:flex;justify-content:space-around}
+.king-grid>.king-item{flex:1 1 0}
+
+/* The 60-second curve spans the console at its own proportions instead of a 44px strip centred in a wide window. */
+.overview .hero .console-curve{height:auto;aspect-ratio:320/44}
+
+/* ---------- Overview, wide ----------
+   Left: signal console, then the quick row. Right: the connection card, as tall as both. Below: channel hint, nearby list. */
+@media(min-width:1100px){
+  .overview{max-width:none;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+  .overview>*{grid-column:1/-1;min-width:0}
+  .overview.has-conn>.hero{grid-column:1;grid-row:2}
+  .overview.has-conn>.quick-card{grid-column:1;grid-row:3;align-self:stretch;display:flex;align-items:center}
+  .overview.has-conn>.quick-card>.king-grid{flex:1}
+  .overview.has-conn>.win-conn{grid-column:2;grid-row:2/span 2;align-self:stretch}
+}
+/* Very wide: the four nearby rows sit in two columns. */
+@media(min-width:1500px){
+  .overview .nearby-card{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px}
+  .overview .nearby-card>.card-title,.overview .nearby-card>.empty{grid-column:1/-1}
+  .overview .nearby-card>.list-item:nth-child(3){border-top:0}
+}
+.win-conn{display:flex;flex-direction:column}
+.win-conn-list{display:flex;flex-direction:column;flex:1;justify-content:space-between}
+.win-conn-list>div{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:9px 0;border-top:1px solid var(--line)}
+.win-conn-list>div:first-child{border-top:0}
+.win-conn-list dt{font-size:13px;color:var(--muted);flex:0 0 auto}
+.win-conn-list dd{font-size:14px;font-weight:600;text-align:right;min-width:0;overflow-wrap:anywhere}
+.win-conn-list dd.mono{font-family:var(--font-mono);font-size:13px;font-weight:500}
+
+/* ---------- Docked network details (non-modal <dialog>, wide windows) ---------- */
+@media(min-width:1100px){
+  dialog#sheet.win-docked{
+    position:fixed;inset:0 0 0 auto;margin:0;width:min(460px,38vw);max-width:none;height:100vh;max-height:none;
+    border-radius:0;border:0;border-left:1px solid var(--line);box-shadow:-12px 0 32px -24px rgba(0,0,0,.35);animation:none;z-index:30;
+  }
+  body.win-has-dock main{margin-right:min(460px,38vw)}
+}
+
+/* ---------- Toolbox, wide: every tool as a tile, three or four to a row ---------- */
+@media(min-width:1100px){
+  .pro-landing{max-width:none}
+  .pro-landing .pro-toolgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px}
+  .pro-landing .pro-toolgrid>.list-item{border-top:1px solid var(--line)}
+  .pro-landing .pro-toolgrid>.list-item:nth-child(-n+3){border-top:0}
+  .pro-landing .pro-toolgrid .list-sub,.win-rail .list-sub{white-space:normal;overflow:visible;text-overflow:clip}
+  .pro-landing .pro-caption{max-width:none}
+}
+@media(min-width:1600px){
+  .pro-landing .pro-toolgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .pro-landing .pro-toolgrid>.list-item:nth-child(4){border-top:0}
+}
+
+/* ---------- Tool pages, wide: the tool list as a rail on the left, the tool on the right ----------
+   desktop.js marks the page's wrapper #content.win-tool-page and keeps the switcher open; it is the rail here. */
+@media(min-width:1100px){
+  #content.win-tool-page{display:grid;grid-template-columns:minmax(250px,22%) minmax(0,1fr);column-gap:20px;align-items:start}
+  #content.win-tool-page>*{grid-column:2;min-width:0}
+  #content.win-tool-page>.win-rail{grid-column:1;grid-row:1/span 30;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;
+    background:var(--surface);border:1px solid var(--card-border);border-radius:var(--radius);box-shadow:var(--shadow);padding:10px 12px;scrollbar-width:thin}
+  #content.win-tool-page>.win-rail>details{margin:0;padding:0;background:none;border:0;box-shadow:none}
+  #content.win-tool-page>.win-rail summary{display:none}
+  #content.win-tool-page>.win-rail .chip-row{display:none}
+  #content.win-tool-page>.win-rail .tool-list{padding:0;margin:0;background:none;border:0;box-shadow:none}
+  #content.win-tool-page>.win-rail .list-item{min-height:44px;padding:8px 8px;gap:10px;border-radius:10px;border-top:0}
+  #content.win-tool-page>.win-rail .list-item.active{background:var(--accent-soft);color:var(--accent-text)}
+  #content.win-tool-page>.win-rail .list-item .list-title{font-size:13.5px}
+  #content.win-tool-page>.win-rail .list-sub,#content.win-tool-page>.win-rail .list-chevron,#content.win-tool-page>.win-rail .tag{display:none}
+  /* The rail replaces the "back to toolbox / switch tool" strip. */
+  #content.win-tool-page>.pro-tool-nav{display:none}
+}
+
+/* ---------- Nearby Wi-Fi ---------- */
+/* On a desktop the sort control shows its current order next to the icon instead of the icon alone. */
+@media(min-width:851px){
+  .search-row .picker-button.sort{flex:0 0 auto;width:auto;padding:0 16px 0 14px;gap:10px;flex-direction:row-reverse}
+  .search-row .picker-button.sort .picker-value{position:static;width:auto;height:auto;margin:0;overflow:visible;clip:auto;font-size:14px}
+}
+
+/* ---------- Long names never end in "…" on a desktop window ----------
+   Network names, tool names and the details network picker wrap onto a second line instead. */
+@media(min-width:851px){
+  .list-title>span:first-child,.list-sub,.ov-id b,.ov-id .connection-state{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+  .detail-picker-row .picker-button{height:auto;min-height:48px;padding-top:8px;padding-bottom:8px}
+  .detail-picker-row .picker-value{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+}
+/* Narrow windows keep the phone design, except the details picker, whose BSSID must stay readable. */
+.detail-picker-row .picker-button{height:auto;min-height:48px}
+.detail-picker-row .picker-value{white-space:normal;overflow-wrap:anywhere}
