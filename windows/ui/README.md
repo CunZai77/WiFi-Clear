@@ -14,7 +14,8 @@ The interface of the Windows desktop version. It is the Android interface (`app/
 | `src/mock-bridge.js` | A mock shell with made-up networks for the browser preview and the screenshots |
 | `build.cjs` | Copies `app/src/main/assets` and `src/` into `app/` and writes `app/index.html` and `app/preview.html`; `--check` fails when `app/` is out of date |
 | `app/` | **The folder the shell loads.** Generated; do not edit. `index.html` is the app, `preview.html` the same page on the mock |
-| `tools/` | Screenshot runner (`shots.cjs`), the list of views (`views.cjs`) and layout checks (`checks.cjs`) |
+| `tools/` | Screenshot runner (`shots.cjs`), the list of views (`views.cjs`), layout checks (`checks.cjs`), the icon generator (`icon.cjs`) and the letter-spacing comparison (`cjk-spacing.cjs`) |
+| `icon/` | Windows icon: `wifi-clear.ico` (16 to 256 px), `png/` and `svg/` per size. See "Icon" below |
 | `preview/index.html` | Gallery of every screenshot with links to the live preview |
 | `preview/shots/` | Reference screenshots (see below) |
 | `BRIDGE.md` | Methods, callbacks and JSON fields the shell implements |
@@ -53,6 +54,10 @@ PLAYWRIGHT_MODULE=/path/to/node_modules/playwright node windows/ui/tools/shots.c
 
 It writes `preview/shots/<width>x<height>/<light|dark>/<view>.png` for 1920×1080, 1280×800, 720×900 and 480×860 (every page, sheet and tool, plus `state-<state>-<page>.png` for overview, networks, channels and toolbox in every state), `en/` (English at 1280 and 480), `dpi/150/` and `dpi/200/` (1280×800 at 150 % and 200 %) and `full/` (whole scrolled pages, light). It also writes `preview/shots.json`, which the gallery reads, and prints any layout problem `checks.cjs` finds: sideways scrolling, an element past the right edge, text cut off with an ellipsis, or a row of buttons or tiles that leaves more room on one side.
 
+## Chinese, Japanese and Korean text
+
+`style.css` tightens headings, the console reading, the signal tiers and the compact sidebar labels with negative `letter-spacing`, which suits Geist. With Microsoft YaHei (and Yu Gothic, Malgun Gothic) the same tracking makes neighbouring characters touch. On Windows `desktop.js` marks such elements `win-cjk` when their text contains CJK characters, and `desktop.css` gives them and their children `letter-spacing: normal`. Elements with only Latin letters and digits keep the tracking. Android and iOS do not load the desktop layer. `checks.cjs` reports any element whose own text has CJK characters and whose computed `letter-spacing` is negative. The before/after sheets with Microsoft YaHei metrics are in `preview/shots/cjk-spacing/` (`tools/cjk-spacing.cjs`).
+
 ## Layout
 
 | Window width | Layout |
@@ -78,6 +83,12 @@ Each page shows what the data says, not a blank page:
 | Scan from cache | Banner with the shell's message; "缓存结果" tag on the list; rows older than 2 minutes marked "较早" |
 | Empty list | "还没有近期的扫描结果" on Overview, "暂时没有符合条件的网络" on Nearby Wi-Fi, "该频段暂无近期扫描记录" on the channel chart |
 | Error | Banner with the shell's message and a toast |
+
+## Icon
+
+`icon/wifi-clear.ico` holds 16, 20, 24, 32, 40, 48, 64, 128 and 256 px (256 as PNG, the others as 32-bit BMP with alpha); `icon/png/wifi-clear-<size>.png` and `icon/svg/wifi-clear-<size>.svg` are the same images one by one. From 64 px up they are the approved app icon (`docs/wifi-clear-icon.svg`, the source of Android's `ic_launcher`). From 16 to 48 px the same tile, colours and Wi-Fi mark are drawn again on each size's pixel grid: two arcs and the dot at 16 to 24 px, three arcs from 32 px, whole-pixel strokes and gaps, lighter arcs. `node windows/ui/tools/icon.cjs` regenerates everything from `docs/wifi-clear-icon.svg` and the small-size table in the script, plus `preview/shots/icon/icon-sizes.png` (every size at 1:1 and 8×, light and dark), `icon-sizes-large-8x.png` and `icon-titlebar.png`.
+
+The Windows build embeds this ICO as the first icon group in the executable, which supplies the shell with frames for Explorer and shortcuts. Both the WebView2 and Win32 windows register small and large class icons. On creation and on DPI changes they set both window icons using the Windows metrics for that DPI. At 100%, 125%, 150% and 200%, the small icons are 16, 20, 24 and 32 px and the large icons are 32, 40, 48 and 64 px. Each loaded handle stays available until the application exits.
 
 ## Notes for the shell
 

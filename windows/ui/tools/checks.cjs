@@ -1,6 +1,7 @@
 // Layout checks run inside each screenshot page (shots.cjs). Each returns short problem strings.
 // - the page scrolls sideways, or a visible element ends past the window's right edge (scrolling strips excepted);
 // - text cut off with an ellipsis (an element whose text is wider than its box while it clips);
+// - Chinese, Japanese or Korean text whose computed letter-spacing is negative;
 // - a row of buttons, chips or tiles that leaves much more room on one side than on the other.
 'use strict';
 exports.inPage=function(){
@@ -18,6 +19,13 @@ exports.inPage=function(){
   if(clipped>5)break;if(!vis(e)||!e.childNodes.length)continue;
   const s=getComputedStyle(e);if(s.textOverflow!=='ellipsis'||s.overflow==='visible')continue;if(e.getBoundingClientRect().width<=2)continue; // visually hidden label
   if(e.scrollWidth>e.clientWidth+1&&(e.textContent||'').trim()){out.push('text cut off: '+name(e)+' "'+e.textContent.trim().slice(0,40)+'"');clipped++;}
+ }
+ // Chinese, Japanese or Korean text with negative letter-spacing (cramped with Microsoft YaHei on Windows).
+ const CJK=/[\u1100-\u11ff\u2e80-\u2fdf\u3000-\u30ff\u3130-\u318f\u31f0-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]/;
+ let tight=0;
+ for(const e of all){
+  if(tight>5)break;if(![...e.childNodes].some(n=>n.nodeType===3&&CJK.test(n.data)))continue;
+  const ls=parseFloat(getComputedStyle(e).letterSpacing);if(ls<0){out.push('CJK text with negative letter-spacing: '+name(e)+' "'+e.textContent.trim().slice(0,20)+'" ('+ls+'px)');tight++;}
  }
  // Lopsided rows.
  const rows=document.querySelectorAll('.king-grid,.chip-row,.pill-row,.pro-actions,.sheet-actions,.dock,.kpi-trio,.segmented,.console-figs,.sub-entries,.roam-actions,.detail-tabs,.survey-tabs');

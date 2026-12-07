@@ -17,6 +17,10 @@ html.platform-windows{scrollbar-color:var(--line-strong) transparent}
   .topbar .breadcrumb{flex:1}
 }
 
+/* Chinese, Japanese and Korean: no negative tracking (desktop.js marks elements whose text has CJK characters).
+   Descendants inherit it, so a count inside a heading follows its heading. */
+.win-cjk,.win-cjk *{letter-spacing:normal!important}
+
 /* Rows of icons spread across the whole card whatever their number. */
 .king-grid{display:flex;justify-content:space-around}
 .king-grid>.king-item{flex:1 1 0}

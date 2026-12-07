@@ -6,7 +6,7 @@ Build from the local candidate commit with the same pinned WebView2 SDK and LLVM
     node windows/ui/build.cjs --check
     python3 windows/build.py --output build/windows-acceptance --webview-sdk /path/to/Microsoft.Web.WebView2.1.0.4370.26.nupkg --ui-assets windows/ui/app --acceptance --tests
 
-`--acceptance` requires the dedicated ICO at `windows/wifi-clear.ico`. The WebView2 loader remains beside the EXE in the ZIP. The production asset filter excludes browser previews, mock data and test executables.
+`--acceptance` uses the dedicated ICO at `windows/ui/icon/wifi-clear.ico`. The WebView2 loader remains beside the EXE in the ZIP. The production asset filter excludes browser previews, mock data and test executables.
 
 ## CI plan
 

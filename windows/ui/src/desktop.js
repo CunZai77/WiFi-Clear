@@ -130,6 +130,12 @@
  }
  var autoDone={};
 
+ // Chinese, Japanese and Korean text never gets the negative tracking style.css gives Geist (headings, the big
+ // console reading, the signal tiers, the compact sidebar labels): with Microsoft YaHei, Yu Gothic or Malgun Gothic
+ // the strokes of neighbouring characters touch. Elements whose text has no CJK keep it, so Latin and digits look as before.
+ var TIGHT='h1,h2,h3,h4,.console-value b,.tiers span,.sidebar nav button',CJK=/[\u1100-\u11ff\u2e80-\u2fdf\u3000-\u30ff\u3130-\u318f\u31f0-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]|[\ud840-\ud87f][\udc00-\udfff]/;
+ function cjkSpacing(){document.querySelectorAll(TIGHT).forEach(function(e){var on=CJK.test(e.textContent||'');if(on!==e.classList.contains('win-cjk'))e.classList.toggle('win-cjk',on);});}
+
  var busy=false;
  function integrationNotes(){
   if(!live)return;
@@ -154,13 +160,13 @@
    REMOVE.forEach(function(sel){document.querySelectorAll(sel).forEach(function(e){e.remove();});});
    patchStates();
    if(wide.matches&&page()==='overview')connectionCard();else{var c=document.querySelector('.win-conn');if(c)c.remove();}
-   patchSettings();dockDetails();toolRail();integrationNotes();
+   patchSettings();dockDetails();toolRail();integrationNotes();cjkSpacing();
    if(page()!=='networks')autoDone={};
   }catch(e){if(window.console)console.error(e);}
   observe();busy=false;
  }
  var observer=new MutationObserver(patch);
- function observe(){observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open','class']});}
+ function observe(){observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open','class'],characterData:true});}
 
  document.addEventListener('DOMContentLoaded',function(){
   var nav=document.querySelector('.sidebar nav');

@@ -124,12 +124,8 @@ def build(args):
             shutil.copyfile(source / name, work / name)
         webview = prepare_webview(args, source, work)
         shutil.copyfile(root / "app/src/main/assets/oui.tsv", work / "oui.tsv")
-        icon = args.icon or source / "wifi-clear.ico"
-        if args.icon or args.acceptance or icon.is_file():
-            copy_icon(icon, work / "wifi-clear.ico")
-        else:
-            run(args.magick, "-background", "none", root / "docs" / "wifi-clear-icon.svg",
-                "-define", "icon:auto-resize=128,64,48,32,16", work / "wifi-clear.ico")
+        icon = args.icon or source / "ui" / "icon" / "wifi-clear.ico"
+        copy_icon(icon, work / "wifi-clear.ico")
         env = dict(os.environ)
         for compiler in (args.cxx, args.windres):
             executable = shutil.which(compiler)
@@ -189,7 +185,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cxx", default="x86_64-w64-mingw32-clang++")
     parser.add_argument("--windres", default="x86_64-w64-mingw32-windres")
-    parser.add_argument("--magick", default="magick")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--tests", action="store_true", help="Build separate Windows regression binaries")
     parser.add_argument("--icon", type=Path, help="Use an explicit multi-size Windows ICO for this build")
