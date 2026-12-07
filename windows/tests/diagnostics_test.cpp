@@ -1,0 +1,69 @@
+#include "../diagnostics.h"
+
+#include <ws2tcpip.h>
+
+#include <cassert>
+#include <cstdio>
+#include <thread>
+
+int wmain(int argc, wchar_t** argv) {
+    using namespace wifi;
+    if (argc != 2) return 2;
+    std::atomic_bool stop{false};
+    assert(valid_target(L"127.0.0.1") && valid_target(L"::1") && valid_target(L"_service._tcp.example"));
+    assert(!valid_target(L"-R") && !valid_target(L"localhost /x") && !valid_target(L"localhost\""));
+    assert(query_dns(L"localhost", static_cast<DnsType>(255)).error == ERROR_INVALID_PARAMETER);
+    assert(query_dns(L"-R", DnsType::a).error == ERROR_INVALID_PARAMETER);
+    const auto host = query_dns(L"localhost", DnsType::a);
+    if (!host.error) {
+        bool loopback = false;
+        for (const auto& record : host.records) loopback |= record.data == L"127.0.0.1";
+        assert(loopback);
+    }
+    std::wprintf(L"Typed localhost A status %lu\n", host.error);
+
+    WSADATA data{};
+    assert(WSAStartup(MAKEWORD(2, 2), &data) == 0);
+    const auto listener = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+    assert(listener != INVALID_SOCKET);
+    SOCKADDR_IN local{};
+    local.sin_family = AF_INET;
+    local.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    assert(bind(listener, reinterpret_cast<SOCKADDR*>(&local), sizeof(local)) == 0);
+    assert(listen(listener, 1) == 0);
+    int size = sizeof(local);
+    assert(getsockname(listener, reinterpret_cast<SOCKADDR*>(&local), &size) == 0);
+    const auto port = ntohs(local.sin_port);
+    const auto tcp = check_tcp(L"127.0.0.1", port, 1000, stop);
+    assert(!tcp.error && tcp.address == L"127.0.0.1" && tcp.elapsed_ms);
+    closesocket(listener);
+    WSACleanup();
+
+    std::vector<Probe> samples;
+    const auto collect = [&](const Probe& probe) { samples.push_back(probe); };
+    assert(ping(L"127.0.0.1", 200, 500, 2, stop, collect) == ERROR_SUCCESS);
+    assert(samples.size() == 2 && samples[0].sent && samples[0].rtt_ms && samples[0].address == L"127.0.0.1");
+    assert(samples[1].sequence == 2 && samples[1].time_ms >= samples[0].time_ms);
+    assert(ping_csv(samples).find(L",reply,0,") != std::wstring::npos);
+    assert(trace(L"127.0.0.1", 2, 500, stop, collect) == ERROR_SUCCESS && samples.size() == 3);
+    assert(ping(L"::1", 200, 500, 1, stop, collect) == ERROR_SUCCESS && samples.back().rtt_ms);
+    assert(!read_ip_configuration().error);
+    const auto route = read_route(L"127.0.0.1");
+    assert(!route.error && route.target == L"127.0.0.1" && route.source == L"127.0.0.1" && route.on_link);
+    const auto neighbors = read_neighbors();
+    assert(neighbors.error == ERROR_SUCCESS || neighbors.error == ERROR_NOT_FOUND);
+
+    assert(benchmark(argv[1], L"-R", 5201, 1, false, stop).error == ERROR_INVALID_PARAMETER);
+    const auto upload = benchmark(argv[1], L"127.0.0.1", 5201, 1, false, stop);
+    const auto download = benchmark(argv[1], L"127.0.0.1", 5201, 1, true, stop);
+    assert(!upload.error && upload.mbps == 25 && upload.bytes == 3125000 && upload.retransmits == 1);
+    assert(!download.error && download.mbps == 20 && download.intervals.size() == 1 && !download.retransmits);
+    std::thread cancel([&] {
+        Sleep(700);
+        stop = true;
+    });
+    const auto stopped = benchmark(argv[1], L"127.0.0.1", 5201, 30, false, stop);
+    cancel.join();
+    assert(stopped.error == ERROR_CANCELLED);
+    std::puts("Windows loopback ICMP v4/v6, trace, TCP, IP Helper, DNS validation, CSV and benchmark process fixture passed.");
+}

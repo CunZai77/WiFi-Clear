@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WiFi 明白 Windows 版界面</title>
+<style>
+@font-face{font-family:"Geist";font-weight:300 800;src:url(../app/fonts/geist-latin.woff2) format("woff2")}
+:root{--bg:#f3f7f4;--surface:#fff;--soft:#eaf3ec;--ink:#141c17;--muted:#5a6a61;--line:rgba(20,28,23,.1);--accent:#2f8034;--accent-soft:#e2f3e0;--accent-text:#276d2c;--chip:#141c17;--chip-ink:#fff;
+ font-family:"Geist",system-ui,"Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c100e;--surface:#161b18;--soft:#1e2521;--ink:#eef3ef;--muted:#84918a;--line:rgba(255,255,255,.1);--accent:#49b866;--accent-soft:#1a2c1f;--accent-text:#74d28d;--chip:#eef3ef;--chip-ink:#0c100e;color-scheme:dark}}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg) linear-gradient(180deg,#d8f0d6 0,var(--bg) 260px) no-repeat;color:var(--ink);font-size:14px;line-height:1.5;min-height:100vh}
+@media (prefers-color-scheme:dark){body{background:var(--bg) linear-gradient(180deg,#15281b 0,var(--bg) 260px) no-repeat}}
+header{padding:28px 24px 8px;max-width:1600px;margin:0 auto}
+h1{font-size:26px;font-weight:700;letter-spacing:-.01em}
+header p{color:var(--muted);margin-top:4px}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.links a{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:10px;background:var(--surface);color:var(--ink);text-decoration:none;font-weight:600;border:1px solid var(--line)}
+.links a.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar-in{max-width:1600px;margin:0 auto;padding:10px 24px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.group{display:flex;gap:4px;padding:3px;background:var(--soft);border-radius:12px;flex-wrap:wrap}
+.group button{min-height:32px;padding:0 12px;border:0;border-radius:9px;background:none;color:var(--muted);font:inherit;font-size:13px;cursor:pointer}
+.group button.on{background:var(--chip);color:var(--chip-ink);font-weight:600}
+.count{color:var(--muted);font-size:13px;margin-left:auto}
+main{max-width:1600px;margin:0 auto;padding:18px 24px 48px}
+section+section{margin-top:28px}
+h2{font-size:17px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.grid.narrow{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+figure{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+figure a.img{display:block;background:var(--soft);aspect-ratio:var(--ar,16/10);overflow:hidden}
+figure img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+figcaption{padding:9px 12px 11px;display:flex;flex-direction:column;gap:2px}
+figcaption b{font-size:13px;font-weight:600}
+figcaption span{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+figcaption a{font-size:12px;color:var(--accent-text);font-weight:600;text-decoration:none;margin-top:2px}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+dialog{border:0;padding:0;background:transparent;max-width:96vw;max-height:96vh}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+dialog img{max-width:96vw;max-height:90vh;display:block;border-radius:8px}
+dialog p{color:#fff;text-align:center;margin-top:8px;font-size:13px}
+@media (max-width:600px){header,main,.bar-in{padding-left:16px;padding-right:16px}.count{margin-left:0}}
+</style>
+</head>
+<body>
+<header>
+ <h1>WiFi 明白 · Windows 版界面</h1>
+ <p>安卓「数据看板」设计的桌面适配。所有网络名、MAC 和主机名均为合成数据。截图用无头 Chromium 拍摄，时钟固定在 2026-12-01 09:41。</p>
+ <div class="links">
+  <a class="primary" href="../app/preview.html?lang=zh-CN">打开交互预览</a>
+  <a href="../app/preview.html?lang=zh-CN&amp;page=networks">附近网络</a>
+  <a href="../app/preview.html?lang=zh-CN&amp;page=channels&amp;band=5">信道</a>
+  <a href="../app/preview.html?lang=zh-CN&amp;page=professional">工具箱</a>
+  <a href="../app/preview.html?lang=zh-CN&amp;state=noadapter">无网卡状态</a>
+  <a href="../app/preview.html?lang=en">English</a>
+ </div>
+</header>
+<div class="bar"><div class="bar-in">
+ <div class="group" id="g-group"></div>
+ <div class="group" id="g-size"></div>
+ <div class="group" id="g-theme"></div>
+ <span class="count" id="count"></span>
+</div></div>
+<main id="main"><div class="empty">正在读取截图清单…（需要用 HTTP 打开本页，例如 python3 -m http.server -d windows/ui）</div></main>
+<dialog id="big"><img alt=""><p></p></dialog>
+<script>
+(function(){
+ var GROUPS=[['page','页面'],['state','状态'],['english','English'],['dpi','高 DPI'],['full','整页']];
+ var STATE={loading:'加载中',noadapter:'没有无线网卡',radiooff:'WLAN 已关闭',denied:'位置权限被拒',disconnected:'未连接',cached:'缓存的扫描结果',empty:'空列表',error:'读取出错'};
+ var sel={group:'page',size:'1280x800',theme:'light'},data=null;
+ function btns(id,items,key){var el=document.getElementById(id);el.innerHTML='';items.forEach(function(it){var b=document.createElement('button');b.textContent=it[1];b.className=sel[key]===it[0]?'on':'';b.onclick=function(){sel[key]=it[0];render();};el.appendChild(b);});}
+ function render(){
+  btns('g-group',GROUPS,'group');
+  var g=sel.group,sizes=g==='dpi'?[]:g==='english'||g==='full'?[['1280x800','1280×800'],['480x860','480×860']]:data.sizes.map(function(s){return [s[0],s[0].replace('x','×')];});
+  if(sizes.length&&!sizes.some(function(s){return s[0]===sel.size;}))sel.size=sizes[0][0];
+  btns('g-size',sizes,'size');
+  btns('g-theme',g==='page'||g==='state'?[['light','浅色'],['dark','深色']]:[],'theme');
+  var list=data.views.filter(function(v){return v.group===g&&(g==='dpi'||v.size===sel.size)&&(g!=='page'&&g!=='state'||v.theme===sel.theme);});
+  document.getElementById('count').textContent=list.length+' 张';
+  var main=document.getElementById('main');main.innerHTML='';
+  var sections=g==='state'?Object.keys(STATE).map(function(s){return [STATE[s],list.filter(function(v){return v.state===s;})];}):g==='dpi'?[['150%',list.filter(function(v){return v.dpr===1.5;})],['200%',list.filter(function(v){return v.dpr===2;})]]:[['',list]];
+  sections.forEach(function(sec){
+   if(!sec[1].length)return;var s=document.createElement('section');
+   if(sec[0]){var h=document.createElement('h2');h.textContent=sec[0];s.appendChild(h);}
+   var grid=document.createElement('div');var w=+((sec[1][0].size||'1280x800').split('x')[0]);grid.className='grid'+(w<=720?' narrow':'');
+   var parts=(sec[1][0].size||'1280x800').split('x');grid.style.setProperty('--ar',g==='full'?'3/4':parts[0]+'/'+parts[1]);
+   sec[1].forEach(function(v){
+    var f=document.createElement('figure'),src='shots/'+v.file,live='../app/preview.html?'+v.q;
+    f.innerHTML='<a class="img" href="'+src+'"><img loading="lazy" alt=""></a><figcaption><b></b><span></span><a target="_blank" rel="noopener">交互预览 ↗</a></figcaption>';
+    f.querySelector('img').src=src;f.querySelector('b').textContent=v.title;f.querySelector('span').textContent=v.file;f.querySelector('figcaption a').href=live;
+    f.querySelector('a.img').onclick=function(e){e.preventDefault();var d=document.getElementById('big');d.querySelector('img').src=src;d.querySelector('p').textContent=v.title+' · '+v.file;d.showModal();};
+    grid.appendChild(f);
+   });
+   s.appendChild(grid);main.appendChild(s);
+  });
+ }
+ document.getElementById('big').onclick=function(){this.close();};
+ fetch('shots.json').then(function(r){return r.json();}).then(function(j){data=j;render();}).catch(function(){});
+})();
+</script>
+</body>
+</html>

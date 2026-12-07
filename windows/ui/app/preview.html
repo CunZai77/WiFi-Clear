@@ -1,0 +1,39 @@
+<!doctype html>
+<html class="platform-windows">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#D8F0D6" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15281B" media="(prefers-color-scheme: dark)"><meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+<title data-i18n="app.title"></title>
+<script src="windows/i18n-windows.js?v=1"></script><script src="windows/mock-bridge.js?v=1"></script><script src="compat.js?v=1.2.0"></script>
+<script src="i18n.js?v=1.2.0"></script>
+<script src="appearance.js?v=1.2.0"></script>
+<link rel="stylesheet" href="style.css?v=1.2.0"><link rel="stylesheet" href="windows/desktop.css?v=1"><script src="core.js?v=1.6.0-final" defer></script><script src="advanced.js?v=1.6.0-final" defer></script><script src="vendors.js?v=1.2.0" defer></script><script src="details.js?v=1.6.0-final" defer></script><script src="selection.js?v=1.6.0-final" defer></script><script src="roaming.js?v=1.6.0-final" defer></script><script src="roaming-view.js?v=1.6.0-final" defer></script><script src="professional.js?v=1.6.0-final" defer></script><script src="professional-ui.js?v=1.6.0-final" defer></script><script src="survey.js?v=1.6.0" defer></script><script src="video-tools.js?v=1.6.0" defer></script><script src="fieldwork.js?v=1.6.0" defer></script><script src="fieldwork-ui.js?v=1.6.0" defer></script><script src="suite.js?v=1.6.0" defer></script><script src="suite-ui.js?v=1.6.0" defer></script><script src="reports.js?v=1.6.0" defer></script><script src="tool-history.js?v=1.2.0" defer></script><script src="ui-controls.js?v=1.2.0" defer></script><script src="windows/diagnostics.js?v=1" defer></script><script src="windows/desktop.js?v=1" defer></script><script src="app.js?v=1.2.0" defer></script>
+</head>
+<body>
+<!-- Liquid glass: a displacement map that bends the edges of the tab bar (style.css, Chromium only). -->
+<svg class="glass-filter" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="lg" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feImage href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27346%27%20height%3D%2766%27%20viewBox%3D%270%200%20346%2066%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27x%27%20x1%3D%270%27%20x2%3D%271%27%20y1%3D%270%27%20y2%3D%270%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27rgb%280%2C0%2C0%29%27/%3E%3Cstop%20offset%3D%27.085%27%20stop-color%3D%27rgb%28128%2C0%2C0%29%27/%3E%3Cstop%20offset%3D%27.915%27%20stop-color%3D%27rgb%28128%2C0%2C0%29%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27rgb%28255%2C0%2C0%29%27/%3E%3C/linearGradient%3E%3ClinearGradient%20id%3D%27y%27%20x1%3D%270%27%20x2%3D%270%27%20y1%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27rgb%280%2C0%2C0%29%27/%3E%3Cstop%20offset%3D%27.4%27%20stop-color%3D%27rgb%280%2C0%2C128%29%27/%3E%3Cstop%20offset%3D%27.6%27%20stop-color%3D%27rgb%280%2C0%2C128%29%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27rgb%280%2C0%2C255%29%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%27346%27%20height%3D%2766%27%20fill%3D%27url%28%23x%29%27/%3E%3Crect%20width%3D%27346%27%20height%3D%2766%27%20fill%3D%27url%28%23y%29%27%20style%3D%27mix-blend-mode%3Ascreen%27/%3E%3C/svg%3E" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="map"/><feDisplacementMap in="SourceGraphic" in2="map" scale="-36" xChannelSelector="R" yChannelSelector="B"/></filter></svg>
+<div class="app-shell">
+ <aside class="sidebar">
+  <a href="#overview" data-page="overview" class="brand"><span class="brand-icon" data-icon="wifi"></span><span><bdi data-i18n="app.name"></bdi><small data-i18n="app.tagline"></small></span></a>
+  <div class="nav-label" data-i18n="nav.myWifi"></div>
+  <nav data-i18n-aria="nav.main"><span class="glass-wrap" aria-hidden="true"><span class="glass"></span></span>
+   <button data-page="overview" class="active"><span data-icon="grid"></span><span data-i18n="nav.tab.overview"></span></button>
+   <button data-page="channels"><span data-icon="chart"></span><span data-i18n="nav.tab.channels"></span></button>
+   <button data-page="networks"><span data-icon="radar"></span><span data-i18n="nav.tab.networks"></span></button>
+   <button data-page="roaming" class="nav-secondary"><span data-icon="roam"></span><span data-i18n="nav.roaming"></span></button>
+   <button data-page="professional"><span data-icon="shield"></span><span data-i18n="nav.tab.tools"></span></button>
+  </nav>
+  <div class="sidebar-bottom"><div class="local-note"><span data-icon="shield"></span><div><bdi data-i18n="sidebar.localOnly"></bdi><small data-i18n="sidebar.localNote"></small></div></div><button class="settings-link" data-action="settings"><span data-icon="settings"></span><span data-i18n="settings.title"></span><span>↗</span></button><div class="version"><bdi data-i18n="app.name"></bdi> <span>v1.2.0</span></div></div>
+ </aside>
+ <main>
+  <header class="topbar"><button class="icon-button topbar-back" data-action="tool-back" data-i18n-aria="nav.backToToolbox"><span data-icon="back"></span></button><div class="breadcrumb"><span class="crumb-root"><bdi data-i18n="app.name"></bdi> <span class="crumb-sep">/</span> </span><b id="crumb" data-i18n="nav.overview"></b></div><div class="top-actions"><span class="mode-badge" id="mode-badge" data-i18n="badge.connecting"></span><button class="icon-button tool-history-button" data-pro-action="tool-history" data-i18n-aria="topbar.history"><span data-icon="history"></span></button><button class="scan-button" id="scan-button" data-action="scan"><span data-icon="refresh"></span><span id="scan-label" data-i18n="scan.refresh"></span></button><button class="icon-button" data-action="share" data-i18n-aria="export.reportTitle"><span data-icon="share"></span></button><button class="icon-button mobile-settings" data-action="settings" data-i18n-aria="settings.title"><span data-icon="settings"></span></button></div></header>
+  <section class="page-heading"><div><h1 id="page-title" data-i18n="nav.overview"></h1><p id="page-subtitle" data-i18n="page.overviewSubtitle"></p></div></section>
+  <div id="status-banner" role="status"></div>
+  <div id="content"></div>
+  <footer class="page-footer"><span><i class="dot"></i> <span id="update-time" data-i18n="footer.waiting"></span></span></footer>
+ </main>
+</div>
+<dialog id="sheet" tabindex="-1"><div class="sheet-top"><button class="icon-button" data-action="close" data-i18n-aria="sheet.close">✕</button></div><div id="sheet-body"></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+</body></html>

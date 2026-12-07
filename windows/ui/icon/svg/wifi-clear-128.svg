@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 108 108">
+<defs>
+<clipPath id="r"><rect width="108" height="108" rx="23"/></clipPath>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#768D21"/><stop offset="1" stop-color="#465904"/></linearGradient>
+<radialGradient id="hl" cx=".28" cy=".08" r=".9"><stop offset="0" stop-color="#FFFCF0" stop-opacity=".2"/><stop offset=".6" stop-color="#FFFCF0" stop-opacity="0"/></radialGradient>
+</defs>
+<g clip-path="url(#r)">
+<rect width="108" height="108" fill="url(#bg)"/>
+<rect width="108" height="108" fill="url(#hl)"/>
+<g fill="none" stroke-linecap="round" stroke-width="8.5">
+<g stroke="#2B3606" stroke-opacity=".42" transform="translate(0 2.2)">
+<path d="M26.01 41.05A44 44 0 0 1 81.99 41.05"/><path d="M35.95 51.04A30 30 0 0 1 72.05 51.04"/><path d="M46 61.14A16 16 0 0 1 62 61.14"/>
+</g>
+<path d="M26.01 41.05A44 44 0 0 1 81.99 41.05" stroke="#A9B863"/>
+<path d="M35.95 51.04A30 30 0 0 1 72.05 51.04" stroke="#DDE2B2"/>
+<path d="M46 61.14A16 16 0 0 1 62 61.14" stroke="#FFFCF0"/>
+</g>
+<circle cx="54" cy="77.2" r="6.5" fill="#2B3606" fill-opacity=".42"/>
+<circle cx="54" cy="75" r="6.5" fill="#FFFCF0"/>
+</g>
+</svg>
