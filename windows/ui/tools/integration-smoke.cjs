@@ -72,6 +72,19 @@ async function smoke(browser,base){
  await page.evaluate(()=>Android.runProfessional(JSON.stringify({kind:'sitecheck',target:'192.0.2.1',count:5,timeout:800,lanServer:'ignored'})));
  assert.deepEqual(JSON.parse((await page.evaluate(()=>testHost.records.at(-1))).a[0]),
   {kind:'sitecheck',target:'192.0.2.1',count:5,timeout:800});
+ await page.locator('[data-pro-tool="survey"]').first().click();
+ await page.locator('[data-field-input="project"]').fill('Preview fieldwork');
+ await page.locator('[data-field-action="new-project"]').click();
+ await page.locator('[data-field-input="plan"]').fill('Fixture floor plan');
+ const [chooser]=await Promise.all([page.waitForEvent('filechooser'),page.locator('[data-field-action="import-plan"]').click()]);
+ await chooser.setFiles({name:'sample-plan.png',mimeType:'image/png',
+  buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=','base64')});
+ await page.locator('[data-field-map] img').waitFor();
+ await page.locator('[data-field-action="start-check"]').click();
+ const site=JSON.parse((await page.evaluate(()=>testHost.records.at(-1))).a[0]);
+ assert.equal(site.kind,'sitecheck');
+ assert.equal(site.target,'192.0.2.1');
+ assert(!('lanServer' in site));
  await page.close();
  const ordinary=await browser.newPage();
  ordinary.on('pageerror',error=>errors.push(error.message));
