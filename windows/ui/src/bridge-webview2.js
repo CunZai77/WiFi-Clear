@@ -43,7 +43,8 @@
     kind:'sitecheck',target:config.target,count:config.count,timeout:config.timeout,
     url:config.url,lanServer:config.lanServer,lanPort:config.lanPort,seconds:config.seconds
    });
-   if(['discovery','cameras'].includes(config.kind))raw=JSON.stringify({kind:config.kind});
+   if(['discovery','cameras'].includes(config.kind))
+    raw=JSON.stringify(config.services===true?{kind:config.kind,services:true}:{kind:config.kind});
   }catch(e){}
   explicit('runProfessional',[raw],'onProFailed');
  };
@@ -116,6 +117,8 @@
    return;
   }
   if(['onNativeData','onNativeError','onProEvent','onProFailed','onSuiteEvent','onSuiteFailed','onMacResult','onRoamEvent','onRoamStartFailed','appBack'].indexOf(msg.event)<0)return;
+  if((msg.event==='onProEvent'||msg.event==='onSuiteEvent')&&msg.data?.redirectRefused)
+   msg.data.detail=WifiI18n.t('win.https.redirect');
   var diagnostics=window.WifiWindowsDiagnostics;
   if(diagnostics&&((msg.event==='onProEvent'&&diagnostics.event(msg.data))||
     (msg.event==='onProFailed'&&diagnostics.failed(msg.data))))return;

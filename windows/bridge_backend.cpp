@@ -3,6 +3,7 @@
 
 #include "../libs/iperf/src/cjson.h"
 #include <iphlpapi.h>
+#include <winhttp.h>
 #include <chrono>
 #include <cwctype>
 #include <deque>
@@ -261,6 +262,7 @@ DWORD web_stage(const Request& request, const char* stage, std::size_t limit, co
     put(data.get(), "source", address ? "ipify" : request.url.substr(0, request.url.find_first_of("/?", 8)));
     num(data.get(), "code", result.status);
     if (result.error) num(data.get(), "nativeCode", result.error);
+    if (result.error == ERROR_WINHTTP_REDIRECT_FAILED) yes(data.get(), "redirectRefused", true);
     if (address && !result.error) put(data.get(), "ip", result.address);
     else if (!result.error || partial) {
         num(data.get(), "ms", result.seconds * 1000);
@@ -468,6 +470,24 @@ DWORD run(const Request& request, const std::wstring& executable, const std::ato
             row(entries.get(), std::move(entry));
         }
         add(data.get(), "neighbors", std::move(entries));
+        if (request.browse && !stop) {
+            if (!code) emit(std::move(data));
+            data = object();
+            const auto services = browse_local_services(stop);
+            auto advertised = array();
+            for (const auto& service : services.rows) {
+                auto item = object();
+                put(item.get(), "label", service.label);
+                put(item.get(), "address", service.address);
+                put(item.get(), "protocol", service.protocol);
+                row(advertised.get(), std::move(item));
+            }
+            num(data.get(), "interfaceIndex", services.interface_index);
+            num(data.get(), "mdnsCode", services.mdns_error);
+            num(data.get(), "ssdpCode", services.ssdp_error);
+            add(data.get(), "services", std::move(advertised));
+            if (!code && services.mdns_error && services.ssdp_error) code = services.mdns_error;
+        }
     }
     put(data.get(), "status", code ? "error" : "ok");
     num(data.get(), "code", code);

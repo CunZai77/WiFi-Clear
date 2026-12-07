@@ -158,7 +158,7 @@ def prepare_webview(args, source, work):
         f"constexpr bool fixture_build = {str(args.webview_fixture).lower()};\n"
         "constexpr Asset web_assets[] = {\n" + "\n".join(rows) + "\n};\n", encoding="ascii")
     return ("-DWIFI_WEBVIEW2", "-isystem", work, source / "webview_host.cpp",
-            source / "bridge_backend.cpp", source / "bridge_protocol.cpp", source / "network_http.cpp",
+            source / "bridge_backend.cpp", source / "bridge_protocol.cpp", source / "network_http.cpp", source / "discovery.cpp",
             "-lole32", "-lshlwapi", "-luuid", "-lwinhttp")
 
 
@@ -225,7 +225,7 @@ def build(args):
                 extra = ("-lshell32", "-lgdi32") if name == "smoke" else ()
                 if name == "diagnostics_test":
                     extra = ("-DWIFI_TEST_BENCHMARK", source / "wlan.cpp", source / "diagnostics.cpp",
-                    source / "benchmark.cpp", source / "network_http.cpp", work / "cjson.o",
+                    source / "benchmark.cpp", source / "network_http.cpp", source / "discovery.cpp", work / "cjson.o",
                     "-lws2_32", "-liphlpapi", "-ldnsapi", "-lwinhttp")
                 target = "iperf3" if name == "iperf_fixture" else name
                 run(args.cxx, *common, *flags, source / f"tests/{name}.cpp", *extra,

@@ -20,6 +20,14 @@ int wmain(int argc, wchar_t** argv) {
     }
     assert(!https_policy::body_rate(1, 0.01) && !https_policy::body_rate(100000, 0));
     assert(https_policy::body_rate(1000001, 1) == 8);
+    assert(is_ssdp_root_advertisement("HTTP/1.1 200 OK\r\nsT: upnp:ROOTDEVICE\r\n\r\n"));
+    assert(!is_ssdp_root_advertisement("NOTIFY * HTTP/1.1\r\nST: upnp:rootdevice\r\n\r\n"));
+    assert(!is_ssdp_root_advertisement("HTTP/1.1 301 Moved\r\nST: upnp:rootdevice\r\n\r\n"));
+    assert(!is_ssdp_root_advertisement("HTTP/1.1 200 OK\r\nST: ssdp:all\r\n\r\n"));
+    assert(!is_ssdp_root_advertisement("HTTP/1.1 200 OK\r\n\r\nST: upnp:rootdevice\r\n"));
+    const auto cancelled_browse = browse_local_services(std::atomic_bool{true});
+    assert(cancelled_browse.rows.empty() && cancelled_browse.mdns_error == ERROR_CANCELLED &&
+           cancelled_browse.ssdp_error == ERROR_CANCELLED);
     assert(valid_target(L"127.0.0.1") && valid_target(L"::1") && valid_target(L"_service._tcp.example"));
     assert(!valid_target(L"-R") && !valid_target(L"localhost /x") && !valid_target(L"localhost\""));
     assert(query_dns(L"localhost", static_cast<DnsType>(255)).error == ERROR_INVALID_PARAMETER);
@@ -88,5 +96,5 @@ int wmain(int argc, wchar_t** argv) {
     const auto stopped = benchmark(argv[1], L"127.0.0.1", 5201, 30, false, stop);
     cancel.join();
     assert(stopped.error == ERROR_CANCELLED && stopped.failure == BenchmarkFailure::cancelled);
-    std::puts("Windows loopback, HTTPS policy, IP Helper, 10 MiB export and benchmark process fixture passed.");
+    std::puts("Windows loopback, HTTPS policy, local discovery validation, 10 MiB export and iPerf3 fixture passed.");
 }

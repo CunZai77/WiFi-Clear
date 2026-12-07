@@ -91,6 +91,20 @@ async function smoke(browser,base){
  });
  await page.getByText('Windows interface 3 · Test',{exact:true}).waitFor();
  assert.equal(await page.locator('[data-device-action]').count(),0);
+ const browse=page.getByRole('button',{name:'Browse authorized LAN services'});
+ await browse.focus();
+ await page.keyboard.press('Enter');
+ assert.deepEqual(JSON.parse((await lastMessage()).a[0]),{kind:'discovery',services:true});
+ await page.evaluate(()=>{
+  const kind='discovery',id='services';
+  testHost.emit('onProEvent',{kind,id,type:'start'});
+  testHost.emit('onProEvent',{kind,id,type:'row',neighbors:[{observed:true,ip:'192.0.2.2',interfaceIndex:3,vendor:'Test'}]});
+  testHost.emit('onProEvent',{kind,id,type:'row',services:[{label:'Example Printer (_ipp._tcp.local)',protocol:'mDNS',address:''},
+   {label:'UPnP root device',protocol:'SSDP',address:'192.0.2.3'}],interfaceIndex:3,mdnsCode:0,ssdpCode:0});
+  testHost.emit('onProEvent',{kind,id,type:'done',reason:'Completed'});
+ });
+ await page.getByText('Example Printer (_ipp._tcp.local)',{exact:true}).waitFor();
+ await page.getByText('UPnP root device · 192.0.2.3',{exact:true}).waitFor();
  await page.screenshot({path:path.join(output,'live-neighbor-cache.png')});
  await back();
  await openTool('ports');
@@ -124,12 +138,15 @@ async function smoke(browser,base){
  await back();
  await openTool('speedtest');
  assert.equal(await page.locator('[data-suite-input="speedMode"]').inputValue(),'https');
+ assert.equal(await page.locator('[data-suite-input="download"]').inputValue(),'https://speed.cloudflare.com/__down?bytes=8388608');
  await page.locator('[data-suite-input="download"]').fill('https://example.test/test.bin');
  await suiteRun();
- assert.deepEqual(JSON.parse((await lastMessage()).a[0]),{kind:'download',url:'https://example.test/test.bin',mb:16});
+ assert.deepEqual(JSON.parse((await lastMessage()).a[0]),{kind:'download',url:'https://example.test/test.bin',mb:8});
  await suiteDone('download',[{stage:'down',status:'partial',mbps:25,bytes:1048576,code:206,nativeCode:12002}]);
  await page.getByText('25 Mbps',{exact:true}).waitFor();
  await page.getByText(/Partial download/).waitFor();
+ await suiteDone('download',[{stage:'down',status:'error',code:308,nativeCode:12156,redirectRefused:true}]);
+ await page.getByText(/Enter the final HTTPS URL directly/).waitFor();
  await back();
  await page.locator('.sidebar [data-page="roaming"]').click();
  await page.locator('[data-action="roam-start"]').click();

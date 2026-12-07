@@ -9,9 +9,9 @@ The desktop UI reuses the Android dashboards, calculators, local tool history, s
 | Network health | Gateway Ping and optional DNS and HTTPS probes. LAN throughput runs in Speed Test or acceptance. |
 | Speed Test | Manual HTTPS download with a user-defined read limit, or a single TCP iPerf3 stream to a private LAN address via the verified MSYS2 client. |
 | Public IP | An explicit action sends an HTTPS request to ipify. |
-| Device finder and camera clues | Reachable unicast entries from the Windows neighbor cache on active physical Wi-Fi or Ethernet interfaces. Vendor registration is a clue that requires confirmation. |
+| Device finder and camera clues | Reachable unicast entries from the Windows neighbor cache. The explicit active browse reads supported mDNS and SSDP service advertisements on one physical interface. Vendor registration and advertisements are clues that require confirmation. |
 | TCP connection check | One explicitly entered host and up to eight distinct, explicitly entered ports. |
-| SSH and Telnet | The Windows optional client handles the entered host in a separate interactive console. |
+| SSH and Telnet | The Windows optional client handles the entered host in a separate interactive console. In-window terminal rendering remains unavailable. |
 | Roaming | Samples the Windows Wi-Fi adapter, records BSSID transitions and runs ICMP against the selected IPv4 destination. |
 | Site survey and acceptance | Local floor plans and manually placed points. Acceptance records RSSI, Ping and optional HTTPS or LAN throughput. |
 | Reports | Local history and UTF-8 exports through a Windows Save dialog, up to 10 MiB per file. |

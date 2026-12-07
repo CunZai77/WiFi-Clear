@@ -79,6 +79,18 @@ struct Neighbors {
 };
 Neighbors read_neighbors();
 
+struct LocalService {
+    std::wstring label, address;
+    const char* protocol;
+};
+struct ServiceBrowse {
+    unsigned interface_index{};
+    DWORD mdns_error{}, ssdp_error{};
+    std::vector<LocalService> rows;
+};
+ServiceBrowse browse_local_services(const std::atomic_bool& stop);
+bool is_ssdp_root_advertisement(std::string_view message);
+
 struct HttpsResult {
     DWORD error{}, status{};
     std::size_t bytes{};

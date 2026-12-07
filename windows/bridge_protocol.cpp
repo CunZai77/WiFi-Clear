@@ -148,7 +148,7 @@ std::optional<Request> job(const cJSON* argument, bool suite) {
     const Json config(cJSON_ParseWithOpts(input->c_str(), nullptr, true), cJSON_Delete);
     if (!keys(config.get(), {"kind", "target", "timeout", "count", "interval", "size", "port", "ports", "dnsType", "hops",
                               "mode", "direction", "seconds", "streams", "ipProvider", "user", "fingerprint", "password",
-                              "dns", "url", "mb", "lanServer", "lanPort"})) return {};
+                              "dns", "url", "mb", "lanServer", "lanPort", "services"})) return {};
     const auto kind = string(field(config.get(), "kind"), 20);
     if (!kind) return {};
     Request request{};
@@ -260,6 +260,10 @@ std::optional<Request> job(const cJSON* argument, bool suite) {
         request.url = "https://api64.ipify.org/";
         request.text = "api64.ipify.org";
         request.count = 1;
+    } else if (request.op == Op::neighbors && in(*kind, {"discovery", "cameras"})) {
+        const auto* services = field(config.get(), "services");
+        if (!valid_fields({"services"}) || (services && !cJSON_IsBool(services))) return {};
+        request.browse = cJSON_IsTrue(services);
     } else if (!valid_fields({})) return {};
     return request;
 }

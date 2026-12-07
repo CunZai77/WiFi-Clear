@@ -29,6 +29,7 @@ struct Request {
     std::vector<unsigned> ports;
     unsigned port{}, timeout{900}, count{}, interval{1000}, duration{10}, payload{32};
     bool suite{};
+    bool browse{};
 };
 
 struct Decoded {

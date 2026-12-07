@@ -53,6 +53,13 @@ int main() {
     assert(decode(R"({"m":"startSuite","a":["{\"kind\":\"ipquery\",\"target\":\"\"}"]})").request->text == "api64.ipify.org");
     assert(!decode(R"({"m":"startSuite","a":["{\"kind\":\"ipquery\",\"target\":\"example.test\"}"]})").request);
     assert(decode(R"({"m":"runProfessional","a":["{\"kind\":\"cameras\"}"]})").request->op == Op::neighbors);
+    const auto passive = decode(R"({"m":"runProfessional","a":["{\"kind\":\"discovery\"}"]})");
+    assert(passive.request && !passive.request->browse);
+    const auto browse = decode(R"({"m":"runProfessional","a":["{\"kind\":\"cameras\",\"services\":true}"]})");
+    assert(browse.request && browse.request->browse);
+    assert(!decode(R"({"m":"runProfessional","a":["{\"kind\":\"discovery\",\"services\":\"true\"}"]})").request);
+    assert(!decode(R"({"m":"runProfessional","a":["{\"kind\":\"neighbors\",\"services\":true}"]})").request);
+    assert(!decode(R"({"m":"runProfessional","a":["{\"kind\":\"cameras\",\"services\":true,\"serviceName\":\"custom.local\"}"]})").request);
     assert(decode(R"({"m":"startRoaming","a":["192.168.1.1",1000]})").request->op == Op::roam);
     assert(!decode(R"({"m":"startRoaming","a":["192.168.1.255",1000]})").request);
     assert(!decode(R"({"m":"startRoaming","a":["router.local",1000]})").request);
