@@ -50,7 +50,7 @@ void click(HWND app, int id) {
                  reinterpret_cast<LPARAM>(GetDlgItem(app, id)));
 }
 
-bool check(HWND app) {
+bool check(HWND app, const wchar_t* resolver_input) {
     const HWND refresh = GetDlgItem(app, 101);
     const HWND rescan = GetDlgItem(app, 102);
     if (!wait_until([&] { return IsWindowEnabled(refresh); })) return false;
@@ -71,7 +71,7 @@ bool check(HWND app) {
     const HWND dns = GetDlgItem(app, 110);
     const HWND subnet = GetDlgItem(app, 111);
     if (!IsWindowVisible(dns) || !IsWindowVisible(subnet)) return false;
-    set_text(GetDlgItem(app, 114), L"localhost");
+    set_text(GetDlgItem(app, 114), resolver_input);
     click(app, 110);
     if (!wait_until([&] { return IsWindowEnabled(dns); })) return false;
     const auto dns_result = text(GetDlgItem(app, 116));
@@ -100,8 +100,8 @@ bool check(HWND app) {
 }  // namespace
 
 int wmain(int argc, wchar_t** argv) {
-    if (argc != 2) {
-        std::fputs("Usage: smoke.exe path-to-WiFi-Clear.exe\n", stderr);
+    if (argc < 2 || argc > 3) {
+        std::fputs("Usage: smoke.exe path-to-WiFi-Clear.exe [localhost|127.0.0.1]\n", stderr);
         return 2;
     }
     SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX | SEM_NOOPENFILEERRORBOX);
@@ -137,7 +137,7 @@ int wmain(int argc, wchar_t** argv) {
                WaitForSingleObject(process.hProcess, 0) == WAIT_OBJECT_0;
     });
     const bool appeared = target.window && IsWindowVisible(target.window);
-    const bool passed = appeared && check(target.window);
+    const bool passed = appeared && check(target.window, argc == 3 ? argv[2] : L"localhost");
     if (appeared) SendMessageW(target.window, WM_CLOSE, 0, 0);
     if (WaitForSingleObject(process.hProcess, 4000) != WAIT_OBJECT_0) TerminateProcess(process.hProcess, 1);
     DWORD exit_code = 1;
@@ -147,6 +147,6 @@ int wmain(int argc, wchar_t** argv) {
         std::fprintf(stderr, "GUI smoke test failed. Window appeared: %d. Process exit code: 0x%08lx.\n", appeared, exit_code);
         return 1;
     }
-    std::wprintf(L"GUI startup, refresh/rescan, Nearby and Channels navigation, localhost lookup, subnet calculation and input validation passed.\n");
+    std::wprintf(L"GUI startup, refresh/rescan, Nearby and Channels navigation, resolver lookup, subnet calculation and input validation passed.\n");
     return 0;
 }
