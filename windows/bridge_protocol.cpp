@@ -5,6 +5,7 @@
 #include <initializer_list>
 #include <memory>
 #include <set>
+#include <charconv>
 
 namespace wifi::bridge {
 namespace {
@@ -63,6 +64,51 @@ bool lan_target(std::string_view value) {
         (octets[0] == 192 && octets[1] == 168) || (octets[0] == 169 && octets[1] == 254);
 }
 
+bool roam_target(std::string_view value) {
+    unsigned address[4]{};
+    for (auto& part : address) {
+        const auto token = value.substr(0, value.find('.'));
+        const auto end = token.data() + token.size();
+        const auto parsed = std::from_chars(token.data(), end, part);
+        if (parsed.ec != std::errc{} || parsed.ptr != end || part > 255 ||
+            (token.size() > 1 && token.front() == '0')) return false;
+        if (&part == &address[3]) {
+            if (token.size() != value.size()) return false;
+        } else {
+            if (token.size() == value.size()) return false;
+            value.remove_prefix(token.size() + 1);
+        }
+    }
+    return address[0] && address[0] != 127 && address[0] < 224 && address[3] != 255;
+}
+
+bool https_url(std::string_view url) {
+    if (url.substr(0, 8) != "https://" || url.find_first_of("\\#") != url.npos) return false;
+    for (const auto ch : url)
+        if (ch <= 0x20 || static_cast<unsigned char>(ch) >= 0x7f) return false;
+    const auto rest = url.substr(8);
+    const auto authority = rest.substr(0, rest.find_first_of("/?"));
+    return !authority.empty() && authority.find_first_of("@%") == authority.npos;
+}
+
+bool explicit_ports(std::string_view value, std::vector<unsigned>& ports) {
+    while (!value.empty() && ports.size() < 8) {
+        const auto comma = value.find(',');
+        auto token = value.substr(0, comma);
+        while (!token.empty() && token.front() == ' ') token.remove_prefix(1);
+        while (!token.empty() && token.back() == ' ') token.remove_suffix(1);
+        unsigned port{};
+        const auto end = token.data() + token.size();
+        const auto parsed = std::from_chars(token.data(), end, port);
+        if (parsed.ec != std::errc{} || parsed.ptr != end || !port || port > 65535) return false;
+        for (const auto existing : ports) if (existing == port) return false;
+        ports.push_back(port);
+        if (comma == value.npos) return true;
+        value.remove_prefix(comma + 1);
+    }
+    return false;
+}
+
 bool request_char_ok(std::string_view json) {
     if (json.empty() || json.size() > message_limit || json.find('\0') != json.npos) return false;
     // cJSON stores decoded strings as C strings. Reject escaped NUL before parsing
@@ -72,12 +118,37 @@ bool request_char_ok(std::string_view json) {
     return true;
 }
 
+std::optional<std::string> export_chunk(std::string_view text) {
+    constexpr std::string_view alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    if (text.empty() || text.size() % 4 || text.size() > export_chunk_limit / 3 * 4) return {};
+    std::string bytes;
+    bytes.reserve(text.size() / 4 * 3);
+    for (std::size_t i = 0; i < text.size(); i += 4) {
+        const auto a = alphabet.find(text[i]), b = alphabet.find(text[i + 1]);
+        const auto c = alphabet.find(text[i + 2]), d = alphabet.find(text[i + 3]);
+        if (a == alphabet.npos || b == alphabet.npos) return {};
+        bytes.push_back(static_cast<char>((a << 2) | (b >> 4)));
+        if (c == alphabet.npos) {
+            if (i + 4 != text.size() || text[i + 2] != '=' || text[i + 3] != '=' || (b & 15)) return {};
+            break;
+        }
+        bytes.push_back(static_cast<char>((b << 4) | (c >> 2)));
+        if (d == alphabet.npos) {
+            if (i + 4 != text.size() || text[i + 3] != '=' || (c & 3)) return {};
+            break;
+        }
+        bytes.push_back(static_cast<char>((c << 6) | d));
+    }
+    return bytes;
+}
+
 std::optional<Request> job(const cJSON* argument, bool suite) {
     const auto input = string(argument, 4096);
     if (!input || !request_char_ok(*input)) return {};
     const Json config(cJSON_ParseWithOpts(input->c_str(), nullptr, true), cJSON_Delete);
     if (!keys(config.get(), {"kind", "target", "timeout", "count", "interval", "size", "port", "ports", "dnsType", "hops",
-                              "mode", "direction", "seconds", "streams", "ipProvider", "user", "fingerprint", "password"})) return {};
+                              "mode", "direction", "seconds", "streams", "ipProvider", "user", "fingerprint", "password",
+                              "dns", "url", "mb", "lanServer", "lanPort"})) return {};
     const auto kind = string(field(config.get(), "kind"), 20);
     if (!kind) return {};
     Request request{};
@@ -89,8 +160,11 @@ std::optional<Request> job(const cJSON* argument, bool suite) {
     else if (*kind == "dns") request.op = Op::dns;
     else if (*kind == "ipconfig") request.op = Op::ip;
     else if (*kind == "route") request.op = Op::route;
-    else if (*kind == "neighbors") request.op = Op::neighbors;
-    else if (*kind == "speed" || *kind == "speedtest") request.op = Op::benchmark;
+    else if (*kind == "neighbors" || (!suite && in(*kind, {"discovery", "cameras"}))) request.op = Op::neighbors;
+    else if (*kind == "speed" && suite) request.op = Op::benchmark;
+    else if (in(*kind, {"speedtest", "download"})) request.op = Op::download;
+    else if (*kind == "health" && suite) request.op = Op::health;
+    else if (*kind == "ipquery" && suite) request.op = Op::public_ip;
     else return {};
     const auto valid_fields = [&](std::initializer_list<std::string_view> job_fields) {
         for (const auto* member = config->child; member; member = member->next) {
@@ -106,16 +180,29 @@ std::optional<Request> job(const cJSON* argument, bool suite) {
         }
         return true;
     };
-    if (request.op != Op::ip && request.op != Op::neighbors) {
+    if (!in(*kind, {"ipconfig", "neighbors", "discovery", "cameras", "ipquery", "speedtest", "download"})) {
         const auto host = string(field(config.get(), "target"), 253);
         if (!host || !target(*host)) return {};
         request.text = *host;
     }
     if (*kind == "sitecheck") {
         request.count = 5;
-        if (!valid_fields({"count", "timeout"}) ||
+        request.port = 5201;
+        if (!valid_fields({"count", "timeout", "url", "lanServer", "lanPort", "seconds"}) ||
             !amount(config.get(), "count", request.count, 1, 20) ||
-            !amount(config.get(), "timeout", request.timeout, 100, 5000)) return {};
+            !amount(config.get(), "timeout", request.timeout, 100, 5000) ||
+            !amount(config.get(), "lanPort", request.port, 1, 65535) ||
+            !amount(config.get(), "seconds", request.duration, 1, 30)) return {};
+        if (const auto* node = field(config.get(), "url")) {
+            const auto url = string(node, 2048);
+            if (!url || (!url->empty() && !https_url(*url))) return {};
+            request.url = *url;
+        }
+        if (const auto* node = field(config.get(), "lanServer")) {
+            const auto host = string(node, 15);
+            if (!host || (!host->empty() && !lan_target(*host))) return {};
+            request.server = *host;
+        }
     } else if (request.op == Op::ping) {
         if (!valid_fields({"count", "interval", "size", "timeout"}) ||
             !amount(config.get(), "count", request.count, 0, 10000) ||
@@ -131,11 +218,11 @@ std::optional<Request> job(const cJSON* argument, bool suite) {
             !amount(config.get(), "port", request.port, 1, 65535) ||
             !amount(config.get(), "timeout", request.timeout, 100, 5000)) return {};
         if (const auto* ports = field(config.get(), "ports")) {
-            const auto value = string(ports, 5);
-            if (!value || value->empty() || value->find_first_not_of("0123456789") != value->npos) return {};
-            request.port = static_cast<unsigned>(std::stoul(*value));
-        }
-        if (!request.port || request.port > 65535) return {};
+            const auto value = string(ports, 64);
+            if (!value || !explicit_ports(*value, request.ports)) return {};
+        } else if (request.port && *kind == "tcp") request.ports.push_back(request.port);
+        else return {};
+        request.port = request.ports.front();
     } else if (request.op == Op::dns) {
         const auto type = string(field(config.get(), "dnsType"), 5);
         if (!valid_fields({"dnsType"}) || !type || !in(*type, {"A", "AAAA", "CNAME", "NS", "MX", "TXT", "PTR", "SOA", "SRV"})) return {};
@@ -151,6 +238,28 @@ std::optional<Request> job(const cJSON* argument, bool suite) {
             !amount(config.get(), "port", request.port, 1, 65535) ||
             !amount(config.get(), "seconds", request.duration, 1, 30)) return {};
         request.option = *direction;
+    } else if (request.op == Op::health) {
+        const auto dns = string(field(config.get(), "dns"), 253);
+        const auto url = string(field(config.get(), "url"), 2048);
+        if (!valid_fields({"dns", "url"}) || !dns || !url ||
+            (!dns->empty() && !target(*dns)) || (!url->empty() && !https_url(*url))) return {};
+        request.option = *dns;
+        request.url = *url;
+        request.count = 5;
+    } else if (request.op == Op::download) {
+        const auto url = string(field(config.get(), "url"), 2048);
+        request.count = 1;
+        request.payload = 16;
+        if (!valid_fields({"url", "mb"}) || !url || !https_url(*url) ||
+            !amount(config.get(), "mb", request.payload, 1, 64)) return {};
+        request.url = *url;
+        request.text = *url;
+    } else if (request.op == Op::public_ip) {
+        const auto requested = string(field(config.get(), "target"), 253);
+        if (!valid_fields({}) || !requested || !requested->empty()) return {};
+        request.url = "https://api64.ipify.org/";
+        request.text = "api64.ipify.org";
+        request.count = 1;
     } else if (!valid_fields({})) return {};
     return request;
 }
@@ -172,9 +281,50 @@ Decoded decode(std::string_view json) {
         return {n == 1 ? job(first, suite) : std::nullopt, suite ? "onSuiteFailed" : "onProFailed"};
     }
     Request request{};
+    if (*method == "startRoaming" || *method == "openTerminal") {
+        const bool terminal = *method == "openTerminal";
+        const auto failure = terminal ? "onNativeError" : "onRoamStartFailed";
+        if (n != (terminal ? 4 : 2)) return {{}, failure};
+        const auto host = string(first, 253);
+        const auto* number = first->next;
+        if (!host || !target(*host) || !cJSON_IsNumber(number)) return {{}, failure};
+        request.text = *host;
+        const auto value = number->valuedouble;
+        if (terminal) {
+            const auto kind = string(number->next, 6), user = string(number->next->next, 64);
+            if (!kind || !in(*kind, {"ssh", "telnet"}) || !user ||
+                (!user->empty() && (!target(*user) || user->find_first_of("%:") != user->npos)) ||
+                (*kind == "telnet" && !user->empty()) || !(value >= 1 && value <= 65535) || std::floor(value) != value)
+                return {{}, failure};
+            request.op = Op::terminal;
+            request.kind = *kind;
+            request.option = *user;
+            request.port = static_cast<unsigned>(value);
+        } else {
+            if (!roam_target(*host) || (value != 1000 && value != 2000 && value != 5000)) return {{}, failure};
+            request.op = Op::roam;
+            request.interval = static_cast<unsigned>(value);
+        }
+        return {request, nullptr};
+    }
+    if (*method == "exportBegin") {
+        if (n != 2 || !cJSON_IsNumber(first->next)) return {};
+        const auto format = string(first, 4);
+        const auto size = first->next->valuedouble;
+        if (!format || !(size >= 0 && size <= export_limit) || std::floor(size) != size) return {};
+        if (*format == "txt") request.op = Op::export_text;
+        else if (*format == "csv") request.op = Op::export_csv;
+        else if (*format == "json") request.op = Op::export_json;
+        else if (*format == "html") request.op = Op::export_html;
+        else return {};
+        request.count = static_cast<unsigned>(size);
+        return {request, nullptr};
+    }
     if (n == 0) {
         if (*method == "refresh") request.op = Op::refresh;
         else if (*method == "scan") request.op = Op::scan;
+        else if (*method == "exportFinish") request.op = Op::export_finish;
+        else if (*method == "stopRoaming") request.op = Op::stop_roam;
         else if (in(*method, {"stopProfessional", "stopSuite"})) {
             request.op = Op::cancel;
             request.suite = *method == "stopSuite";
@@ -193,10 +343,12 @@ Decoded decode(std::string_view json) {
     else if (*method == "applyAppearance" && in(*value, {"system", "light", "dark"})) request.op = Op::appearance;
     else if (*method == "lookupMac" && value->size() <= 32) request.op = Op::mac;
     else if (*method == "copyText" && value->size() <= 65536) request.op = Op::copy;
-    else if (*method == "share") request.op = Op::export_text;
-    else if (*method == "exportCSV") request.op = Op::export_csv;
-    else if (*method == "exportProject") request.op = Op::export_json;
-    else if (*method == "exportFieldReport") request.op = Op::export_html;
+    else if (*method == "exportChunk") {
+        auto bytes = export_chunk(*value);
+        if (!bytes) return {};
+        request.op = Op::export_chunk;
+        request.text = std::move(*bytes);
+    }
     else return {};
     return {request, nullptr};
 }

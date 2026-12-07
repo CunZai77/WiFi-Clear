@@ -1,8 +1,10 @@
 #include "bridge_backend.h"
 #include "webview_host.h"
+#include "system_path.h"
 #include "window_icons.h"
 
 #include <commdlg.h>
+#include <bcrypt.h>
 #include <shlobj.h>
 #include <shlwapi.h>
 #include <shellapi.h>
@@ -11,6 +13,7 @@
 #include "webview_uuids.inc"
 
 #include <cstring>
+#include <utility>
 
 namespace wifi {
 namespace {
@@ -19,6 +22,7 @@ using Microsoft::WRL::ComPtr;
 using namespace bridge;
 constexpr wchar_t web_class[] = L"WiFiClearWebDesktop";
 constexpr UINT fallback_message = WM_APP + 1;
+constexpr UINT picker_message = WM_APP + 2;
 constexpr wchar_t headers[] =
     L"Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
     L"font-src 'self'; img-src 'self' data: blob:; connect-src 'none'; frame-src 'none'; worker-src 'none'; "
@@ -149,7 +153,12 @@ bool clipboard(HWND owner, const std::wstring& text) {
     return success;
 }
 
-std::wstring choose_file(HWND owner, bool save, const wchar_t* extension, const wchar_t* filter) {
+struct FileChoice {
+    std::wstring path;
+    DWORD error{};
+};
+
+FileChoice choose_file(HWND owner, bool save, const wchar_t* extension, const wchar_t* filter) {
     wchar_t path[4096]{};
     if (save) std::wcscpy(path, (std::wstring(L"WiFi-Clear-report.") + extension).c_str());
     OPENFILENAMEW dialog{};
@@ -161,7 +170,57 @@ std::wstring choose_file(HWND owner, bool save, const wchar_t* extension, const 
     dialog.lpstrDefExt = extension;
     dialog.Flags = OFN_EXPLORER | OFN_NOCHANGEDIR | OFN_PATHMUSTEXIST | OFN_DONTADDTORECENT |
         (save ? OFN_OVERWRITEPROMPT : OFN_FILEMUSTEXIST);
-    return (save ? GetSaveFileNameW(&dialog) : GetOpenFileNameW(&dialog)) ? path : L"";
+    if (save ? GetSaveFileNameW(&dialog) : GetOpenFileNameW(&dialog)) return {path, 0};
+    return {{}, CommDlgExtendedError()};
+}
+
+bool verified_iperf(const std::wstring& path) {
+    constexpr std::wstring_view suffix = L"\\usr\\bin\\iperf3.exe";
+    if (path.size() < 3 + suffix.size() || path[1] != L':' || path[2] != L'\\' ||
+        _wcsicmp(path.c_str() + path.size() - suffix.size(), suffix.data()) ||
+        GetDriveTypeW(path.substr(0, 3).c_str()) != DRIVE_FIXED) return false;
+    const auto file = CreateFileW(path.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, 0, nullptr);
+    if (file == INVALID_HANDLE_VALUE) return false;
+    LARGE_INTEGER size{};
+    bool valid = GetFileSizeEx(file, &size) && size.QuadPart > 0 && size.QuadPart < 1024 * 1024;
+    std::vector<unsigned char> bytes(valid ? static_cast<std::size_t>(size.QuadPart) : 0);
+    DWORD count = 0;
+    valid = valid && ReadFile(file, bytes.data(), static_cast<DWORD>(bytes.size()), &count, nullptr) && count == bytes.size();
+    CloseHandle(file);
+    if (!valid) return false;
+    BCRYPT_ALG_HANDLE provider{};
+    if (BCryptOpenAlgorithmProvider(&provider, BCRYPT_SHA256_ALGORITHM, nullptr, 0)) return false;
+    unsigned char digest[32]{};
+    const auto result = BCryptHash(provider, nullptr, 0, bytes.data(), count, digest, sizeof(digest));
+    BCryptCloseAlgorithmProvider(provider, 0);
+    // usr/bin/iperf3.exe from the MSYS2 x64 iperf3-3.22.1-1 package, see README.
+    constexpr unsigned char expected[] = {0xf8,0x57,0x8f,0x1f,0xbd,0x1b,0x36,0x30,0x84,0x21,0x62,0xce,0xbc,0x85,0x63,0x10,
+        0xaa,0xac,0xee,0xa1,0xf7,0xb4,0x1a,0x12,0x06,0x9c,0x39,0xae,0x98,0xca,0x69,0xe8};
+    return result == 0 && std::memcmp(digest, expected, sizeof(digest)) == 0;
+}
+
+DWORD open_terminal(const Request& request) {
+    const bool ssh = request.kind == "ssh";
+    const auto executable = system_path(ssh ? L"OpenSSH\\ssh.exe" : L"telnet.exe");
+    const auto directory = system_path(L".");
+    if (executable.empty() || directory.empty()) return ERROR_PATH_NOT_FOUND;
+    const auto port = std::to_wstring(request.port);
+    const auto host = wide(request.text);
+    std::wstring command = L"\"" + executable + L"\" ";
+    if (ssh) {
+        command += L"-F NUL -o StrictHostKeyChecking=ask -o ClearAllForwardings=yes -o ForwardAgent=no "
+                   L"-o ForwardX11=no -o PermitLocalCommand=no -o ConnectTimeout=10 -p " + port;
+        if (!request.option.empty()) command += L" -l " + wide(request.option);
+        command += L" -- " + host;
+    } else command += host + L" " + port;
+    STARTUPINFOW startup{};
+    startup.cb = sizeof(startup);
+    PROCESS_INFORMATION child{};
+    if (!CreateProcessW(executable.c_str(), command.data(), nullptr, nullptr, FALSE, CREATE_NEW_CONSOLE,
+                        nullptr, directory.c_str(), &startup, &child)) return GetLastError();
+    CloseHandle(child.hThread);
+    CloseHandle(child.hProcess);
+    return ERROR_SUCCESS;
 }
 
 class Shell : public std::enable_shared_from_this<Shell> {
@@ -177,6 +236,9 @@ private:
     HRESULT resource(ICoreWebView2WebResourceRequestedEventArgs* args);
     void message(ICoreWebView2WebMessageReceivedEventArgs* args);
     void dispatch(const Request& request);
+    void export_message(const Request& request);
+    void queue_picker(Request request);
+    void run_picker();
     void post(const std::string& json);
     void fail();
     void layout();
@@ -191,7 +253,10 @@ private:
     Backend backend_;
     bool began_navigation_{}, ready_{}, fallback_{}, modal_{}, dark_{system_dark()};
     std::string language_, appearance_{"system"}, languages_{languages()};
-    ULONGLONG deadline_{}, message_window_{}, next_action_{}, next_refresh_{};
+    struct Export { Op format; std::size_t size; std::string bytes; };
+    std::optional<Export> export_;
+    std::optional<Request> picker_;
+    ULONGLONG deadline_{}, message_window_{}, next_action_{}, next_refresh_{}, next_picker_{}, export_deadline_{};
     unsigned messages_{};
 };
 
@@ -362,8 +427,14 @@ bool Shell::hooks() {
         bind(external.Get(), &ICoreWebView2_18::add_LaunchingExternalUriScheme, [](auto*, auto* args) -> HRESULT {
             return args->put_Cancel(TRUE);
         }) &&
-        bind(view_.Get(), &ICoreWebView2::add_ProcessFailed, [weak](auto*, auto*) -> HRESULT {
-            if (const auto self = weak.lock()) self->fail();
+        bind(view_.Get(), &ICoreWebView2::add_ProcessFailed, [weak](auto*, auto* args) -> HRESULT {
+            const auto self = weak.lock();
+            if (!self) return S_OK;
+            COREWEBVIEW2_PROCESS_FAILED_KIND kind{};
+            if (FAILED(args->get_ProcessFailedKind(&kind)) ||
+                kind == COREWEBVIEW2_PROCESS_FAILED_KIND_BROWSER_PROCESS_EXITED ||
+                kind == COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_EXITED ||
+                kind == COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_UNRESPONSIVE) self->fail();
             return S_OK;
         });
 }
@@ -405,12 +476,22 @@ void Shell::message(ICoreWebView2WebMessageReceivedEventArgs* args) {
         !document_uri(read_string(view_.Get(), &ICoreWebView2::get_Source))) return;
     const auto now = GetTickCount64();
     if (now - message_window_ >= 1000) { message_window_ = now; messages_ = 0; }
-    if (++messages_ > 96) return;
-    const auto request = decode(utf8(read_string(args, &ICoreWebView2WebMessageReceivedEventArgs::get_WebMessageAsJson, message_limit)));
+    if (++messages_ > 96) {
+        if (export_) {
+            export_.reset();
+            post(event("onNativeError", "Export interrupted by the Windows message limit. Try again."));
+        }
+        return;
+    }
+    const auto raw = utf8(read_string(args, &ICoreWebView2WebMessageReceivedEventArgs::get_WebMessageAsJson, message_limit));
+    const auto request = decode(raw);
     if (request.request) dispatch(*request.request);
     else if (request.failure_callback) {
         post(event(request.failure_callback, "Unsupported or invalid diagnostic request."));
         post(event("onNativeError", "Unsupported or invalid diagnostic request."));
+    } else if (export_ || raw.find("\"export") != raw.npos) {
+        export_.reset();
+        post(event("onNativeError", "Windows received an invalid export message."));
     }
 }
 
@@ -424,18 +505,36 @@ void Shell::dispatch(const Request& request) {
     const auto send = [this](const std::string& text) { post(text); };
     switch (request.op) {
         case Op::refresh: backend_.refresh(false); return;
-        case Op::scan: backend_.refresh(true); return;
+        case Op::scan: backend_.refresh(true, send); return;
         case Op::cancel: backend_.stop(request.suite); return;
+        case Op::stop_roam: backend_.stop_roam(); return;
         case Op::language: language_ = request.text; post(state_event(dark_, languages_, language_)); return;
         case Op::appearance:
             appearance_ = request.text;
             apply_colors();
             return;
         case Op::mac: backend_.mac(request.text, send); return;
+        case Op::export_text: case Op::export_csv: case Op::export_json: case Op::export_html:
+        case Op::export_chunk: case Op::export_finish: export_message(request); return;
+        case Op::benchmark: queue_picker(request); return;
+        case Op::terminal: {
+            const auto now = GetTickCount64();
+            if (now < next_action_) return;
+            next_action_ = now + 1000;
+            const auto code = open_terminal(request);
+            if (code) post(event("onNativeError", code == ERROR_FILE_NOT_FOUND || code == ERROR_PATH_NOT_FOUND ?
+                "Install the Windows OpenSSH Client or Telnet Client optional feature for this tool." :
+                "Windows could not open the terminal. Status " + std::to_string(code)));
+            return;
+        }
         default: break;
     }
+    if (request.kind == "sitecheck" && !request.server.empty()) {
+        queue_picker(request);
+        return;
+    }
     switch (request.op) {
-        case Op::copy: case Op::settings: case Op::export_text: case Op::export_csv: case Op::export_json: case Op::export_html: {
+        case Op::copy: case Op::settings: {
             const auto now = GetTickCount64();
             if (now < next_action_) return;
             next_action_ = now + 500;
@@ -454,19 +553,77 @@ void Shell::dispatch(const Request& request) {
                 post(event("onNativeError", "Windows could not open Settings."));
             return;
         }
-        case Op::export_text: case Op::export_csv: case Op::export_json: case Op::export_html: save(request); return;
-        case Op::benchmark: {
-            std::wstring executable;
-            if (!backend_.busy()) {
-                modal_ = true;
-                executable = choose_file(window_, false, L"exe", L"iPerf3 (iperf3.exe)\0iperf3.exe\0");
-                modal_ = false;
-            }
-            if (window_ && !fallback_) backend_.start(request, executable, send);
-            return;
-        }
         default: backend_.start(request, {}, send); return;
     }
+}
+
+void Shell::export_message(const Request& request) {
+    if (request.op == Op::export_chunk || request.op == Op::export_finish) {
+        if (!export_) return;
+        if (request.op == Op::export_chunk && request.text.size() <= export_->size - export_->bytes.size()) {
+            export_->bytes += request.text;
+            return;
+        }
+        if (request.op == Op::export_finish && export_->bytes.size() == export_->size) {
+            Request completed{};
+            completed.op = export_->format;
+            completed.text = std::move(export_->bytes);
+            export_.reset();
+            queue_picker(std::move(completed));
+            return;
+        }
+        export_.reset();
+        post(event("onNativeError", "Windows received an incomplete or oversized export."));
+        return;
+    }
+    if (export_ || picker_ || GetTickCount64() < next_picker_) {
+        post(event("onNativeError", "Wait for the current file action to finish before exporting again."));
+        return;
+    }
+    export_.emplace(Export{request.op, request.count, {}});
+    export_->bytes.reserve(request.count);
+    export_deadline_ = GetTickCount64() + 5000;
+}
+
+void Shell::queue_picker(Request request) {
+    if (!picker_ && GetTickCount64() >= next_picker_ && PostMessageW(window_, picker_message, 0, 0)) {
+        picker_ = std::move(request);
+        return;
+    }
+    constexpr auto message = "Wait for the current file action to finish and try again.";
+    if (request.op == Op::benchmark || request.kind == "sitecheck")
+        post(event(request.suite ? "onSuiteFailed" : "onProFailed", message));
+    post(event("onNativeError", message));
+}
+
+void Shell::run_picker() {
+    if (!picker_ || modal_) return;
+    const auto request = std::exchange(picker_, {}).value();
+    if (!ready_ || IsIconic(window_)) return;
+    modal_ = true;
+    if (request.op == Op::benchmark || request.kind == "sitecheck") {
+        const auto send = [this](const std::string& text) { post(text); };
+        FileChoice choice;
+        if (!backend_.busy()) {
+            const auto system = system_path(L".");
+            const auto default_path = system.substr(0, 3) + L"msys64\\usr\\bin\\iperf3.exe";
+            if (verified_iperf(default_path)) choice.path = default_path;
+            else {
+                choice = choose_file(window_, false, L"exe", L"iPerf3 (iperf3.exe)\0iperf3.exe\0");
+                if (!choice.path.empty() && !verified_iperf(choice.path)) {
+                    post(event("onNativeError", "Select the verified MSYS2 3.22.1-1 iperf3.exe from its usr\\bin folder."));
+                    choice.path.clear();
+                }
+            }
+        }
+        if (ready_) {
+            if (choice.error) post(event("onNativeError", "Windows could not open the iPerf3 file picker."));
+            backend_.start(request, choice.path, send);
+        }
+    } else save(request);
+    modal_ = false;
+    next_picker_ = GetTickCount64() + 500;
+    if (fallback_ && window_) PostMessageW(window_, fallback_message, 0, 0);
 }
 
 void Shell::apply_colors() {
@@ -476,7 +633,7 @@ void Shell::apply_colors() {
         const COREWEBVIEW2_COLOR color = dark ? COREWEBVIEW2_COLOR{255, 12, 16, 14} : COREWEBVIEW2_COLOR{255, 243, 247, 244};
         colors->put_DefaultBackgroundColor(color);
     }
-    static const auto library = LoadLibraryExW(L"dwmapi.dll", nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32);
+    static const auto library = load_system_library(L"dwmapi.dll");
     if (!library) return;
     using Attribute = HRESULT (WINAPI*)(HWND, DWORD, const void*, DWORD);
     Attribute set{};
@@ -498,22 +655,30 @@ void Shell::save(const Request& request) {
     if (request.op == Op::export_csv) { ext = L"csv"; filter = L"CSV (*.csv)\0*.csv\0"; }
     else if (request.op == Op::export_json) { ext = L"json"; filter = L"JSON (*.json)\0*.json\0"; }
     else if (request.op == Op::export_html) { ext = L"html"; filter = L"HTML (*.html)\0*.html\0"; }
-    modal_ = true;
-    const auto path = choose_file(window_, true, ext, filter);
-    modal_ = false;
-    if (path.empty()) return;
-    const auto contents = wide(request.text);
+    if (!request.text.empty() && !MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, request.text.data(),
+            static_cast<int>(request.text.size()), nullptr, 0)) {
+        post(event("onNativeError", "The export contains invalid UTF-8."));
+        return;
+    }
     const auto text = request.op == Op::export_html ?
-        L"<!doctype html><meta charset=\"utf-8\"><meta http-equiv=\"Content-Security-Policy\" "
-        L"content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'\">" + contents : contents;
-    if (!save_utf8(path, text)) post(event("onNativeError", "Windows could not save the report."));
+        "<!doctype html><meta charset=\"utf-8\"><meta http-equiv=\"Content-Security-Policy\" "
+        "content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'\">" +
+        request.text : request.text;
+    if (text.size() > export_limit) {
+        post(event("onNativeError", "The report exceeds the 10 MiB limit after adding its HTML header."));
+        return;
+    }
+    const auto choice = choose_file(window_, true, ext, filter);
+    if (choice.error) post(event("onNativeError", "Windows could not open the report save dialog."));
+    if (ready_ && !choice.path.empty() && !save_utf8_bytes(choice.path, text))
+        post(event("onNativeError", "Windows could not save the report."));
 }
 
 void Shell::fail() {
     fallback_ = true;
     ready_ = false;
     backend_.stop();
-    if (window_) PostMessageW(window_, fallback_message, 0, 0);
+    if (window_ && !modal_) PostMessageW(window_, fallback_message, 0, 0);
 }
 
 void Shell::layout() {
@@ -543,6 +708,10 @@ LRESULT Shell::window_message(UINT message, WPARAM w, LPARAM l) {
             if (const auto icon = icon_for_request(w, l)) return reinterpret_cast<LRESULT>(icon);
             break;
         case WM_TIMER:
+            if (export_ && GetTickCount64() >= export_deadline_) {
+                export_.reset();
+                post(event("onNativeError", "Windows did not receive the entire export. Try again."));
+            }
             if (!ready_ && GetTickCount64() >= deadline_) fail();
             else if (ready_) {
                 const auto now = GetTickCount64();
@@ -553,6 +722,7 @@ LRESULT Shell::window_message(UINT message, WPARAM w, LPARAM l) {
                 backend_.tick([this](const std::string& text) { post(text); });
             }
             return 0;
+        case picker_message: run_picker(); return 0;
         case WM_SETTINGCHANGE: {
             const auto next_dark = system_dark();
             const auto next_languages = languages();

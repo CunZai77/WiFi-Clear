@@ -2,6 +2,7 @@
 #include "calculators.h"
 #include "tools_panel.h"
 #include "window_icons.h"
+#include "version.h"
 #ifdef WIFI_WEBVIEW2
 #include "webview_host.h"
 #endif
@@ -800,8 +801,8 @@ void Window::command(int id, int event) {
         case services_id: open_settings(L"services.msc"); break;
         case wifi_settings_id: open_settings(L"ms-settings:network-wifi"); break;
         case help_id:
-            MessageBoxW(hwnd_, tr(L"WiFi Clear 1.2.0 · Windows development build\n\nRefresh reads the Windows Wi-Fi cache. Rescan requests a driver scan. More diagnostics contains Ping, traceroute, DNS records, network configuration and engineering tools.\n\nCopyright 2026 CunZai77\nPolyForm Noncommercial License 1.0.0\nhttps://github.com/CunZai77/WiFi-Clear",
-                                   L"WiFi 明白 1.2.0 · Windows 开发版\n\n“刷新”读取 Windows Wi-Fi 缓存，“重新扫描”请求驱动程序扫描。“更多诊断”提供 Ping、路由跟踪、DNS 记录、网络配置和工程工具。\n\nCopyright 2026 CunZai77\nPolyForm Noncommercial License 1.0.0\nhttps://github.com/CunZai77/WiFi-Clear").c_str(),
+            MessageBoxW(hwnd_, tr(L"WiFi Clear " WIFI_CLEAR_VERSION_WIDE L" · Windows development build\n\nRefresh reads the Windows Wi-Fi cache. Rescan requests a driver scan. More diagnostics contains Ping, traceroute, DNS records, network configuration and engineering tools.\n\nCopyright 2026 CunZai77\nPolyForm Noncommercial License 1.0.0\nhttps://github.com/CunZai77/WiFi-Clear",
+                                   L"WiFi 明白 " WIFI_CLEAR_VERSION_WIDE L" · Windows 开发版\n\n“刷新”读取 Windows Wi-Fi 缓存，“重新扫描”请求驱动程序扫描。“更多诊断”提供 Ping、路由跟踪、DNS 记录、网络配置和工程工具。\n\nCopyright 2026 CunZai77\nPolyForm Noncommercial License 1.0.0\nhttps://github.com/CunZai77/WiFi-Clear").c_str(),
                         L"WiFi Clear", MB_OK | MB_ICONINFORMATION);
             break;
         case dns_run_id: {

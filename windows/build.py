@@ -56,6 +56,19 @@ def archive_file(archive, path, name):
     archive.writestr(entry, path.read_bytes(), compress_type=ZIP_DEFLATED, compresslevel=9)
 
 
+def verify_executable(binary):
+    with binary.open("rb") as handle:
+        handle.seek(0x3C)
+        pe_offset, = struct.unpack("<I", handle.read(4))
+        handle.seek(pe_offset)
+        header = handle.read(96)
+    if header[:6] != b"PE\0\0\x64\x86" or struct.unpack_from("<H", header, 24)[0] != 0x20B:
+        raise ValueError("Expected a Windows x64 PE32+ executable")
+    subsystem, flags = struct.unpack_from("<HH", header, 24 + 68)
+    if subsystem != 2 or flags & 0x8160 != 0x8160:
+        raise ValueError(f"Expected Windows GUI with ASLR, high-entropy VA, DEP and terminal-server awareness, got {flags:#06x}")
+
+
 def prepare_webview(args, source, work):
     if not args.webview_sdk:
         return ()
@@ -105,8 +118,8 @@ def prepare_webview(args, source, work):
         f"constexpr bool fixture_build = {str(args.webview_fixture).lower()};\n"
         "constexpr Asset web_assets[] = {\n" + "\n".join(rows) + "\n};\n", encoding="ascii")
     return ("-DWIFI_WEBVIEW2", "-isystem", work, source / "webview_host.cpp",
-            source / "bridge_backend.cpp", source / "bridge_protocol.cpp",
-            "-lole32", "-lshlwapi", "-luuid")
+            source / "bridge_backend.cpp", source / "bridge_protocol.cpp", source / "network_http.cpp",
+            "-lole32", "-lshlwapi", "-luuid", "-lwinhttp", "-lbcrypt")
 
 
 def build(args):
@@ -116,12 +129,19 @@ def build(args):
     output.mkdir(parents=True, exist_ok=True)
     exe = output / "WiFi-Clear.exe"
     name = "acceptance" if args.acceptance else "webview-fixture" if args.webview_fixture else "webview-dev" if args.ui_assets else "parity-dev"
-    archive = output / f"WiFi-Clear-1.2.0-windows-{name}-x64.zip"
+    version_source = (source / "version.h").read_text(encoding="ascii")
+    version = re.search(r'^#define WIFI_CLEAR_VERSION "([0-9.]+)"$', version_source, re.M)[1]
+    if ("#define WIFI_CLEAR_VERSION_TUPLE " + version.replace(".", ",") not in version_source or
+        f'#define WIFI_CLEAR_VERSION_WIDE L"{version}"' not in version_source):
+        raise ValueError("Windows version metadata is inconsistent")
+    archive = output / f"WiFi-Clear-{version}-windows-{name}-x64.zip"
 
     with tempfile.TemporaryDirectory(prefix="wifi-clear-build-") as directory:
         work = Path(directory)
-        for name in ("app.rc", "app.manifest"):
+        for name in ("app.rc", "version.h"):
             shutil.copyfile(source / name, work / name)
+        manifest = (source / "app.manifest").read_text(encoding="utf-8")
+        (work / "app.manifest").write_text(manifest.replace("@WINDOWS_VERSION@", version), encoding="utf-8")
         webview = prepare_webview(args, source, work)
         shutil.copyfile(root / "app/src/main/assets/oui.tsv", work / "oui.tsv")
         icon = args.icon or source / "ui" / "icon" / "wifi-clear.ico"
@@ -136,15 +156,18 @@ def build(args):
             "app.rc", "app.o", cwd=work, env=env)
         # Keep the linker's default PE subsystem version. Forcing 10.0 without
         # a suitable load-config security cookie caused 0xc000007b in Preview 1.
-        run(args.cxx, "-x", "c", "-std=c11", "-O2", "-DCJSON_NESTING_LIMIT=32", "-Wno-implicit-const-int-float-conversion",
+        run(args.cxx, "-x", "c", "-std=c11", "-O2", "-fstack-protector-strong",
+            "-DCJSON_NESTING_LIMIT=32", "-Wno-implicit-const-int-float-conversion",
             "-c", root / "libs/iperf/src/cjson.c",
             "-o", work / "cjson.o", cwd=work, env=env)
-        run(args.cxx, "-std=c++17", "-O2", "-Wall", "-Wextra", "-Wpedantic", "-Werror",
+        run(args.cxx, "-std=c++17", "-O2", "-fstack-protector-strong", "-Wall", "-Wextra", "-Wpedantic", "-Werror",
             "-municode", "-mwindows", "-static", "-DUNICODE", "-D_UNICODE", "-DNOMINMAX",
-            "-D_WIN32_WINNT=0x0A00", "-Wl,--no-insert-timestamp", "-o", work / exe.name,
+            "-D_WIN32_WINNT=0x0A00", "-Wl,--no-insert-timestamp,--dynamicbase,--high-entropy-va,--nxcompat,--tsaware",
+            "-o", work / exe.name,
             source / "main.cpp", source / "wlan.cpp", source / "diagnostics.cpp", source / "benchmark.cpp", source / "tools_panel.cpp",
             *webview, work / "app.o", work / "cjson.o", "-lws2_32", "-liphlpapi", "-ldnsapi",
             "-lcomctl32", "-lcomdlg32", "-ladvapi32", "-lgdi32", "-lshell32", cwd=work, env=env)
+        verify_executable(work / exe.name)
         shutil.copyfile(work / exe.name, exe)
         if webview:
             shutil.copyfile(work / "WebView2Loader.dll", output / "WebView2Loader.dll")

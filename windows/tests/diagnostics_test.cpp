@@ -53,17 +53,29 @@ int wmain(int argc, wchar_t** argv) {
     const auto neighbors = read_neighbors();
     assert(neighbors.error == ERROR_SUCCESS || neighbors.error == ERROR_NOT_FOUND);
 
+    wchar_t temp[MAX_PATH]{}, save_path[MAX_PATH]{};
+    const auto temp_length = GetTempPathW(MAX_PATH, temp);
+    assert(temp_length && temp_length < MAX_PATH && GetTempFileNameW(temp, L"wfc", 0, save_path));
+    const std::string bytes(10 * 1024 * 1024, 'x');
+    assert(save_utf8_bytes(save_path, bytes));
+    assert(!save_utf8_bytes(save_path, bytes + 'x'));
+    WIN32_FILE_ATTRIBUTE_DATA metadata{};
+    assert(GetFileAttributesExW(save_path, GetFileExInfoStandard, &metadata) && metadata.nFileSizeLow == bytes.size());
+    assert(DeleteFileW(save_path));
+
     assert(benchmark(argv[1], L"-R", 5201, 1, false, stop).error == ERROR_INVALID_PARAMETER);
     const auto upload = benchmark(argv[1], L"127.0.0.1", 5201, 1, false, stop);
     const auto download = benchmark(argv[1], L"127.0.0.1", 5201, 1, true, stop);
     assert(!upload.error && upload.mbps == 25 && upload.bytes == 3125000 && upload.retransmits == 1);
     assert(!download.error && download.mbps == 20 && download.intervals.size() == 1 && !download.retransmits);
+    const auto rejected = benchmark(argv[1], L"127.0.0.1", 5202, 1, false, stop);
+    assert(rejected.error && rejected.failure == BenchmarkFailure::exit && rejected.exit_code == 2);
     std::thread cancel([&] {
         Sleep(700);
         stop = true;
     });
     const auto stopped = benchmark(argv[1], L"127.0.0.1", 5201, 30, false, stop);
     cancel.join();
-    assert(stopped.error == ERROR_CANCELLED);
-    std::puts("Windows loopback ICMP v4/v6, trace, TCP, IP Helper, DNS validation, CSV and benchmark process fixture passed.");
+    assert(stopped.error == ERROR_CANCELLED && stopped.failure == BenchmarkFailure::cancelled);
+    std::puts("Windows loopback ICMP v4/v6, trace, TCP, IP Helper, DNS validation, 10 MiB export and benchmark process fixture passed.");
 }

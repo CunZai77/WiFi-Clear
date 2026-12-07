@@ -1,0 +1,5 @@
+#pragma once
+
+#define WIFI_CLEAR_VERSION_TUPLE 1,2,0,4
+#define WIFI_CLEAR_VERSION "1.2.0.4"
+#define WIFI_CLEAR_VERSION_WIDE L"1.2.0.4"

@@ -4,6 +4,7 @@
 #include <iphlpapi.h>
 #include <icmpapi.h>
 #include <windns.h>
+#include <winternl.h>
 
 #include <chrono>
 #include <cstdio>
@@ -67,13 +68,18 @@ Addresses addresses(const std::wstring& target, int family, DWORD& error, unsign
 }
 
 Probe echo4(HANDLE handle, const SOCKADDR_IN& destination, unsigned sequence, unsigned ttl, unsigned timeout,
-            unsigned payload_size) {
+            unsigned payload_size, std::optional<std::uint32_t> source = {}) {
     Probe sample{sequence, unix_ms(), ERROR_SUCCESS, {}, {}, true};
     IP_OPTION_INFORMATION options{};
     options.Ttl = static_cast<UCHAR>(ttl);
     char payload[1464]{};
-    alignas(ICMP_ECHO_REPLY) unsigned char buffer[sizeof(ICMP_ECHO_REPLY) + sizeof(payload) + 16]{};
-    if (!IcmpSendEcho(handle, destination.sin_addr.s_addr, payload, static_cast<WORD>(payload_size), &options, buffer, sizeof(buffer), timeout)) {
+    alignas(ICMP_ECHO_REPLY) alignas(IO_STATUS_BLOCK)
+        unsigned char buffer[sizeof(ICMP_ECHO_REPLY) + sizeof(payload) + 8 + sizeof(IO_STATUS_BLOCK)]{};
+    const auto replies = source ?
+        IcmpSendEcho2Ex(handle, nullptr, nullptr, nullptr, htonl(*source), destination.sin_addr.s_addr,
+                       payload, static_cast<WORD>(payload_size), &options, buffer, sizeof(buffer), timeout) :
+        IcmpSendEcho(handle, destination.sin_addr.s_addr, payload, static_cast<WORD>(payload_size), &options, buffer, sizeof(buffer), timeout);
+    if (!replies) {
         sample.status = GetLastError();
     } else {
         const auto& reply = *reinterpret_cast<const ICMP_ECHO_REPLY*>(buffer);
@@ -93,7 +99,8 @@ Probe echo6(HANDLE handle, SOCKADDR_IN6 destination, unsigned sequence, unsigned
     IP_OPTION_INFORMATION options{};
     options.Ttl = 128;
     char payload[1464]{};
-    alignas(ICMPV6_ECHO_REPLY) unsigned char buffer[sizeof(ICMPV6_ECHO_REPLY) + sizeof(payload) + 16]{};
+    alignas(ICMPV6_ECHO_REPLY) alignas(IO_STATUS_BLOCK)
+        unsigned char buffer[sizeof(ICMPV6_ECHO_REPLY) + sizeof(payload) + 8 + sizeof(IO_STATUS_BLOCK)]{};
     if (!Icmp6SendEcho2(handle, nullptr, nullptr, nullptr, &source, &destination, payload, static_cast<WORD>(payload_size),
                        &options, buffer, sizeof(buffer), timeout)) {
         sample.status = GetLastError();
@@ -196,14 +203,15 @@ DnsReply query_dns(const std::wstring& name, DnsType type) {
 }
 
 DWORD ping(const std::wstring& target, unsigned interval, unsigned timeout, unsigned count,
-           const std::atomic_bool& stop, const ProbeSink& sink, unsigned payload_size) {
+           const std::atomic_bool& stop, const ProbeSink& sink, unsigned payload_size,
+           std::optional<std::uint32_t> ipv4_source) {
     if (interval < 200 || interval > 60000 || timeout < 100 || timeout > 5000 || count > 10000 ||
         payload_size < 16 || payload_size > 1464)
         return ERROR_INVALID_PARAMETER;
     Winsock ws;
     if (ws.error) return ws.error;
     DWORD error = 0;
-    const auto resolved = addresses(target, AF_UNSPEC, error);
+    const auto resolved = addresses(target, ipv4_source ? AF_INET : AF_UNSPEC, error);
     if (!resolved) return error ? error : ERROR_NOT_FOUND;
     const bool ipv6 = resolved->ai_family == AF_INET6;
     const std::unique_ptr<void, IcmpClose> icmp(ipv6 ? Icmp6CreateFile() : IcmpCreateFile());
@@ -212,7 +220,7 @@ DWORD ping(const std::wstring& target, unsigned interval, unsigned timeout, unsi
         const auto next = Clock::now() + std::chrono::milliseconds(interval);
         const auto sample = ipv6 ?
             echo6(icmp.get(), *reinterpret_cast<const SOCKADDR_IN6*>(resolved->ai_addr), i, timeout, payload_size) :
-            echo4(icmp.get(), *reinterpret_cast<const SOCKADDR_IN*>(resolved->ai_addr), i, 128, timeout, payload_size);
+            echo4(icmp.get(), *reinterpret_cast<const SOCKADDR_IN*>(resolved->ai_addr), i, 128, timeout, payload_size, ipv4_source);
         sink(sample);
         if (!sample.sent) return sample.status;
         if (count && i == count) break;
@@ -383,13 +391,25 @@ bool save_utf8(const std::wstring& path, const std::wstring& contents) {
     utf8.resize(3 + bytes);
     if (bytes && !WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, contents.data(), length, utf8.data() + 3, bytes,
                                       nullptr, nullptr)) return false;
-    const HANDLE file = CreateFileW(path.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+    return save_utf8_bytes(path, utf8);
+}
+
+bool save_utf8_bytes(const std::wstring& path, std::string_view contents) {
+    if (contents.size() > 10 * 1024 * 1024 || path.empty()) return false;
+    static std::atomic<unsigned> sequence{};
+    const auto directory = path.substr(0, path.find_last_of(L"\\/") + 1);
+    const auto temporary = directory + L".wifi-clear-" + std::to_wstring(GetCurrentProcessId()) + L"-" +
+        std::to_wstring(GetTickCount64()) + L"-" + std::to_wstring(++sequence) + L".tmp";
+    const HANDLE file = CreateFileW(temporary.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, nullptr);
     if (file == INVALID_HANDLE_VALUE) return false;
     DWORD written = 0;
-    const bool ok = WriteFile(file, utf8.data(), static_cast<DWORD>(utf8.size()), &written, nullptr) &&
-                    written == utf8.size() && FlushFileBuffers(file);
+    const bool ok = WriteFile(file, contents.empty() ? "" : contents.data(),
+                              static_cast<DWORD>(contents.size()), &written, nullptr) &&
+                    written == contents.size() && FlushFileBuffers(file);
     CloseHandle(file);
-    return ok;
+    if (ok && MoveFileExW(temporary.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) return true;
+    DeleteFileW(temporary.c_str());
+    return false;
 }
 
 }  // namespace wifi

@@ -53,21 +53,22 @@ std::optional<double> numeric(const cJSON* item, const char* key) {
 }
 
 void measure(Throughput& result, bool reverse) {
-    const std::unique_ptr<cJSON, decltype(&cJSON_Delete)> json(cJSON_ParseWithLength(result.output.c_str(),
-                                                                                    result.output.size() + 1), cJSON_Delete);
+    const std::unique_ptr<cJSON, decltype(&cJSON_Delete)> json(
+        cJSON_ParseWithLengthOpts(result.output.c_str(), result.output.size() + 1, nullptr, true), cJSON_Delete);
     const auto* summary = member(member(json.get(), "end"), reverse ? "sum_received" : "sum_sent");
     if (member(json.get(), "error")) { result.error = ERROR_GEN_FAILURE; return; }
-    if (const auto bits = numeric(summary, "bits_per_second")) result.mbps = *bits / 1e6;
-    else { result.error = ERROR_INVALID_DATA; return; }
+    const auto bits = numeric(summary, "bits_per_second");
     result.seconds = numeric(summary, "seconds");
     result.bytes = numeric(summary, "bytes");
+    if (!bits || !result.seconds || *result.seconds <= 0 || !result.bytes) { result.error = ERROR_INVALID_DATA; return; }
+    result.mbps = *bits / 1e6;
     result.retransmits = numeric(summary, "retransmits");
     const cJSON* sample = nullptr;
     cJSON_ArrayForEach(sample, member(json.get(), "intervals")) {
         const auto* sum = member(sample, "sum");
         const auto time = numeric(sum, "end");
         const auto rate = numeric(sum, "bits_per_second");
-        if (time && rate) result.intervals.emplace_back(*time, *rate / 1e6);
+        if (time && rate && result.intervals.size() < 120) result.intervals.emplace_back(*time, *rate / 1e6);
     }
 }
 
@@ -77,35 +78,37 @@ Throughput benchmark(const std::wstring& executable, const std::wstring& target,
                      unsigned seconds, bool reverse, const std::atomic_bool& stop) {
     using namespace std::chrono;
     Throughput result;
+    const auto failed = [&](BenchmarkFailure failure, DWORD code) {
+        result.error = code;
+        result.failure = failure;
+        return result;
+    };
     const auto separator = executable.find_last_of(L"\\");
     if (executable.size() < 4 || executable[1] != L':' || executable[2] != L'\\' ||
         separator == std::wstring::npos || executable.find(L'"') != std::wstring::npos ||
         _wcsicmp(executable.c_str() + separator + 1, L"iperf3.exe") ||
         !valid_target(target) || !port || port > 65535 || seconds < 1 || seconds > 30) {
-        result.error = ERROR_INVALID_PARAMETER;
-        return result;
+        return failed(BenchmarkFailure::input, ERROR_INVALID_PARAMETER);
     }
-    if (stop) { result.error = ERROR_CANCELLED; return result; }
+    if (stop) return failed(BenchmarkFailure::cancelled, ERROR_CANCELLED);
     const Handle job(CreateJobObjectW(nullptr, nullptr));
     JOBOBJECT_EXTENDED_LIMIT_INFORMATION limit{};
     limit.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
     if (!job || !SetInformationJobObject(job.get(), JobObjectExtendedLimitInformation, &limit, sizeof(limit))) {
-        result.error = GetLastError();
-        return result;
+        return failed(BenchmarkFailure::setup, GetLastError());
     }
     SECURITY_ATTRIBUTES inherit{sizeof(inherit), nullptr, TRUE};
     HANDLE raw_read = nullptr, raw_write = nullptr;
-    if (!CreatePipe(&raw_read, &raw_write, &inherit, 0)) { result.error = GetLastError(); return result; }
+    if (!CreatePipe(&raw_read, &raw_write, &inherit, 0)) return failed(BenchmarkFailure::setup, GetLastError());
     const Handle read_pipe(raw_read);
     Handle write_pipe(raw_write);
     const Handle input(CreateFileW(L"NUL", GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, &inherit, OPEN_EXISTING, 0, nullptr));
-    if (input.get() == INVALID_HANDLE_VALUE) { result.error = GetLastError(); return result; }
+    if (input.get() == INVALID_HANDLE_VALUE) return failed(BenchmarkFailure::setup, GetLastError());
     HANDLE inherited[] = {write_pipe.get(), input.get()};
     AttributeList attributes;
     if (!attributes.init() || !UpdateProcThreadAttribute(attributes.value, 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST,
                                                         inherited, sizeof(inherited), nullptr, nullptr)) {
-        result.error = GetLastError();
-        return result;
+        return failed(BenchmarkFailure::setup, GetLastError());
     }
     STARTUPINFOEXW startup{};
     startup.StartupInfo.cb = sizeof(startup);
@@ -120,30 +123,44 @@ Throughput benchmark(const std::wstring& executable, const std::wstring& target,
     if (!CreateProcessW(executable.c_str(), command.data(), nullptr, nullptr, TRUE,
                         CREATE_NO_WINDOW | CREATE_SUSPENDED | EXTENDED_STARTUPINFO_PRESENT,
                         nullptr, directory.c_str(), &startup.StartupInfo, &child)) {
-        result.error = GetLastError();
-        return result;
+        return failed(BenchmarkFailure::launch, GetLastError());
     }
     const Handle process(child.hProcess), thread(child.hThread);
     write_pipe.reset();
     if (!AssignProcessToJobObject(job.get(), process.get()) || ResumeThread(thread.get()) == DWORD(-1)) {
-        result.error = GetLastError();
-        TerminateProcess(process.get(), result.error);
-        return result;
+        const auto error = GetLastError();
+        TerminateProcess(process.get(), error);
+        return failed(BenchmarkFailure::launch, error);
     }
     const auto deadline = steady_clock::now() + std::chrono::seconds(seconds + 12);
     for (;;) {
-        if (stop) { result.error = ERROR_CANCELLED; return result; }
-        if (steady_clock::now() >= deadline) { result.error = ERROR_TIMEOUT; return result; }
-        if (!read_output(read_pipe.get(), result.output, result.error)) return result;
+        if (stop) return failed(BenchmarkFailure::cancelled, ERROR_CANCELLED);
+        if (steady_clock::now() >= deadline) return failed(BenchmarkFailure::timeout, ERROR_TIMEOUT);
+        if (!read_output(read_pipe.get(), result.output, result.error)) return failed(BenchmarkFailure::output, result.error);
         const auto wait = WaitForSingleObject(process.get(), 50);
-        if (wait == WAIT_FAILED) { result.error = GetLastError(); return result; }
+        if (wait == WAIT_FAILED) return failed(BenchmarkFailure::exit, GetLastError());
         if (wait == WAIT_OBJECT_0) break;
     }
-    if (!read_output(read_pipe.get(), result.output, result.error)) return result;
-    if (!GetExitCodeProcess(process.get(), &result.exit_code)) result.error = GetLastError();
-    else if (result.exit_code) result.error = ERROR_GEN_FAILURE;
-    else measure(result, reverse);
+    if (!read_output(read_pipe.get(), result.output, result.error)) return failed(BenchmarkFailure::output, result.error);
+    if (!GetExitCodeProcess(process.get(), &result.exit_code)) return failed(BenchmarkFailure::exit, GetLastError());
+    if (result.exit_code) return failed(BenchmarkFailure::exit, ERROR_GEN_FAILURE);
+    measure(result, reverse);
+    if (result.error) result.failure = BenchmarkFailure::result;
     return result;
+}
+
+const char* benchmark_failure_name(BenchmarkFailure failure) {
+    switch (failure) {
+        case BenchmarkFailure::input: return "invalid input";
+        case BenchmarkFailure::setup: return "process setup failed";
+        case BenchmarkFailure::launch: return "process launch failed";
+        case BenchmarkFailure::cancelled: return "cancelled";
+        case BenchmarkFailure::timeout: return "process timed out";
+        case BenchmarkFailure::output: return "process output exceeded the limit";
+        case BenchmarkFailure::exit: return "process exited with an error";
+        case BenchmarkFailure::result: return "invalid or incomplete result";
+        default: return "completed";
+    }
 }
 
 }  // namespace wifi
