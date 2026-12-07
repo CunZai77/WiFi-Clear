@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cross-build the portable Windows x64 preview with MinGW-w64."""
+"""Cross-build the portable Windows x64 preview with LLVM-MinGW (UCRT)."""
 
 import argparse
 import hashlib
@@ -24,10 +24,10 @@ def write_digest(path):
 def build(args):
     source = Path(__file__).resolve().parent
     root = source.parent
-    output = args.output.resolve() if args.output else root / "output" / "windows"
+    output = args.output.resolve() if args.output else root / "output" / "windows" / "preview2"
     output.mkdir(parents=True, exist_ok=True)
     exe = output / "WiFi-Clear.exe"
-    archive = output / "WiFi-Clear-1.2.0-windows-preview1-x64.zip"
+    archive = output / "WiFi-Clear-1.2.0-windows-preview2-x64.zip"
 
     with tempfile.TemporaryDirectory(prefix="wifi-clear-build-") as directory:
         work = Path(directory)
@@ -43,12 +43,11 @@ def build(args):
         run(args.windres, "--codepage=65001", "--preprocessor", args.cxx,
             "--preprocessor-arg=-E", "--preprocessor-arg=-xc-header", "--preprocessor-arg=-DRC_INVOKED",
             "app.rc", "app.o", cwd=work, env=env)
-        run(args.cxx, "-std=c++17", "-O2", "-Wall", "-Wextra", "-Wpedantic", "-Werror", "-s",
+        run(args.cxx, "-std=c++17", "-O2", "-Wall", "-Wextra", "-Wpedantic", "-Werror",
             "-municode", "-mwindows", "-static", "-DUNICODE", "-D_UNICODE", "-DNOMINMAX",
-            "-D_WIN32_WINNT=0x0A00", "-Wl,--no-insert-timestamp,--major-os-version,10,--minor-os-version,0",
-            "-Wl,--major-subsystem-version,10,--minor-subsystem-version,0", "-o", work / exe.name,
+            "-D_WIN32_WINNT=0x0A00", "-Wl,--no-insert-timestamp", "-o", work / exe.name,
             source / "main.cpp", source / "wlan.cpp", work / "app.o",
-            "-lwlanapi", "-lws2_32", "-liphlpapi", "-lcomctl32", "-lgdi32", "-lshell32", cwd=work, env=env)
+            "-lws2_32", "-liphlpapi", "-lcomctl32", "-lgdi32", "-lshell32", cwd=work, env=env)
         shutil.copyfile(work / exe.name, exe)
 
     with ZipFile(archive, "w", ZIP_DEFLATED, compresslevel=9) as package:
@@ -60,7 +59,7 @@ def build(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--cxx", default="x86_64-w64-mingw32-g++-posix")
+    parser.add_argument("--cxx", default="x86_64-w64-mingw32-clang++")
     parser.add_argument("--windres", default="x86_64-w64-mingw32-windres")
     parser.add_argument("--magick", default="magick")
     parser.add_argument("--output", type=Path)

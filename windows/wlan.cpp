@@ -6,18 +6,61 @@
 
 #include <atomic>
 #include <cstddef>
+#include <cstring>
 #include <cwchar>
 #include <memory>
 
 namespace wifi {
 namespace {
 
+struct WlanApi {
+    DWORD error{};
+    decltype(&WlanOpenHandle) open_handle{};
+    decltype(&WlanCloseHandle) close_handle{};
+    decltype(&WlanFreeMemory) free_memory{};
+    decltype(&WlanEnumInterfaces) enum_interfaces{};
+    decltype(&WlanQueryInterface) query_interface{};
+    decltype(&WlanRegisterNotification) register_notification{};
+    decltype(&WlanScan) scan{};
+    decltype(&WlanGetAvailableNetworkList) get_networks{};
+    decltype(&WlanGetNetworkBssList) get_bss_list{};
+
+    WlanApi() {
+        // Keep the DLL loaded for the process lifetime. Work may still be running when the UI closes.
+        const HMODULE module = LoadLibraryExW(L"wlanapi.dll", nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32);
+        if (!module) {
+            error = GetLastError();
+            return;
+        }
+        const auto bind = [module](auto& target, const char* name) {
+            const auto address = GetProcAddress(module, name);
+            static_assert(sizeof(address) == sizeof(target));
+            std::memcpy(&target, &address, sizeof(target));
+            return address != nullptr;
+        };
+        if (!bind(open_handle, "WlanOpenHandle") ||
+            !bind(close_handle, "WlanCloseHandle") ||
+            !bind(free_memory, "WlanFreeMemory") ||
+            !bind(enum_interfaces, "WlanEnumInterfaces") ||
+            !bind(query_interface, "WlanQueryInterface") ||
+            !bind(register_notification, "WlanRegisterNotification") ||
+            !bind(scan, "WlanScan") ||
+            !bind(get_networks, "WlanGetAvailableNetworkList") ||
+            !bind(get_bss_list, "WlanGetNetworkBssList")) error = ERROR_PROC_NOT_FOUND;
+    }
+};
+
+const WlanApi& wlan() {
+    static const WlanApi api;
+    return api;
+}
+
 struct WlanClose {
-    void operator()(void* handle) const { WlanCloseHandle(handle, nullptr); }
+    void operator()(void* handle) const { wlan().close_handle(handle, nullptr); }
 };
 
 struct WlanFree {
-    void operator()(void* data) const { WlanFreeMemory(data); }
+    void operator()(void* data) const { wlan().free_memory(data); }
 };
 
 template <typename T> using WlanData = std::unique_ptr<T, WlanFree>;
@@ -27,7 +70,7 @@ template <typename T>
 WlanData<T> query(HANDLE handle, const GUID& id, WLAN_INTF_OPCODE opcode, DWORD& error) {
     void* raw = nullptr;
     DWORD bytes = 0;
-    error = WlanQueryInterface(handle, &id, opcode, nullptr, &bytes, &raw, nullptr);
+    error = wlan().query_interface(handle, &id, opcode, nullptr, &bytes, &raw, nullptr);
     WlanData<T> data(static_cast<T*>(raw));
     if (error != ERROR_SUCCESS) return {};
     if (!data || bytes < sizeof(T)) {
@@ -140,14 +183,14 @@ void run_scan(const GUID& id, Snapshot& result) {
     HANDLE raw = nullptr;
     DWORD version = 0;
     result.scan = Scan::failed;
-    result.scan_error = WlanOpenHandle(2, nullptr, &version, &raw);
+    result.scan_error = wlan().open_handle(2, nullptr, &version, &raw);
     if (result.scan_error != ERROR_SUCCESS) return;
     // Close the notification handle before its callback context or event is destroyed.
     WlanHandle handle(raw);
     const bool subscribed = signal &&
-        WlanRegisterNotification(handle.get(), WLAN_NOTIFICATION_SOURCE_ACM, FALSE, scan_notification,
+        wlan().register_notification(handle.get(), WLAN_NOTIFICATION_SOURCE_ACM, FALSE, scan_notification,
                                  &event, nullptr, nullptr) == ERROR_SUCCESS;
-    result.scan_error = WlanScan(handle.get(), &id, nullptr, nullptr, nullptr);
+    result.scan_error = wlan().scan(handle.get(), &id, nullptr, nullptr, nullptr);
     if (result.scan_error == ERROR_SUCCESS) {
         if (!subscribed) Sleep(4000);
         const bool notified = subscribed && WaitForSingleObject(signal.get(), 4000) == WAIT_OBJECT_0;
@@ -157,7 +200,7 @@ void run_scan(const GUID& id, Snapshot& result) {
         }
     }
     if (subscribed)
-        WlanRegisterNotification(handle.get(), WLAN_NOTIFICATION_SOURCE_NONE, FALSE, nullptr, nullptr, nullptr, nullptr);
+        wlan().register_notification(handle.get(), WLAN_NOTIFICATION_SOURCE_NONE, FALSE, nullptr, nullptr, nullptr, nullptr);
 }
 
 void read_connection(HANDLE handle, const Adapter& adapter, Snapshot& result) {
@@ -179,13 +222,16 @@ void read_connection(HANDLE handle, const Adapter& adapter, Snapshot& result) {
 
 Snapshot read_wifi(std::optional<GUID> preferred, bool scan) {
     Snapshot result;
+    result.interface_error = wlan().error;
+    if (result.interface_error) return result;
+
     HANDLE raw_handle = nullptr;
     DWORD version = 0;
-    result.interface_error = WlanOpenHandle(2, nullptr, &version, &raw_handle);
+    result.interface_error = wlan().open_handle(2, nullptr, &version, &raw_handle);
     if (result.interface_error) return result;
     WlanHandle handle(raw_handle);
     PWLAN_INTERFACE_INFO_LIST raw_interfaces = nullptr;
-    result.interface_error = WlanEnumInterfaces(handle.get(), nullptr, &raw_interfaces);
+    result.interface_error = wlan().enum_interfaces(handle.get(), nullptr, &raw_interfaces);
     WlanData<WLAN_INTERFACE_INFO_LIST> interfaces(raw_interfaces);
     if (result.interface_error || !interfaces) return result;
 
@@ -228,7 +274,7 @@ Snapshot read_wifi(std::optional<GUID> preferred, bool scan) {
     if (result.connection) read_ip(selected->id, result);
 
     PWLAN_AVAILABLE_NETWORK_LIST raw_networks = nullptr;
-    result.network_error = WlanGetAvailableNetworkList(handle.get(), &selected->id, 0, nullptr, &raw_networks);
+    result.network_error = wlan().get_networks(handle.get(), &selected->id, 0, nullptr, &raw_networks);
     WlanData<WLAN_AVAILABLE_NETWORK_LIST> networks(raw_networks);
     if (networks && !result.network_error) {
         for (DWORD i = 0; i < networks->dwNumberOfItems; ++i) {
@@ -244,8 +290,8 @@ Snapshot read_wifi(std::optional<GUID> preferred, bool scan) {
     }
 
     PWLAN_BSS_LIST raw_bss = nullptr;
-    result.bss_error = WlanGetNetworkBssList(handle.get(), &selected->id, nullptr, dot11_BSS_type_any,
-                                            FALSE, nullptr, &raw_bss);
+    result.bss_error = wlan().get_bss_list(handle.get(), &selected->id, nullptr, dot11_BSS_type_any,
+                                          FALSE, nullptr, &raw_bss);
     WlanData<WLAN_BSS_LIST> bss(raw_bss);
     if (bss && !result.bss_error) {
         const auto header = offsetof(WLAN_BSS_LIST, wlanBssEntries);

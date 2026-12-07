@@ -104,6 +104,23 @@ int wmain(int argc, wchar_t** argv) {
         std::fputs("Usage: smoke.exe path-to-WiFi-Clear.exe\n", stderr);
         return 2;
     }
+    SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX | SEM_NOOPENFILEERRORBOX);
+    const HANDLE image = CreateFileW(argv[1], GENERIC_READ, FILE_SHARE_READ, nullptr,
+                                     OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (image == INVALID_HANDLE_VALUE) {
+        std::fprintf(stderr, "Could not open the EXE. Win32 error: %lu.\n", GetLastError());
+        return 1;
+    }
+    const HANDLE mapped = CreateFileMappingW(image, nullptr, PAGE_READONLY | SEC_IMAGE, 0, 0, nullptr);
+    const DWORD mapping_error = mapped ? ERROR_SUCCESS : GetLastError();
+    if (mapped) CloseHandle(mapped);
+    CloseHandle(image);
+    if (mapping_error) {
+        std::fprintf(stderr, "Windows rejected the executable image. Win32 error: %lu.\n", mapping_error);
+        return 1;
+    }
+    std::wprintf(L"SEC_IMAGE mapping succeeded.\n");
+    std::fflush(stdout);
     STARTUPINFOW startup{};
     startup.cb = sizeof(startup);
     PROCESS_INFORMATION process{};
@@ -114,10 +131,12 @@ int wmain(int argc, wchar_t** argv) {
     CloseHandle(process.hThread);
 
     AppWindow target{process.dwProcessId};
-    const bool appeared = wait_until([&] {
+    wait_until([&] {
         EnumWindows(find_window, reinterpret_cast<LPARAM>(&target));
-        return target.window && IsWindowVisible(target.window);
+        return (target.window && IsWindowVisible(target.window)) ||
+               WaitForSingleObject(process.hProcess, 0) == WAIT_OBJECT_0;
     });
+    const bool appeared = target.window && IsWindowVisible(target.window);
     const bool passed = appeared && check(target.window);
     if (appeared) SendMessageW(target.window, WM_CLOSE, 0, 0);
     if (WaitForSingleObject(process.hProcess, 4000) != WAIT_OBJECT_0) TerminateProcess(process.hProcess, 1);
@@ -125,7 +144,7 @@ int wmain(int argc, wchar_t** argv) {
     GetExitCodeProcess(process.hProcess, &exit_code);
     CloseHandle(process.hProcess);
     if (!passed || exit_code != 0) {
-        std::fprintf(stderr, "GUI smoke test failed. Window appeared: %d. Process exit code: %lu.\n", appeared, exit_code);
+        std::fprintf(stderr, "GUI smoke test failed. Window appeared: %d. Process exit code: 0x%08lx.\n", appeared, exit_code);
         return 1;
     }
     std::wprintf(L"GUI startup, refresh/rescan, Nearby and Channels navigation, localhost lookup, subnet calculation and input validation passed.\n");

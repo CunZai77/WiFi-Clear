@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
-  <assemblyIdentity type="win32" name="CunZai77.WiFiClear.Windows" version="1.2.0.1" processorArchitecture="amd64"/>
-  <description>WiFi Clear Windows Preview 1</description>
+  <assemblyIdentity type="win32" name="CunZai77.WiFiClear.Windows" version="1.2.0.2" processorArchitecture="amd64"/>
+  <description>WiFi Clear Windows Preview 2</description>
   <dependency>
     <dependentAssembly>
       <assemblyIdentity type="win32" name="Microsoft.Windows.Common-Controls" version="6.0.0.0"

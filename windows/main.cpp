@@ -98,6 +98,10 @@ bool service_error(DWORD code) {
 }
 
 std::wstring wlan_error(DWORD error) {
+    if (error == ERROR_MOD_NOT_FOUND || error == ERROR_PROC_NOT_FOUND || error == ERROR_BAD_EXE_FORMAT ||
+        error == ERROR_INVALID_DLL || error == ERROR_DLL_INIT_FAILED)
+        return tr(L"Windows could not load its Wi-Fi component. Check Windows Update and the wireless adapter driver. Tools are available.",
+                  L"Windows 无法加载 Wi‑Fi 组件。请检查 Windows 更新和无线网卡驱动。工具页仍可使用。") + error_code(error);
     if (error == ERROR_ACCESS_DENIED)
         return tr(L"Wi-Fi access was denied. Open Location settings, turn on Location services and allow desktop app access where shown. Then refresh.",
                   L"Wi‑Fi 访问被拒绝。请打开位置设置，开启位置服务，并在有此选项时允许桌面应用访问，然后刷新。");
@@ -598,8 +602,8 @@ void Window::command(int id, int event) {
         case services_id: open_settings(L"services.msc"); break;
         case wifi_settings_id: open_settings(L"ms-settings:network-wifi"); break;
         case help_id:
-            MessageBoxW(hwnd_, tr(L"WiFi Clear 1.2.0 · Windows preview 1\n\nOverview reads the current Wi-Fi link. Nearby Wi-Fi and Channels display the selected adapter’s scan data. Refresh reads Windows’ cache. Rescan requests a new scan.\n\nCopyright 2026 CunZai77\nPolyForm Noncommercial License 1.0.0\nhttps://github.com/CunZai77/WiFi-Clear",
-                                   L"WiFi 明白 1.2.0 · Windows 预览版 1\n\n概览读取当前 Wi‑Fi 连接。附近 Wi‑Fi 和信道显示所选无线网卡的扫描数据。“刷新”读取 Windows 缓存，“重新扫描”发起新扫描。\n\nCopyright 2026 CunZai77\nPolyForm Noncommercial License 1.0.0\nhttps://github.com/CunZai77/WiFi-Clear").c_str(),
+            MessageBoxW(hwnd_, tr(L"WiFi Clear 1.2.0 · Windows preview 2\n\nOverview reads the current Wi-Fi link. Nearby Wi-Fi and Channels display the selected adapter’s scan data. Refresh reads Windows’ cache. Rescan requests a new scan.\n\nCopyright 2026 CunZai77\nPolyForm Noncommercial License 1.0.0\nhttps://github.com/CunZai77/WiFi-Clear",
+                                   L"WiFi 明白 1.2.0 · Windows 预览版 2\n\n概览读取当前 Wi‑Fi 连接。附近 Wi‑Fi 和信道显示所选无线网卡的扫描数据。“刷新”读取 Windows 缓存，“重新扫描”发起新扫描。\n\nCopyright 2026 CunZai77\nPolyForm Noncommercial License 1.0.0\nhttps://github.com/CunZai77/WiFi-Clear").c_str(),
                         L"WiFi Clear", MB_OK | MB_ICONINFORMATION);
             break;
         case dns_run_id: {

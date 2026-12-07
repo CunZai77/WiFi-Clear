@@ -1,8 +1,10 @@
-# WiFi Clear · Windows Preview 1
+# WiFi Clear · Windows Preview 2
 
 This portable desktop preview targets Windows 10 version 1607 or later and Windows 11 on x64. Extract the ZIP, then double-click **WiFi-Clear.exe**. The EXE runs as a standard user, requires no installation or separate runtime, and is unsigned. Windows SmartScreen or your organization's policy may restrict unsigned apps.
 
 To verify a download, run `Get-FileHash .\WiFi-Clear.exe -Algorithm SHA256` in PowerShell from the extracted folder and compare it with the provided EXE checksum.
+
+The desktop interface uses native Win32 controls with the project icon and colors. Wi-Fi features use the WLAN component in Windows. If it fails to load, the window and its DNS and subnet tools remain available.
 
 - **Overview** reads the selected adapter and current link. It shows the SSID, BSSID, signal quality, link rates, security, and IPv4 address and gateway when Windows provides them. RSSI and frequency come from the matching Windows scan entry.
 - **Nearby Wi-Fi** switches between individual access points (BSSID, RSSI and frequency) and Windows' available network list (SSID, security and signal quality).
@@ -15,16 +17,16 @@ The interface follows English or the Windows Simplified or Traditional Chinese U
 
 ## Source and build
 
-Based on upstream main at aae42b0. Build with Python 3, the x86-64 POSIX MinGW-w64 C++ compiler and binutils, and ImageMagick with SVG support. From the repository root, run:
+Based on upstream main at aae42b0. Build with Python 3, the UCRT distribution of LLVM-MinGW (Clang, LLD and LLVM windres) on PATH, and ImageMagick with SVG support. From the repository root, run:
 
     python3 windows/build.py
 
-The EXE, ZIP and SHA-256 sidecars are emitted under output/windows. The ZIP contains this guide and the upstream license and notice.
+The EXE, ZIP and SHA-256 sidecars are emitted under output/windows/preview2. The ZIP contains this guide and the upstream license and notice.
 
 The portable model test and GUI smoke test can be built from the repository root:
 
     c++ -std=c++17 windows/tests/model_test.cpp -o build/wifi-clear-model-test
-    x86_64-w64-mingw32-g++-posix -std=c++17 -static -municode windows/tests/smoke.cpp -o build/wifi-clear-smoke.exe
+    x86_64-w64-mingw32-clang++ -std=c++17 -static -municode windows/tests/smoke.cpp -o build/wifi-clear-smoke.exe
 
 Create the build directory if needed. Run the model test on the build host and run the smoke test with the full EXE path as its only argument on Windows or Wine.
 
