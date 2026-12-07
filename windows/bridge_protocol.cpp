@@ -253,7 +253,7 @@ std::optional<Request> job(const cJSON* argument, bool suite) {
         if (!valid_fields({"url", "mb"}) || !url || !https_url(*url) ||
             !amount(config.get(), "mb", request.payload, 1, 64)) return {};
         request.url = *url;
-        request.text = *url;
+        request.text = url->substr(0, url->find_first_of("/?", 8));
     } else if (request.op == Op::public_ip) {
         const auto requested = string(field(config.get(), "target"), 253);
         if (!valid_fields({}) || !requested || !requested->empty()) return {};

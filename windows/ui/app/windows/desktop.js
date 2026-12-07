@@ -23,12 +23,15 @@
   WifiCore.security=function(cap){return cap==='[WINDOWS-PROTECTED-UNKNOWN]'?T('common.unknown'):security(cap);};
  }
 
- var last=null;
+ var last=null, scanProgress='';
  function data(){return last||{};}
  // Keep the latest snapshot for the Windows-only parts (app.js keeps its own copy). app.js assigns window.onNativeData
  // when it runs, and the shell may call it any time after; the wrapper sees every snapshot.
- (function(){var inner=null;function wrapper(d){last=d;var r=inner?inner.apply(this,arguments):undefined;patch();setTimeout(autoDetails,0);return r;}
+ (function(){var inner=null;function wrapper(d){last=d;if(d.scanState!=='scanning')scanProgress='';var r=inner?inner.apply(this,arguments):undefined;patch();setTimeout(autoDetails,0);return r;}
   Object.defineProperty(window,'onNativeData',{configurable:true,get:function(){return inner?wrapper:undefined;},set:function(fn){inner=typeof fn==='function'?fn:null;}});})();
+ window.WifiWindowsScanProgress=function(state){
+  if(['queued','running','failed'].includes(state)){scanProgress=state;patch();}
+ };
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
  function page(){var m=/\bpage-(\w+)/.exec(document.body.className);return m?m[1]:'overview';}
 
@@ -40,6 +43,20 @@
    var html='<div class="notice win-notice"><span data-icon="wifi"></span><span><b>'+esc(T('win.noAdapter.title'))+'</b><br>'+esc(T('win.noAdapter.body'))+'</span><button data-action="wifi-settings">'+esc(T('win.noAdapter.button'))+'</button></div>';
    if(banner.getAttribute('data-win')!=='noadapter'||!banner.querySelector('.win-notice')){banner.innerHTML=html;banner.setAttribute('data-win','noadapter');icons(banner);}
   }else if(banner)banner.removeAttribute('data-win');
+  if(banner&&last?.windowsScan&&['failed','unconfirmed'].includes(last.windowsScan.status)){
+   const notice=banner.querySelector('.notice>span:not([data-icon])');
+   if(notice&&last.permission&&last.wifiEnabled&&!adapterMissing())notice.textContent=T('win.scan.cached');
+  }
+  const progress=banner?.querySelector('.win-scan-progress');
+  if(progress&&!scanProgress)progress.remove();
+  else if(banner&&scanProgress){
+   const text=T('win.scan.'+scanProgress);
+   if(progress){if(progress.textContent!==text)progress.textContent=text;}
+   else{
+    const message=document.createElement('div');message.className='notice win-scan-progress';
+    message.textContent=text;banner.append(message);
+   }
+  }
   // Overview head and hero when there is no adapter or the radio is off: say which, not just "not connected".
   var d=data(),head=document.querySelector('#content .ov-head .ov-id:not(button)');
   // Before the first snapshot the shared page would say "not connected"; say it is still reading.
@@ -175,7 +192,7 @@
  document.addEventListener('keydown',function(e){
   if(e.defaultPrevented)return;
   var k=e.key;
-  if((k==='F5')||(e.ctrlKey&&(k==='r'||k==='R'))){e.preventDefault();var s=document.getElementById('scan-button');if(s&&!s.disabled&&page()!=='professional')s.click();return;}
+  if((k==='F5')||(e.ctrlKey&&(k==='r'||k==='R'))){e.preventDefault();if(live&&page()!=='professional')window.Android.scan();else if(page()!=='professional')document.getElementById('scan-button')?.click();return;}
   var typing=/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||'');
   if(k==='Escape'&&sheet&&sheet.classList.contains('win-docked')&&sheet.open){e.preventDefault();sheet.close();patch();return;}
   if((k==='Escape'&&!typing&&!document.querySelector('dialog[open]'))||(e.altKey&&k==='ArrowLeft')||k==='BrowserBack'){if(window.appBack){e.preventDefault();window.appBack();}}

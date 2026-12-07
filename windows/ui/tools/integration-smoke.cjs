@@ -47,6 +47,11 @@ async function smoke(browser,base){
  await page.goto(base+'/app/index.html',{waitUntil:'domcontentloaded',timeout:90000});
  await page.waitForFunction(()=>testHost.records.some(message=>message.m==='refresh'));
  await page.evaluate(data=>testHost.emit('onNativeData',data),liveData);
+ await page.evaluate(()=>testHost.emit('onScanProgress','queued'));
+ await page.getByRole('status').filter({hasText:'Wi-Fi scan queued'}).waitFor();
+ await page.keyboard.press('F5');
+ assert.equal(await page.evaluate(()=>testHost.records.at(-1).m),'scan');
+ await page.evaluate(data=>testHost.emit('onNativeData',data),liveData);
  await page.locator('.sidebar [data-page="networks"]').click();
  await page.getByText('Test WLAN',{exact:true}).first().waitFor();
  assert.equal(await page.evaluate(()=>WifiCore.security('[WINDOWS-PROTECTED-UNKNOWN]')),'Unknown');
@@ -81,7 +86,7 @@ async function smoke(browser,base){
  await page.evaluate(()=>{
   const kind='discovery',id='neighbors';
   testHost.emit('onProEvent',{kind,id,type:'start'});
-  testHost.emit('onProEvent',{kind,id,type:'row',neighbors:[{alive:true,ip:'192.0.2.2',mac:'00:00:00:00:00:01',interfaceIndex:3,vendor:'Test'}]});
+  testHost.emit('onProEvent',{kind,id,type:'row',neighbors:[{observed:true,ip:'192.0.2.2',mac:'00:00:00:00:00:01',interfaceIndex:3,vendor:'Test'}]});
   testHost.emit('onProEvent',{kind,id,type:'done',reason:'Completed'});
  });
  await page.getByText('Windows interface 3 · Test',{exact:true}).waitFor();
@@ -118,13 +123,13 @@ async function smoke(browser,base){
  await page.screenshot({path:path.join(output,'live-health.png')});
  await back();
  await openTool('speedtest');
- await page.locator('label').filter({has:page.locator('[data-suite-input="speedMode"]')}).locator('.picker-button').click();
- await page.getByRole('option',{name:'HTTPS download',exact:true}).click();
+ assert.equal(await page.locator('[data-suite-input="speedMode"]').inputValue(),'https');
  await page.locator('[data-suite-input="download"]').fill('https://example.test/test.bin');
  await suiteRun();
  assert.deepEqual(JSON.parse((await lastMessage()).a[0]),{kind:'download',url:'https://example.test/test.bin',mb:16});
- await suiteDone('download',[{stage:'down',status:'ok',mbps:25,bytes:1048576,code:206}]);
+ await suiteDone('download',[{stage:'down',status:'partial',mbps:25,bytes:1048576,code:206,nativeCode:12002}]);
  await page.getByText('25 Mbps',{exact:true}).waitFor();
+ await page.getByText(/Partial download/).waitFor();
  await back();
  await page.locator('.sidebar [data-page="roaming"]').click();
  await page.locator('[data-action="roam-start"]').click();

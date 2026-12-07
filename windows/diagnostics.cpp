@@ -11,6 +11,7 @@
 #include <cstring>
 #include <memory>
 #include <thread>
+#include <unordered_map>
 
 namespace wifi {
 namespace {
@@ -346,8 +347,25 @@ Neighbors read_neighbors() {
     result.error = GetIpNetTable2(AF_UNSPEC, &raw);
     const std::unique_ptr<MIB_IPNET_TABLE2, decltype(&FreeMibTable)> table(raw, FreeMibTable);
     if (result.error || !table) return result;
+    std::unordered_map<NET_IFINDEX, bool> local_interfaces;
     for (ULONG i = 0; i < table->NumEntries; ++i) {
         const auto& row = table->Table[i];
+        if (row.State != NlnsReachable || row.PhysicalAddressLength != 6 || (row.PhysicalAddress[0] & 1) ||
+            std::none_of(row.PhysicalAddress, row.PhysicalAddress + 6, [](UCHAR byte) { return byte != 0; })) continue;
+        if (row.Address.si_family == AF_INET) {
+            const auto ip = ntohl(row.Address.Ipv4.sin_addr.s_addr);
+            if (ip < 0x01000000 || (ip >> 24) == 127 || ip >= 0xe0000000) continue;
+        } else if (row.Address.si_family != AF_INET6 || IN6_IS_ADDR_MULTICAST(&row.Address.Ipv6.sin6_addr) ||
+                   IN6_IS_ADDR_UNSPECIFIED(&row.Address.Ipv6.sin6_addr) || IN6_IS_ADDR_LOOPBACK(&row.Address.Ipv6.sin6_addr)) continue;
+        const auto [interface_it, inserted] = local_interfaces.try_emplace(row.InterfaceIndex, false);
+        if (inserted) {
+            MIB_IF_ROW2 adapter{};
+            adapter.InterfaceLuid = row.InterfaceLuid;
+            interface_it->second = GetIfEntry2(&adapter) == NO_ERROR &&
+                adapter.InterfaceAndOperStatusFlags.HardwareInterface && adapter.OperStatus == IfOperStatusUp &&
+                (adapter.Type == IF_TYPE_ETHERNET_CSMACD || adapter.Type == IF_TYPE_IEEE80211);
+        }
+        if (!interface_it->second) continue;
         const auto address = address_text(row.Address);
         if (address.empty()) continue;
         constexpr wchar_t hex[] = L"0123456789ABCDEF";

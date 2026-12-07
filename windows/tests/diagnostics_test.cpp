@@ -10,6 +10,16 @@ int wmain(int argc, wchar_t** argv) {
     using namespace wifi;
     if (argc != 2) return 2;
     std::atomic_bool stop{false};
+    const std::wstring target = L"https://example.test:443/source";
+    assert(https_policy::redirect_resource(target, L"/next?size=10") == L"/next?size=10");
+    assert(https_policy::redirect_resource(target, L"https://EXAMPLE.TEST/next") == L"/next");
+    for (const auto* redirect : {L"http://example.test/next", L"https://example.test:444/next",
+                                L"https://other.test/next", L"//other.test/next", L"/\\other.test",
+                                L"https://user@example.test/next", L"/next#fragment"}) {
+        assert(!https_policy::redirect_resource(target, redirect));
+    }
+    assert(!https_policy::body_rate(1, 0.01) && !https_policy::body_rate(100000, 0));
+    assert(https_policy::body_rate(1000001, 1) == 8);
     assert(valid_target(L"127.0.0.1") && valid_target(L"::1") && valid_target(L"_service._tcp.example"));
     assert(!valid_target(L"-R") && !valid_target(L"localhost /x") && !valid_target(L"localhost\""));
     assert(query_dns(L"localhost", static_cast<DnsType>(255)).error == ERROR_INVALID_PARAMETER);
@@ -67,6 +77,7 @@ int wmain(int argc, wchar_t** argv) {
     const auto upload = benchmark(argv[1], L"127.0.0.1", 5201, 1, false, stop);
     const auto download = benchmark(argv[1], L"127.0.0.1", 5201, 1, true, stop);
     assert(!upload.error && upload.mbps == 25 && upload.bytes == 3125000 && upload.retransmits == 1);
+    assert(upload.diagnostics.find("Fixture diagnostic on stderr") != std::string::npos);
     assert(!download.error && download.mbps == 20 && download.intervals.size() == 1 && !download.retransmits);
     const auto rejected = benchmark(argv[1], L"127.0.0.1", 5202, 1, false, stop);
     assert(rejected.error && rejected.failure == BenchmarkFailure::exit && rejected.exit_code == 2);
@@ -77,5 +88,5 @@ int wmain(int argc, wchar_t** argv) {
     const auto stopped = benchmark(argv[1], L"127.0.0.1", 5201, 30, false, stop);
     cancel.join();
     assert(stopped.error == ERROR_CANCELLED && stopped.failure == BenchmarkFailure::cancelled);
-    std::puts("Windows loopback ICMP v4/v6, trace, TCP, IP Helper, DNS validation, 10 MiB export and benchmark process fixture passed.");
+    std::puts("Windows loopback, HTTPS policy, IP Helper, 10 MiB export and benchmark process fixture passed.");
 }

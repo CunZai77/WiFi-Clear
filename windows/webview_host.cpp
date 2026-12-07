@@ -4,7 +4,6 @@
 #include "window_icons.h"
 
 #include <commdlg.h>
-#include <bcrypt.h>
 #include <shlobj.h>
 #include <shlwapi.h>
 #include <shellapi.h>
@@ -174,36 +173,14 @@ FileChoice choose_file(HWND owner, bool save, const wchar_t* extension, const wc
     return {{}, CommDlgExtendedError()};
 }
 
-bool verified_iperf(const std::wstring& path) {
-    constexpr std::wstring_view suffix = L"\\usr\\bin\\iperf3.exe";
-    if (path.size() < 3 + suffix.size() || path[1] != L':' || path[2] != L'\\' ||
-        _wcsicmp(path.c_str() + path.size() - suffix.size(), suffix.data()) ||
-        GetDriveTypeW(path.substr(0, 3).c_str()) != DRIVE_FIXED) return false;
-    const auto file = CreateFileW(path.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, 0, nullptr);
-    if (file == INVALID_HANDLE_VALUE) return false;
-    LARGE_INTEGER size{};
-    bool valid = GetFileSizeEx(file, &size) && size.QuadPart > 0 && size.QuadPart < 1024 * 1024;
-    std::vector<unsigned char> bytes(valid ? static_cast<std::size_t>(size.QuadPart) : 0);
-    DWORD count = 0;
-    valid = valid && ReadFile(file, bytes.data(), static_cast<DWORD>(bytes.size()), &count, nullptr) && count == bytes.size();
-    CloseHandle(file);
-    if (!valid) return false;
-    BCRYPT_ALG_HANDLE provider{};
-    if (BCryptOpenAlgorithmProvider(&provider, BCRYPT_SHA256_ALGORITHM, nullptr, 0)) return false;
-    unsigned char digest[32]{};
-    const auto result = BCryptHash(provider, nullptr, 0, bytes.data(), count, digest, sizeof(digest));
-    BCryptCloseAlgorithmProvider(provider, 0);
-    // usr/bin/iperf3.exe from the MSYS2 x64 iperf3-3.22.1-1 package, see README.
-    constexpr unsigned char expected[] = {0xf8,0x57,0x8f,0x1f,0xbd,0x1b,0x36,0x30,0x84,0x21,0x62,0xce,0xbc,0x85,0x63,0x10,
-        0xaa,0xac,0xee,0xa1,0xf7,0xb4,0x1a,0x12,0x06,0x9c,0x39,0xae,0x98,0xca,0x69,0xe8};
-    return result == 0 && std::memcmp(digest, expected, sizeof(digest)) == 0;
-}
-
 DWORD open_terminal(const Request& request) {
     const bool ssh = request.kind == "ssh";
     const auto executable = system_path(ssh ? L"OpenSSH\\ssh.exe" : L"telnet.exe");
     const auto directory = system_path(L".");
     if (executable.empty() || directory.empty()) return ERROR_PATH_NOT_FOUND;
+    const auto attributes = GetFileAttributesW(executable.c_str());
+    if (attributes == INVALID_FILE_ATTRIBUTES) return GetLastError();
+    if (attributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT)) return ERROR_BAD_EXE_FORMAT;
     const auto port = std::to_wstring(request.port);
     const auto host = wide(request.text);
     std::wstring command = L"\"" + executable + L"\" ";
@@ -487,7 +464,8 @@ void Shell::message(ICoreWebView2WebMessageReceivedEventArgs* args) {
     const auto request = decode(raw);
     if (request.request) dispatch(*request.request);
     else if (request.failure_callback) {
-        post(event(request.failure_callback, "Unsupported or invalid diagnostic request."));
+        if (std::string_view(request.failure_callback) != "onNativeError")
+            post(event(request.failure_callback, "Unsupported or invalid diagnostic request."));
         post(event("onNativeError", "Unsupported or invalid diagnostic request."));
     } else if (export_ || raw.find("\"export") != raw.npos) {
         export_.reset();
@@ -519,12 +497,11 @@ void Shell::dispatch(const Request& request) {
         case Op::benchmark: queue_picker(request); return;
         case Op::terminal: {
             const auto now = GetTickCount64();
-            if (now < next_action_) return;
+            if (now < next_action_) { post(event("onTerminalStatus", "busy")); return; }
             next_action_ = now + 1000;
             const auto code = open_terminal(request);
-            if (code) post(event("onNativeError", code == ERROR_FILE_NOT_FOUND || code == ERROR_PATH_NOT_FOUND ?
-                "Install the Windows OpenSSH Client or Telnet Client optional feature for this tool." :
-                "Windows could not open the terminal. Status " + std::to_string(code)));
+            if (code) post(event("onTerminalStatus", code == ERROR_FILE_NOT_FOUND || code == ERROR_PATH_NOT_FOUND ?
+                request.kind + "-missing" : "error:" + std::to_string(code)));
             return;
         }
         default: break;
@@ -586,7 +563,7 @@ void Shell::export_message(const Request& request) {
 }
 
 void Shell::queue_picker(Request request) {
-    if (!picker_ && GetTickCount64() >= next_picker_ && PostMessageW(window_, picker_message, 0, 0)) {
+    if (!picker_ && !export_ && GetTickCount64() >= next_picker_ && PostMessageW(window_, picker_message, 0, 0)) {
         picker_ = std::move(request);
         return;
     }
@@ -601,26 +578,21 @@ void Shell::run_picker() {
     const auto request = std::exchange(picker_, {}).value();
     if (!ready_ || IsIconic(window_)) return;
     modal_ = true;
-    if (request.op == Op::benchmark || request.kind == "sitecheck") {
-        const auto send = [this](const std::string& text) { post(text); };
-        FileChoice choice;
-        if (!backend_.busy()) {
-            const auto system = system_path(L".");
-            const auto default_path = system.substr(0, 3) + L"msys64\\usr\\bin\\iperf3.exe";
-            if (verified_iperf(default_path)) choice.path = default_path;
-            else {
-                choice = choose_file(window_, false, L"exe", L"iPerf3 (iperf3.exe)\0iperf3.exe\0");
-                if (!choice.path.empty() && !verified_iperf(choice.path)) {
-                    post(event("onNativeError", "Select the verified MSYS2 3.22.1-1 iperf3.exe from its usr\\bin folder."));
-                    choice.path.clear();
-                }
+    try {
+        if (request.op == Op::benchmark || request.kind == "sitecheck") {
+            const auto send = [this](const std::string& text) { post(text); };
+            FileChoice choice;
+            if (!backend_.busy()) choice = choose_file(window_, false, L"exe", L"iPerf3 (iperf3.exe)\0iperf3.exe\0");
+            if (ready_) {
+                if (choice.error) post(event("onNativeError", "Windows could not open the iPerf3 file picker."));
+                backend_.start(request, choice.path, send);
             }
-        }
-        if (ready_) {
-            if (choice.error) post(event("onNativeError", "Windows could not open the iPerf3 file picker."));
-            backend_.start(request, choice.path, send);
-        }
-    } else save(request);
+        } else save(request);
+    } catch (const std::exception&) {
+        if (request.op == Op::benchmark || request.kind == "sitecheck")
+            post(event(request.suite ? "onSuiteFailed" : "onProFailed", "Windows could not complete the file action."));
+        else post(event("onExportStatus", "write-failed"));
+    }
     modal_ = false;
     next_picker_ = GetTickCount64() + 500;
     if (fallback_ && window_) PostMessageW(window_, fallback_message, 0, 0);
@@ -669,9 +641,9 @@ void Shell::save(const Request& request) {
         return;
     }
     const auto choice = choose_file(window_, true, ext, filter);
-    if (choice.error) post(event("onNativeError", "Windows could not open the report save dialog."));
-    if (ready_ && !choice.path.empty() && !save_utf8_bytes(choice.path, text))
-        post(event("onNativeError", "Windows could not save the report."));
+    if (choice.error) post(event("onExportStatus", "picker-failed"));
+    else if (ready_ && !choice.path.empty())
+        post(event("onExportStatus", save_utf8_bytes(choice.path, text) ? "saved" : "write-failed"));
 }
 
 void Shell::fail() {

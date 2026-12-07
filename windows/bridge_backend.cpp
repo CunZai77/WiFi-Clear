@@ -255,17 +255,19 @@ DWORD web_stage(const Request& request, const char* stage, std::size_t limit, co
     }
     const bool address = request.op == Op::public_ip;
     const auto result = https_get(wide(request.url), limit, address, stop);
-    put(data.get(), "status", result.error ? "error" : "ok");
-    put(data.get(), "source", address ? "ipify" : request.url.c_str());
+    const bool download = limit && !address;
+    const bool partial = download && result.bytes && result.error;
+    put(data.get(), "status", partial ? "partial" : result.error ? "error" : "ok");
+    put(data.get(), "source", address ? "ipify" : request.url.substr(0, request.url.find_first_of("/?", 8)));
     num(data.get(), "code", result.status);
-    if (result.error) put(data.get(), "detail", "Windows HTTPS status " + std::to_string(result.error));
-    else if (address) put(data.get(), "ip", result.address);
-    else {
+    if (result.error) num(data.get(), "nativeCode", result.error);
+    if (address && !result.error) put(data.get(), "ip", result.address);
+    else if (!result.error || partial) {
         num(data.get(), "ms", result.seconds * 1000);
         num(data.get(), "bytes", result.bytes);
-        if (limit) {
+        if (download) {
             yes(data.get(), "capped", result.bytes == limit);
-            if (result.seconds > 0) num(data.get(), "mbps", result.bytes * 8 / (result.seconds * 1e6));
+            if (result.mbps) num(data.get(), "mbps", *result.mbps);
         }
     }
     if (!stop) emit(std::move(data));
@@ -452,8 +454,6 @@ DWORD run(const Request& request, const std::wstring& executable, const std::ato
         for (std::size_t i = 0; i < std::min<std::size_t>(value.rows.size(), 512); ++i) {
             const auto& neighbor = value.rows[i];
             if (stop) return ERROR_CANCELLED;
-            if (inventory && (neighbor.address.empty() || neighbor.state == NlnsIncomplete || neighbor.state == NlnsUnreachable))
-                continue;
             auto entry = object();
             num(entry.get(), "interfaceIndex", neighbor.interface_index);
             put(entry.get(), "ip", neighbor.address);
@@ -462,7 +462,7 @@ DWORD run(const Request& request, const std::wstring& executable, const std::ato
             num(entry.get(), "state", neighbor.state);
             yes(entry.get(), "router", neighbor.is_router);
             if (inventory) {
-                yes(entry.get(), "alive", true); // The shared list treats this as a display flag.
+                yes(entry.get(), "observed", true);
                 put(entry.get(), "source", "Windows neighbor cache");
             }
             row(entries.get(), std::move(entry));
@@ -548,10 +548,10 @@ void Backend::refresh(bool scan, const Send& send) {
     if (snapshot_.valid()) {
         if (scan && send) {
             if (scanning_ || scan_queued_)
-                send(event("onNativeError", "A Wi-Fi scan is already in progress or queued."));
+                send(event("onScanProgress", scanning_ ? "running" : "queued"));
             else {
                 scan_queued_ = true;
-                send(event("onNativeError", "Wi-Fi scan queued while Windows reads the current connection."));
+                send(event("onScanProgress", "queued"));
             }
         }
         return;
@@ -567,10 +567,10 @@ void Backend::refresh(bool scan, const Send& send) {
         scanning_ = scan;
         if (scan && send) {
             if (last_snapshot_) send(serialize_snapshot(*last_snapshot_, true));
-            else send(event("onNativeError", "Waiting for the Windows Wi-Fi scan."));
+            send(event("onScanProgress", "running"));
         }
     } catch (const std::exception&) {
-        if (send) send(event("onNativeError", "Windows could not start the Wi-Fi read. Try again."));
+        if (send && scan) send(event("onScanProgress", "failed"));
     }
 }
 
@@ -649,8 +649,8 @@ void Backend::tick(const Send& send) {
             if (!suspended_) send(serialize_snapshot(data, false));
             last_snapshot_ = std::move(data);
         } catch (const std::exception&) {
-            send(event("onNativeError", "Windows could not read Wi-Fi data."));
             if (last_snapshot_ && !suspended_) send(serialize_snapshot(*last_snapshot_, false));
+            if (!suspended_) send(event("onScanProgress", "failed"));
         }
         scanning_ = false;
         if (std::exchange(scan_queued_, false)) refresh(true, send);

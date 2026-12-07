@@ -83,12 +83,17 @@ struct HttpsResult {
     DWORD error{}, status{};
     std::size_t bytes{};
     double seconds{};
+    std::optional<double> mbps;
     std::string address;
 };
 // A zero body limit reads headers only. Address lookup accepts one numeric response.
 HttpsResult https_get(const std::wstring& url, std::size_t limit, bool address, const std::atomic_bool& stop);
+namespace https_policy {
+std::optional<std::wstring> redirect_resource(const std::wstring& current, const std::wstring& location);
+std::optional<double> body_rate(std::size_t bytes, double seconds);
+}
 
-enum class BenchmarkFailure { none, input, setup, launch, cancelled, timeout, output, exit, result };
+enum class BenchmarkFailure { none, input, unverified, setup, launch, cancelled, timeout, output, exit, result };
 const char* benchmark_failure_name(BenchmarkFailure failure);
 
 struct Throughput {
@@ -96,6 +101,7 @@ struct Throughput {
     DWORD exit_code{};
     BenchmarkFailure failure{BenchmarkFailure::none};
     std::string output;
+    std::string diagnostics;
     std::optional<double> mbps, seconds, bytes, retransmits;
     std::vector<std::pair<double, double>> intervals; // elapsed seconds and Mbps
 };

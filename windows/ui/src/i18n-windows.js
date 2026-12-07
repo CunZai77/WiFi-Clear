@@ -252,6 +252,20 @@
   'win.diag.record':'DNS 記錄類型','win.diag.run':'執行診斷','win.diag.export':'儲存結果'
  });
  const parity={
+  'win.scan.queued':'Wi-Fi scan queued while Windows reads the current connection.',
+  'win.scan.running':'Waiting for Windows to finish the Wi-Fi scan.',
+  'win.scan.failed':'Windows could not start or read the scan. Try again.',
+  'win.scan.cached':'Windows returned available observations after an unconfirmed or failed scan.',
+  'win.terminal.ssh-missing':'Install OpenSSH Client in Windows Optional Features to use this tool.',
+  'win.terminal.telnet-missing':'Install Telnet Client in Windows Optional Features to use this tool.',
+  'win.terminal.error':'Windows could not open the client. Windows status {code}.',
+  'win.terminal.busy':'Wait a moment before opening another terminal.',
+  'win.export.saved':'Report saved.',
+  'win.export.picker-failed':'Windows could not open the report save dialog.',
+  'win.export.write-failed':'Windows could not save the report.',
+  'win.speed.partial':'Partial download. Showing bytes received before Windows status {code}.',
+  'win.speed.error':'Windows HTTPS status {code}.',
+  'win.speed.httpsNote':'Start to download from the displayed HTTPS server. The default endpoint is Cloudflare.',
   'win.mixed':'Fresh and cached observations',
   'tool.ports':'TCP connection check',
   'tool.ports.desc':'Check explicit TCP ports on one host you enter.',
@@ -286,6 +300,13 @@
  };
  Object.keys(O).forEach(lang=>Object.assign(O[lang],parity));
  Object.assign(O['zh-CN'],{
+  'win.scan.queued':'Windows 正在读取当前连接，Wi-Fi 扫描已排队。','win.scan.running':'正在等待 Windows 完成 Wi-Fi 扫描。',
+  'win.scan.failed':'Windows 无法启动或读取扫描，请重试。','win.scan.cached':'扫描未确认或失败，正在显示 Windows 的可用观测。',
+  'win.terminal.ssh-missing':'请在 Windows 可选功能中安装 OpenSSH 客户端。','win.terminal.telnet-missing':'请在 Windows 可选功能中安装 Telnet 客户端。',
+  'win.terminal.error':'Windows 无法打开客户端，状态代码为 {code}。','win.terminal.busy':'请稍候再打开另一个终端。',
+  'win.export.saved':'报告已保存。','win.export.picker-failed':'Windows 无法打开保存对话框。','win.export.write-failed':'Windows 无法保存报告。',
+  'win.speed.partial':'下载未完成，显示 Windows 状态 {code} 前收到的数据。','win.speed.error':'Windows HTTPS 状态为 {code}。',
+  'win.speed.httpsNote':'开始后会从显示的 HTTPS 服务器下载。默认服务器由 Cloudflare 提供。',
   'win.mixed':'含新观测和缓存',
   'tool.ports':'TCP 连接检查','tool.ports.desc':'检查手动输入的单个主机上的指定 TCP 端口。',
   'tool.cameras':'摄像头线索','tool.cameras.desc':'查看 Windows 邻居缓存中的厂商线索。',
@@ -306,6 +327,13 @@
   'roamv.targetNote':'仅向输入的 IPv4 地址发送 32 字节 ICMP 载荷，使用开始测试时的 Wi-Fi IPv4 地址。'
  });
  Object.assign(O['zh-TW'],{
+  'win.scan.queued':'Windows 正在讀取目前連線，Wi-Fi 掃描已排入佇列。','win.scan.running':'正在等待 Windows 完成 Wi-Fi 掃描。',
+  'win.scan.failed':'Windows 無法啟動或讀取掃描，請再試一次。','win.scan.cached':'掃描未確認或失敗，目前顯示 Windows 的可用觀測。',
+  'win.terminal.ssh-missing':'請在 Windows 選用功能中安裝 OpenSSH 用戶端。','win.terminal.telnet-missing':'請在 Windows 選用功能中安裝 Telnet 用戶端。',
+  'win.terminal.error':'Windows 無法開啟用戶端，狀態代碼為 {code}。','win.terminal.busy':'請稍候再開啟另一個終端機。',
+  'win.export.saved':'報告已儲存。','win.export.picker-failed':'Windows 無法開啟儲存對話方塊。','win.export.write-failed':'Windows 無法儲存報告。',
+  'win.speed.partial':'下載未完成，顯示 Windows 狀態 {code} 前收到的資料。','win.speed.error':'Windows HTTPS 狀態為 {code}。',
+  'win.speed.httpsNote':'開始後會從顯示的 HTTPS 伺服器下載。預設伺服器由 Cloudflare 提供。',
   'win.mixed':'含新觀測與快取',
   'tool.ports':'TCP 連線檢查','tool.ports.desc':'檢查手動輸入的單一主機上的指定 TCP 連接埠。',
   'tool.cameras':'攝影機線索','tool.cameras.desc':'查看 Windows 鄰居快取中的廠商線索。',
@@ -325,6 +353,15 @@
   'roamv.limits':'狀態約每 250 ms 採樣 · Ping 逾時 750 ms · 最長 10 分鐘 · 最小化時停止。',
   'roamv.targetNote':'只向輸入的 IPv4 位址傳送 32 位元組 ICMP 酬載，使用測試開始時的 Wi-Fi IPv4 位址。'
  });
+ const scanLanguage={
+  de:['WLAN-Scan wartet auf das Auslesen der aktuellen Verbindung.','Windows führt den WLAN-Scan aus.','Windows konnte den Scan nicht starten oder lesen. Versuchen Sie es erneut.','Windows zeigt verfügbare Beobachtungen nach einem fehlgeschlagenen oder unbestätigten Scan.'],
+  ja:['Windows が現在の接続を読み取った後に、Wi-Fi スキャンを開始します。','Windows の Wi-Fi スキャンを待っています。','Windows がスキャンを開始または読み取れませんでした。もう一度お試しください。','スキャンに失敗したか確認できなかったため、利用可能な観測結果を表示しています。'],
+  ko:['Windows에서 현재 연결을 읽은 뒤 Wi-Fi 검색을 시작합니다.','Windows에서 Wi-Fi 검색을 마칠 때까지 기다리는 중입니다.','Windows에서 검색을 시작하거나 읽지 못했습니다. 다시 시도하세요.','검색을 확인하지 못했거나 실패하여 Windows의 사용 가능한 관측 결과를 표시합니다.'],
+  ru:['Сканирование Wi-Fi начнётся после чтения текущего подключения.','Ожидание завершения сканирования Wi-Fi в Windows.','Windows не удалось запустить или прочитать сканирование. Повторите попытку.','Показаны доступные наблюдения Windows после сбоя или неподтверждённого сканирования.'],
+  tr:['Windows geçerli bağlantıyı okuduktan sonra Wi-Fi taraması başlayacak.','Windows’un Wi-Fi taramasını tamamlaması bekleniyor.','Windows taramayı başlatamadı veya okuyamadı. Tekrar deneyin.','Başarısız ya da doğrulanamayan taramadan sonra mevcut gözlemler gösteriliyor.'],
+ };
+ for(const [lang,messages] of Object.entries(scanLanguage))
+  ['queued','running','failed','cached'].forEach((key,index)=>{O[lang]['win.scan.'+key]=messages[index];});
  var catalogs=root.WifiI18nCatalogs||(root.WifiI18nCatalogs={});
  function merge(lang,catalog){var o=O[lang];if(o&&catalog)for(var k in o)if(Object.prototype.hasOwnProperty.call(o,k))catalog[k]=o[k];return catalog;}
  Object.keys(O).forEach(function(lang){

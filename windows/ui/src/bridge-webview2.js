@@ -102,6 +102,19 @@
    if(state.languages!==langs&&window.WifiI18n)window.WifiI18n.systemChanged();
    return;
   }
+  if(msg.event==='onScanProgress'){
+   window.WifiWindowsScanProgress?.(msg.data);
+   return;
+  }
+  if(msg.event==='onTerminalStatus'||msg.event==='onExportStatus'){
+   const value=String(msg.data||'');
+   const terminal=msg.event==='onTerminalStatus';
+   const match=terminal&&/^error:([0-9]+)$/.exec(value);
+   const allowed=terminal?['ssh-missing','telnet-missing','busy']:['saved','picker-failed','write-failed'];
+   if(match)window.onNativeError?.(WifiI18n.t('win.terminal.error',{code:match[1]}));
+   else if(allowed.includes(value))window.onNativeError?.(WifiI18n.t((terminal?'win.terminal.':'win.export.')+value));
+   return;
+  }
   if(['onNativeData','onNativeError','onProEvent','onProFailed','onSuiteEvent','onSuiteFailed','onMacResult','onRoamEvent','onRoamStartFailed','appBack'].indexOf(msg.event)<0)return;
   var diagnostics=window.WifiWindowsDiagnostics;
   if(diagnostics&&((msg.event==='onProEvent'&&diagnostics.event(msg.data))||

@@ -2,6 +2,7 @@
 #include "calculators.h"
 #include "tools_panel.h"
 #include "window_icons.h"
+#include "system_path.h"
 #include "version.h"
 #ifdef WIFI_WEBVIEW2
 #include "webview_host.h"
@@ -798,7 +799,16 @@ void Window::command(int id, int event) {
         case refresh_id: request(false); break;
         case rescan_id: request(true); break;
         case location_id: open_settings(L"ms-settings:privacy-location"); break;
-        case services_id: open_settings(L"services.msc"); break;
+        case services_id: {
+            const auto console = wifi::system_path(L"mmc.exe"), services = wifi::system_path(L"services.msc");
+            const auto arguments = L"\"" + services + L"\"";
+            if (console.empty() || services.empty() || GetFileAttributesW(services.c_str()) == INVALID_FILE_ATTRIBUTES ||
+                reinterpret_cast<INT_PTR>(ShellExecuteW(hwnd_, L"open", console.c_str(), arguments.c_str(),
+                    wifi::system_path(L".").c_str(), SW_SHOWNORMAL)) <= 32)
+                MessageBoxW(hwnd_, tr(L"Windows could not open Services.", L"Windows 无法打开服务。").c_str(),
+                    L"WiFi Clear", MB_OK | MB_ICONWARNING);
+            break;
+        }
         case wifi_settings_id: open_settings(L"ms-settings:network-wifi"); break;
         case help_id:
             MessageBoxW(hwnd_, tr(L"WiFi Clear " WIFI_CLEAR_VERSION_WIDE L" · Windows development build\n\nRefresh reads the Windows Wi-Fi cache. Rescan requests a driver scan. More diagnostics contains Ping, traceroute, DNS records, network configuration and engineering tools.\n\nCopyright 2026 CunZai77\nPolyForm Noncommercial License 1.0.0\nhttps://github.com/CunZai77/WiFi-Clear",

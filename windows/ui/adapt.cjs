@@ -14,11 +14,14 @@ function adapt(files) {
  edit('fieldwork-ui.js',[
   ["${input('server',T('field.iperfServer'))}","${input('web',T('win.health.httpsOptional'),'url')}${input('server',T('win.accept.iperfOptional'))}"],
   ["lan:true,lanServer:","url:validateURL(v.web),lanServer:"],
+  ["parameters:{...cfg}","parameters:{...cfg,url:undefined}"],
   ["T('field.physicalWifi')","T('win.health.route')"],
  ]);
  edit('suite-ui.js',[
   ["ports:'1-1024'","ports:''"],
   ["dns:'www.baidu.com',url:'https://www.baidu.com'","dns:'',url:'',mb:'16'"],
+  ["speedMode:'iperf'","speedMode:'https'"],
+  ["download:'',upload:''","download:'https://speed.cloudflare.com/__down',upload:''"],
   ["case 'publicip':return input('target',T('suite.ipInput'));","case 'publicip':return '';"],
   ["input('ports',T('suite.portRange'))","input('ports',T('win.ports.list'))"],
   ["case 'speedtest':return", "case 'speedtest':if(v.speedMode==='https')return speedMode()+input('download',T('video.downloadUrl'),'url')+input('mb',T('video.readLimit'),'number');return speedMode()+"],
@@ -26,20 +29,21 @@ function adapt(files) {
   ["function form(){", "const speedMode=()=>select('speedMode',T('win.speed.method'),[['iperf','iPerf3'],['https',T('win.speed.https')]]);\nfunction form(){"],
   ["input('dns',T('suite.dnsDomain'))+input('url',T('suite.httpsUrl'),'url')","input('dns',T('win.health.dnsOptional'))+input('url',T('win.health.httpsOptional'),'url')"],
   ["if(selected==='speedtest')return speedOutput(job);","if(selected==='speedtest'&&job.kind!=='download')return speedOutput(job);"],
-  ["const rows=job.rows,dropped", "if(job.kind==='download'){const r=job.rows.at(-1);return pairs([[T('suite.status'),job.running?T('suite.running'):job.reason],[T('suite.download'),num(r?.mbps,' Mbps')],['Bytes',r?.bytes],['HTTP',r?.code||'—'],[T('common.source'),r?.source],[T('common.notes'),r?.detail||(r?.capped?T('video.capped'):'')]]);}\n if(job.kind==='ipquery'){const r=job.rows.at(-1);return pairs([[T('suite.status'),job.running?T('suite.running'):job.reason],[T('suite.publicExit'),r?.ip],[T('common.source'),'ipify'],[T('common.notes'),r?.detail]]);}\n const rows=job.rows,dropped"],
+  ["const rows=job.rows,dropped", "if(job.kind==='download'){const r=job.rows.at(-1);const detail=r?.nativeCode?T(r.status==='partial'?'win.speed.partial':'win.speed.error',{code:r.nativeCode}):r?.capped?T('video.capped'):'';return pairs([[T('suite.status'),job.running?T('suite.running'):job.reason],[T('suite.download'),num(r?.mbps,' Mbps')],['Bytes',r?.bytes],['HTTP',r?.code||'—'],[T('common.source'),r?.source],[T('common.notes'),detail]]);}\n if(job.kind==='ipquery'){const r=job.rows.at(-1);return pairs([[T('suite.status'),job.running?T('suite.running'):job.reason],[T('suite.publicExit'),r?.ip],[T('common.source'),'ipify'],[T('common.notes'),r?.nativeCode?T('win.speed.error',{code:r.nativeCode}):'']]);}\n const rows=job.rows,dropped"],
   [/^ const speed=stage=>.*\n let lane=.*\n/m,""],
   [/^ section\(T\('health.speedLan'\).*\n/m,""],
   ["line(T('health.wifiEncryption'),encrypted)+line(T('health.rogueWifi'),T('health.notChecked'))+line(T('health.arp'),T('health.notChecked'))+line(T('health.dnsHijack'),T('health.notChecked'))","line(T('health.wifiEncryption'),encrypted)"],
   ["T('health.securityNote')","T('win.health.encryption')"],
   ["T('health.intro')","T('win.health.route')"],
-  ["${T('health.webNote',{e:e(web?.detail||'')})}","${e([dns?.detail,web?.detail].filter(Boolean).join(' · '))}"],
+  ["${T('health.webNote',{e:e(web?.detail||'')})}","${e([dns?.detail,web?.nativeCode?T('win.speed.error',{code:web.nativeCode}):''].filter(Boolean).join(' · '))}"],
   ["T('suite.ipwhoNote')","T('win.public.note')"],
   ["id==='ping'&&job?T('health.retest'):T('common.startTest')","id==='publicip'?T('win.public.action'):id==='ping'&&job?T('health.retest'):T('common.startTest')"],
-  ["T('suite.iperfNote')","v.speedMode==='https'?T('video.downloadNote'):T('win.speed.iperf')"],
+  ["T('suite.iperfNote')","v.speedMode==='https'?T('win.speed.httpsNote'):T('win.speed.iperf')"],
   ["if(selected==='speedtest'){\n  const rate", "if(selected==='speedtest'&&v.speedMode==='https')return idle(T('win.speed.https'),[]);\n if(selected==='speedtest'){\n  const rate"],
   ["figs:[[e([r.country,r.city].filter(Boolean).join(' / ')||'—'),T('suite.countryCity')],[e(r.connection?.isp||'—'),T('suite.provider')]]","figs:[[T('win.public.provider'),T('common.source')]]"],
   ["if(r)return C.console({label:e(T('suite.publicExit'))","if(r?.ip)return C.console({label:e(T('suite.publicExit'))"],
-  ["if(selected==='publicip')return {kind:'ipquery',target};if(selected==='speedtest'){","if(selected==='publicip')return {kind:'ipquery',target:''};if(selected==='speedtest'&&v.speedMode==='https')return {kind:'download',url:windowsHttps(v.download),mb:S.integer(v.mb,1,64,'MiB')};if(selected==='speedtest'){"],
+  ["if(selected==='publicip')return {kind:'ipquery',target};if(selected==='speedtest'){","if(selected==='publicip')return {kind:'ipquery',target:''};if(selected==='speedtest'&&v.speedMode==='https'){const mb=S.integer(v.mb,1,64,'MiB');const url=windowsHttps(v.download);return {kind:'download',url:url==='https://speed.cloudflare.com/__down'?url+'?bytes='+mb*1048576:url,mb};}if(selected==='speedtest'){"],
+  ["parameters:{...v},result,job","parameters:{...v,url:undefined,download:undefined},result,job"],
   ["streams:S.integer(v.streams,1,30,T('suite.parallel'))","streams:1"],
   ["target=S.host(target||c.gateway||'');","target=S.host(selected==='ports'?target:target||c.gateway||'');"],
   [/let l=\{\};try\{l=JSON\.parse.*?lanPort:l\.port\|\|5201\};(?=\})/,"return {kind:'health',target,dns:v.dns.trim()?S.host(v.dns):'',url:v.url.trim()?windowsHttps(v.url):''};"],
@@ -58,6 +62,7 @@ function adapt(files) {
   ["T('video.findStatus',{e:e(task.reason||T('video.finding')),length:rows.filter(x=>x.alive).length,checked:task.checked||0,total:task.total,value:task.demo?` ${T('common.sampleSuffix')}`:''})","T('win.device.count',{count:rows.length,status:task.reason||T('common.testing')})"],
   ["label:e(T('suite.consoleTarget',{target:task.target||'—'})),value:String(id==='cameras'?clues:alive.length)","label:e(T('win.device.cached')),value:String(id==='cameras'?clues:alive.length)"],
   ["figs:[[e((task.checked||0)+' / '+(task.total||'—')),T('video.checkedTotal')],id==='cameras'?[String(alive.length),T('video.devicesFound')]:null]","figs:id==='cameras'?[[String(alive.length),T('video.devicesFound')]]:[]"],
+  [/\balive\b/g,"observed"],
  ]);
 }
 
