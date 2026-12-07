@@ -184,7 +184,11 @@ DnsReply query_dns(const std::wstring& name, DnsType type) {
     const std::unique_ptr<DNS_RECORD, decltype(release)> records(raw, release);
     if (result.error) return result;
     for (auto* row = records.get(); row && result.records.size() < 512; row = row->pNext) {
-        if (row->Flags.S.Section != DnsSectionAnswer || (row->wType != numeric && row->wType != DNS_TYPE_CNAME)) continue;
+        // The Windows resolver can synthesize a data-bearing record with section zero,
+        // for example localhost. A wire question has no resource data.
+        const auto section = row->Flags.S.Section;
+        if (!row->wDataLength || (section != DnsSectionAnswer && section != DnsSectionQuestion) ||
+            (row->wType != numeric && row->wType != DNS_TYPE_CNAME)) continue;
         result.records.push_back({row->pName ? row->pName : L"", row->wType, row->dwTtl, dns_value(*row)});
     }
     return result;
