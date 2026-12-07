@@ -145,6 +145,32 @@ bool icon_size(HICON icon, int width, int height) {
     return matches;
 }
 
+bool check_icon_group(const wchar_t* exe) {
+    const auto image = LoadLibraryExW(exe, nullptr, LOAD_LIBRARY_AS_DATAFILE | LOAD_LIBRARY_AS_IMAGE_RESOURCE);
+    if (!image) return false;
+    const auto group = FindResourceW(image, MAKEINTRESOURCEW(101), RT_GROUP_ICON);
+    const auto size = group ? SizeofResource(image, group) : 0;
+    auto* data = group ? static_cast<BYTE*>(LockResource(LoadResource(image, group))) : nullptr;
+    bool valid = data && size >= 6 && (size - 6) % 14 == 0;
+    for (const int requested : {16, 20, 24, 32, 48, 256}) {
+        if (!valid) break;
+        const auto id = LookupIconIdFromDirectoryEx(data, TRUE, requested, requested, LR_DEFAULTCOLOR);
+        const auto dimension = requested == 256 ? 0 : requested;
+        bool exact = false;
+        for (DWORD offset = 6; offset < size; offset += 14) {
+            const auto frame = data + offset;
+            if (frame[0] == dimension && frame[1] == dimension && (frame[12] | (frame[13] << 8)) == id) {
+                exact = true;
+                break;
+            }
+        }
+        valid = exact;
+    }
+    FreeLibrary(image);
+    if (valid) std::wprintf(L"Windows icon group selected exact 16/20/24/32/48/256 px frames.\n");
+    return valid;
+}
+
 bool check_icons(HWND app, const wchar_t* exe) {
     const auto check_window = [&](WPARAM kind, UINT dpi, UINT actual_dpi) {
         const bool small = kind != ICON_BIG;
@@ -166,7 +192,7 @@ bool check_icons(HWND app, const wchar_t* exe) {
     if (large) DestroyIcon(large);
     if (small) DestroyIcon(small);
     if (shell) std::wprintf(L"Windows shell extracted 32-bit small and large icons from the packaged EXE.\n");
-    return shell;
+    return shell && check_icon_group(exe);
 }
 
 }  // namespace
