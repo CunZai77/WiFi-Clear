@@ -53,6 +53,7 @@
 
 ## 参考与致谢
 
+- [fffbill](https://github.com/fffbill) 提供了项目灵感，并提出了大部分功能构想。
 - [analiti](https://analiti.com/) — 参考了信号、信道和连接详情的组织方式.
 - [TP-LINK 网络百宝箱](https://security.tp-link.com.cn/m/service2/detail_article_4546.html) — 参考了现场勘测流程与工程计算工具.
 - 感谢社区分享 ZHISHENG WEATHER TERMINAL 的界面截图，为重要读数的排版提供了参考。

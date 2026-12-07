@@ -53,6 +53,7 @@ Connect to Wi-Fi and open **Overview** to see the current link. Tap **Rescan** a
 
 ## Credits
 
+- [fffbill](https://github.com/fffbill) inspired the project and proposed most of its feature ideas.
 - CunZai77 leads WiFi Clear and tested the Windows preview on real hardware.
 - Claude (Anthropic) designed the Android-derived Windows dashboard and worked on its desktop visual assets.
 - GPT (OpenAI Codex) implemented the Windows diagnostics, WebView2 host and integration, and DPI-aware window icon selection.
