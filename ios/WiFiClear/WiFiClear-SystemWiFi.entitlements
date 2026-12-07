@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Everything in WiFiClear.entitlements, plus items the owner's current profile does NOT have:
+	     HotspotHelper (NEHotspotHelper.register; Apple DTS says also needed by the evaluation provider),
+	     multicast (SSDP) and com.apple.wifi.manager-access (MobileWiFi). A provisioning profile that does not
+	     list an item makes iOS refuse to install the app: use WiFiClear.entitlements in that case. -->
+	<key>com.apple.developer.networking.wifi-info</key>
+	<true/>
+	<key>com.apple.developer.networking.HotspotConfiguration</key>
+	<true/>
+	<key>com.apple.developer.networking.networkextension</key>
+	<array>
+		<string>hotspot-provider</string>
+	</array>
+	<key>keychain-access-groups</key>
+	<array>
+		<string>$(AppIdentifierPrefix)cn.wificlear.shared</string>
+	</array>
+	<key>com.apple.developer.networking.HotspotHelper</key>
+	<true/>
+	<key>com.apple.developer.networking.multicast</key>
+	<true/>
+	<key>com.apple.wifi.manager-access</key>
+	<true/>
+</dict>
+</plist>

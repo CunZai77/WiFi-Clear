@@ -1,0 +1,198 @@
+# iOS build: unsigned IPA, unit tests and simulator screenshots. Runs only for ios/* branches and by hand,
+# so Android work is not affected.
+name: iOS
+
+on:
+  push:
+    branches: ["ios/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tools
+        run: |
+          # The hotspot extension APIs (NEHotspotManager and its providers) need the iOS 26 SDK or later:
+          # use the newest Xcode installed on the runner.
+          ls -d /Applications/Xcode*.app
+          XCODE=$(ls -d /Applications/Xcode_*.app | grep -v -i beta | sort -V | tail -1)
+          sudo xcode-select -s "$XCODE/Contents/Developer"
+          xcodebuild -version
+          xcodebuild -showsdks | grep -i ios
+          brew install xcodegen
+          xcodegen --version
+
+      - name: Generate the Xcode project
+        run: |
+          xcodegen generate --spec project.yml
+          # The committed project must match project.yml.
+          if git ls-files --error-unmatch WiFiClear.xcodeproj/project.pbxproj >/dev/null 2>&1; then
+            git diff --exit-code -- WiFiClear.xcodeproj/project.pbxproj WiFiClear.xcodeproj/xcshareddata
+          fi
+
+      - name: Pick a simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json,sys
+          d=json.load(sys.stdin)["devices"]
+          c=[(k,x) for k,v in d.items() if "iOS" in k for x in v if x["name"].startswith("iPhone") and "Pro" in x["name"] and "Max" not in x["name"]]
+          c=c or [(k,x) for k,v in d.items() if "iOS" in k for x in v if x["name"].startswith("iPhone")]
+          c.sort(key=lambda t:t[0])
+          print(c[-1][1]["udid"])')
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl list devices | grep "$UDID"
+
+      - name: Resolve packages
+        run: xcodebuild -resolvePackageDependencies -project WiFiClear.xcodeproj -scheme WiFiClear -clonedSourcePackagesDirPath "$RUNNER_TEMP/spm"
+
+      - name: Unit tests (simulator)
+        run: |
+          set -o pipefail
+          xcodebuild test -project WiFiClear.xcodeproj -scheme WiFiClear -configuration Debug \
+            -destination "platform=iOS Simulator,id=$UDID" -clonedSourcePackagesDirPath "$RUNNER_TEMP/spm" \
+            -derivedDataPath "$RUNNER_TEMP/dd-test" -resultBundlePath "$RUNNER_TEMP/tests.xcresult" \
+            CODE_SIGNING_ALLOWED=NO | tee "$RUNNER_TEMP/test.log" | grep -E "Test Case|error:|warning: .*WiFiClear|\*\* TEST" || true
+          grep -q "\*\* TEST SUCCEEDED \*\*" "$RUNNER_TEMP/test.log"
+
+      - name: Build for iPhone (unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild build -project WiFiClear.xcodeproj -scheme WiFiClear -configuration Release \
+            -sdk iphoneos -destination "generic/platform=iOS" -clonedSourcePackagesDirPath "$RUNNER_TEMP/spm" \
+            -derivedDataPath "$RUNNER_TEMP/dd-device" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" | tee "$RUNNER_TEMP/device.log" | grep -E "error:|\*\* BUILD" || true
+          grep -q "\*\* BUILD SUCCEEDED \*\*" "$RUNNER_TEMP/device.log"
+
+      - name: Package the unsigned IPAs
+        run: |
+          APP="$RUNNER_TEMP/dd-device/Build/Products/Release-iphoneos/WiFiClear.app"
+          test -d "$APP"
+          ls -la "$APP/Extensions"
+          test -d "$APP/Extensions/HotspotEvaluation.appex"
+          test -d "$APP/Extensions/HotspotAuthentication.appex"
+          OUT="$RUNNER_TEMP/ipa"
+          mkdir -p "$OUT"
+          SHA=$(git rev-parse --short HEAD)
+          BUILD=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP/Info.plist")
+          BASE="WiFi-Clear-iOS-1.2.0-$BUILD-$SHA-unsigned.ipa"
+          EXT="WiFi-Clear-iOS-1.2.0-$BUILD-$SHA-hotspot-ext-unsigned.ipa"
+          # Main IPA: no app extensions, so one provisioning profile (the app's) signs it, as with test build 1.
+          # Build marker for the self-check: which IPA this is and from which commit (the app is unsigned here, so
+          # editing its Info.plist is safe; the signing tool signs the edited file).
+          mark() { /usr/libexec/PlistBuddy -c "Add :WFCBuildVariant string $2" -c "Add :WFCBuildCommit string $SHA" "$1/Info.plist"; }
+          rm -rf "$OUT/Payload" && mkdir -p "$OUT/Payload" && cp -R "$APP" "$OUT/Payload/"
+          rm -rf "$OUT/Payload/WiFiClear.app/Extensions"
+          mark "$OUT/Payload/WiFiClear.app" without-extensions
+          /usr/libexec/PlistBuddy -c "Print :WFCBuildVariant" -c "Print :WFCBuildCommit" "$OUT/Payload/WiFiClear.app/Info.plist"
+          (cd "$OUT" && zip -qry "$BASE" Payload && rm -rf Payload)
+          # Hotspot IPA: also carries the hotspot evaluation / authentication provider extensions, each of which
+          # needs its own App ID and provisioning profile when signing.
+          mkdir -p "$OUT/Payload" && cp -R "$APP" "$OUT/Payload/"
+          mark "$OUT/Payload/WiFiClear.app" with-extensions
+          /usr/libexec/PlistBuddy -c "Print :WFCBuildVariant" -c "Print :WFCBuildCommit" "$OUT/Payload/WiFiClear.app/Info.plist"
+          (cd "$OUT" && zip -qry "$EXT" Payload && rm -rf Payload)
+          cp WiFiClear/WiFiClear.entitlements WiFiClear/WiFiClear-SystemWiFi.entitlements HotspotExtensions/HotspotExtension.entitlements "$OUT/"
+          (cd "$OUT" && shasum -a 256 "$BASE" > "$BASE.sha256" && shasum -a 256 "$EXT" > "$EXT.sha256")
+          lipo -info "$APP/WiFiClear"
+          otool -L "$APP/WiFiClear" | head -40
+          for x in "$APP" "$APP"/Extensions/*.appex; do
+            /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$x/Info.plist"
+            /usr/libexec/PlistBuddy -c "Print :EXAppExtensionAttributes:EXExtensionPointIdentifier" "$x/Info.plist" 2>/dev/null || true
+            /usr/libexec/PlistBuddy -c "Print :MinimumOSVersion" "$x/Info.plist"
+          done
+          ls -la "$OUT"
+          echo "### Unsigned IPAs" >> "$GITHUB_STEP_SUMMARY"
+          for NAME in "$BASE" "$EXT"; do
+            echo "- \`$NAME\` · $(stat -f %z "$OUT/$NAME") bytes · SHA-256 \`$(cut -d' ' -f1 "$OUT/$NAME.sha256")\`" >> "$GITHUB_STEP_SUMMARY"
+          done
+
+      - name: Smoke-test the signing check script on the unsigned hotspot-ext IPA
+        run: |
+          IPA=$(ls "$RUNNER_TEMP"/ipa/*-hotspot-ext-unsigned.ipa)
+          bash tools/verify-signing.sh "$IPA"
+
+      - name: Build for the simulator
+        run: |
+          set -o pipefail
+          xcodebuild build -project WiFiClear.xcodeproj -scheme WiFiClear -configuration Debug \
+            -destination "platform=iOS Simulator,id=$UDID" -clonedSourcePackagesDirPath "$RUNNER_TEMP/spm" \
+            -derivedDataPath "$RUNNER_TEMP/dd-sim" CODE_SIGNING_ALLOWED=NO | tee "$RUNNER_TEMP/sim.log" | grep -E "error:|\*\* BUILD" || true
+          grep -q "\*\* BUILD SUCCEEDED \*\*" "$RUNNER_TEMP/sim.log"
+
+      - name: Launch in the simulator and take screenshots
+        run: |
+          APP="$RUNNER_TEMP/dd-sim/Build/Products/Debug-iphonesimulator/WiFiClear.app"
+          SHOTS="$RUNNER_TEMP/screenshots"
+          mkdir -p "$SHOTS"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl ui "$UDID" appearance light || true
+          xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 || true
+          # Same marker as the hotspot-ext IPA, so the screenshots show the build section filled in.
+          /usr/libexec/PlistBuddy -c "Add :WFCBuildVariant string with-extensions" -c "Add :WFCBuildCommit string $(git rev-parse --short HEAD)" "$APP/Info.plist"
+          xcrun simctl install "$UDID" "$APP"
+          for SCREEN in overview toolbox ping settings selfcheck selfcheck-hotspot selfcheck-enable channels networks; do
+            xcrun simctl terminate "$UDID" cn.wificlear.app.ios >/dev/null 2>&1 || true
+            xcrun simctl launch "$UDID" cn.wificlear.app.ios -screen "$SCREEN" -AppleLanguages "(zh-Hans)" -AppleLocale zh_CN
+            if [ "$SCREEN" = selfcheck-enable ]; then sleep 20; else sleep 12; fi
+            xcrun simctl io "$UDID" screenshot "$SHOTS/$SCREEN.png"
+            # The app must still be running: no crash at start-up or while the view opened.
+            xcrun simctl spawn "$UDID" launchctl list | grep -q "cn.wificlear.app.ios" || { echo "App is not running after $SCREEN"; exit 1; }
+          done
+          xcrun simctl terminate "$UDID" cn.wificlear.app.ios || true
+          # A second run in English and dark appearance for the overview and the self-check.
+          xcrun simctl ui "$UDID" appearance dark || true
+          for SCREEN in overview selfcheck; do
+            xcrun simctl launch "$UDID" cn.wificlear.app.ios -screen "$SCREEN" -AppleLanguages "(en)" -AppleLocale en_US
+            sleep 12
+            xcrun simctl io "$UDID" screenshot "$SHOTS/$SCREEN-en-dark.png"
+            xcrun simctl terminate "$UDID" cn.wificlear.app.ios || true
+          done
+          ls -la "$SHOTS"
+
+      - name: Collect the app log
+        if: always()
+        run: |
+          xcrun simctl spawn "$UDID" log show --last 10m --style compact --predicate 'process == "WiFiClear"' > "$RUNNER_TEMP/app.log" 2>/dev/null || true
+          tail -n 80 "$RUNNER_TEMP/app.log" || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WiFi-Clear-iOS-unsigned-ipa
+          path: ${{ runner.temp }}/ipa
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WiFi-Clear-iOS-simulator-screenshots
+          path: ${{ runner.temp }}/screenshots
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: WiFi-Clear-iOS-logs
+          path: |
+            ${{ runner.temp }}/*.log
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: WiFi-Clear-iOS-xcodeproj
+          path: ios/WiFiClear.xcodeproj
+          if-no-files-found: ignore

@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>zh_CN</string>
+	<key>CFBundleDisplayName</key>
+	<string>WiFi 明白</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(MARKETING_VERSION)</string>
+	<key>CFBundleVersion</key>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>zh_CN</string>
+		<string>zh_TW</string>
+		<string>en</string>
+		<string>ja</string>
+		<string>ko</string>
+		<string>tr</string>
+		<string>ru</string>
+		<string>de</string>
+	</array>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>iOS 只在获得定位权限后才把当前 Wi-Fi 的名称和 BSSID 交给 App。WiFi 明白不读取、不保存你的位置。 / iOS gives an app the current Wi-Fi name and BSSID only with location permission. WiFi Clear does not read or keep your location.</string>
+	<key>NSLocationTemporaryUsageDescriptionDictionary</key>
+	<dict>
+		<key>WiFiName</key>
+		<string>需要精确位置权限才能显示当前 Wi-Fi 名称。 / Precise location is needed to show the current Wi-Fi name.</string>
+	</dict>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>用于你主动开始的局域网测试：Ping、端口检测、设备发现、iPerf3、SSH/Telnet。 / Used for the LAN tests you start: ping, port check, device discovery, iPerf3, SSH/Telnet.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>用于光学亮点检查（查找可疑镜头反光），照片只保存在本机。 / Used for the optical bright-spot check; photos stay on the phone.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>用于导入平面图图片。 / Used to import a floor-plan image.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_http._tcp</string>
+		<string>_https._tcp</string>
+		<string>_ipp._tcp</string>
+		<string>_printer._tcp</string>
+		<string>_airplay._tcp</string>
+		<string>_raop._tcp</string>
+		<string>_googlecast._tcp</string>
+		<string>_smb._tcp</string>
+		<string>_afpovertcp._tcp</string>
+		<string>_ssh._tcp</string>
+		<string>_rtsp._tcp</string>
+		<string>_hap._tcp</string>
+		<string>_companion-link._tcp</string>
+		<string>_device-info._tcp</string>
+		<string>_workstation._tcp</string>
+		<string>_spotify-connect._tcp</string>
+		<string>_sonos._tcp</string>
+		<string>_homekit._tcp</string>
+		<string>_onvif._tcp</string>
+		<string>_axis-video._tcp</string>
+	</array>
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>LaunchBackground</string>
+	</dict>
+	<key>UIRequiredDeviceCapabilities</key>
+	<array>
+		<string>arm64</string>
+	</array>
+	<key>UIStatusBarStyle</key>
+	<string>UIStatusBarStyleDefault</string>
+	<key>UIViewControllerBasedStatusBarAppearance</key>
+	<true/>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+	</array>
+</dict>
+</plist>
