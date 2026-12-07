@@ -10,27 +10,27 @@ Inventory from Android's Overview, Channels, Networks, Roaming and Toolbox pages
 | Scan permission, completion, cache and freshness | Request and wait for ACM completion, show cache status | Track request, subscription and notification outcomes independently. Treat BSS host timestamps as observation evidence. Windows may report cached or mixed results even after a completion event. |
 | Channels, charts, overlay and two recommendations by band and width | Occupancy table and 2.4 GHz 1/6/11 shortlist | Provide occupancy data and graph. Preserve qualified estimates until reliable width data and regional eligibility are available. |
 | Wi-Fi View and signal tone | Absent | Display a sampled link-quality chart and timestamp ages for individual scan observations. Audible guidance and persistent AP-specific trends remain open. |
-| Roaming and diagnostic correlation | Absent | The connection result includes BSSID. Recording transitions and correlating them with Ping require additional WLAN monitoring and physical verification. |
+| Roaming and diagnostic correlation | Absent | The desktop logs sampled BSSID transitions and correlates them with Ping from the adapter's initial IPv4 address. Real handoff timing requires physical verification. |
 | Continuous Ping, statistics, trend and history | Absent | Native ICMP, timestamps, explicit failure codes, cancellation, bounded history, CSV. |
 | Tracert | Absent | Bounded IPv4 ICMP TTL path with per-hop results. |
-| Connectivity suite and Network Health | DNS address lookup only | Resolve a user-selected endpoint, inspect the Windows best route, then run ICMP or one TCP connectivity check. IP configuration can also be read independently. Android's staged gateway, DNS, HTTPS and site checks remain open. |
+| Connectivity suite and Network Health | DNS address lookup only | Gateway Ping and optional DNS and HTTPS stages use Windows routing. IP configuration and route lookup are independently available. |
 | DNS records and resolver diagnostics | Host lookup only | Windows resolver plus typed A, AAAA, CNAME, MX, TXT, NS, SOA, SRV and PTR queries. |
-| IPv4 subnet and IP type, local and public IP | IPv4 prefix | Extend offline subnet input to dotted masks. Separate local adapter details and address classification from opt-in public IP lookups. |
-| Speed test and paired LAN benchmarks | Absent | User starts upload or download against an explicit iPerf3 server. A separately installed trusted Windows client can run under a bounded process. Public HTTP speed tests and automatic paired runs are separate work. |
-| TCP port checks | Absent | One explicitly chosen endpoint and port per run for normal connectivity diagnostics. |
-| Discovery, aliases and camera clues | Absent | Read the Windows local neighbor cache with address, interface, state and OUI results. Active discovery, service enumeration, camera clues and alias history remain open. |
-| SSH and Telnet, terminal history and saved commands | Absent | Separate terminal integration. Preserve SSH host verification, never persist credentials, and explicitly document plaintext Telnet if brought over. |
+| IPv4 subnet and IP type, local and public IP | IPv4 prefix | Offline subnet calculations accept dotted masks. Adapter details and address classification are local. The desktop's explicit public IP action contacts ipify. |
+| Speed test and paired LAN benchmarks | Absent | The user selects an HTTPS download or starts a single iPerf3 stream to an explicit private IPv4 target. The desktop validates the installed MSYS2 client. Live Windows throughput is pending verification. |
+| TCP port checks | Absent | One expressly entered host and up to eight distinct, explicit ports. |
+| Discovery, aliases and camera clues | Absent | Read the Windows neighbor cache for address, interface, state and OUI. Vendor registration can be a camera clue. |
+| SSH and Telnet, terminal history and saved commands | Absent | Use the installed Windows client for one entered host. The native console handles SSH host verification and credentials. Telnet is plaintext. |
 | MAC lookup | Absent | Embedded Android OUI table with distinct unknown, multicast and locally administered outcomes. |
 | PoE budget | Absent | Offline standard and supply calculator. Multi-device allocations remain a UI extension. |
 | Bridge and Fresnel clearance | Absent | Offline path geometry and free-space loss from user-entered distance and frequency. |
 | Camera storage, focal length and bandwidth | Absent | Offline engineering calculators are independent of camera hardware. |
 | Camera optical review | Absent | Android-specific capture workflow. Windows camera adaptation needs a separate capability and permission model. |
 | AP interference and local interference sampling | 2.4 GHz count estimate | Windows BSS overlap and occupancy estimates. A Wi-Fi NIC alone cannot characterize non-Wi-Fi spectrum or airtime. |
-| Site acceptance and coverage projects | Absent | Native samples and probes can feed the report model. Project persistence, threshold checks and floor-plan UI remain open. |
+| Site acceptance and coverage projects | Absent | Record RSSI and Ping with optional HTTPS and iPerf3 stages. Keep local project data, customizable thresholds and manually placed floor-plan points. |
 | Site requirements worksheet | Absent | The Android worksheet for area, installation, application, capacity and power is portable as a local form. Project and export integration remain open. |
 | Floor-plan/manual survey, attenuation | Absent | Manual surveyed points, floor plans, two-point loss and reports are portable workflow features. No Android project import or map editor in this pass. |
 | AR Walk Survey, camera, pose and calibrated sensor readings | Absent | ARCore, mobile pose, camera overlays and Android calibration are unavailable through the Windows WLAN API. Honest unavailable state until a separately supported sensor stack exists, with manual surveying as the desktop counterpart. |
-| Exports, reports, projects, tool history and glossary | Absent | Native tool result and Ping CSV exports. HTML report centre, JSON project exchange, glossary and cross-session history remain design and data work. |
+| Exports, reports, projects, tool history and glossary | Absent | The desktop supports local history, printable HTML, JSON and CSV exports and the shared glossary. Save dialogs write up to 10 MiB per file. |
 | Settings, appearance and locales | System English, Simplified and Traditional Chinese | Add Windows UI language selection where implemented. Android supplies eight translation assets for the web design. Theme parity follows the design. |
 
 ## Windows integration
@@ -42,7 +42,7 @@ Window controls, localization and renderer state sit outside the feature APIs in
 | `read_wifi(preferred, scan, link_only)` | `refresh` and `scan` return a typed snapshot. A native GUID selects the WLAN adapter. `link_only` skips BSS and IP reads for periodic samples. `Snapshot.scan`, `scan_error`, `scan_subscription_error`, `scan_wait_error`, `scan_reason`, `scan_observations` and `AccessPoint.age_ms` can accompany the existing connection and network fields. |
 | `ping`, `trace`, `check_tcp` | Dispatch on a native worker thread. Translate `Probe.sequence`, `status`, optional `rtt_ms`, `address`, `time_ms` and `sent` into rows. A trace sequence is a TTL. Count zero requests continuous Ping. Set the job's atomic stop flag on Stop, view teardown or navigation. |
 | `query_dns`, `read_ip_configuration`, `read_route`, `read_neighbors` | Read typed result structs and preserve native errors. The route is Windows' selected route to the resolved address. It does not bind other tools to the Wi-Fi dropdown adapter. Neighbor rows are passive cached observations. |
-| `benchmark` | Native-only executable selection. The bridge supplies an explicit target, port, duration and direction. The request may use a host-held, user-approved binary path. Result includes a summary and intervals, and cancellation closes the process job. |
+| `benchmark` | The host validates the installed MSYS2 `iperf3.exe` and selects it outside the WebView callback. The bridge supplies target, port, duration and direction. Results include metrics or an explicit process error. Cancellation closes the process job. |
 | `lookup_vendor`, `subnet`, `calculators.h` | Serve offline results with validated inputs. OUI manufacturer names are assignment holders, with explicit local and multicast flags available to the host. The web view may reuse Android's existing offline calculators. |
 | `ping_csv`, `save_utf8` | Export structured Ping rows or tagged text through a native save action. The host selects the destination through a dialog. Publish status to the UI after write completion. |
 

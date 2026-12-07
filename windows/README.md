@@ -1,6 +1,6 @@
 # WiFi Clear · Windows parity development build
 
-This portable desktop preview targets Windows 10 version 1607 or later and Windows 11 on x64. Extract the ZIP, then double-click **WiFi-Clear.exe**. The EXE runs as a standard user, requires no installation or separate runtime, and is unsigned. Windows SmartScreen or your organization's policy may restrict unsigned apps.
+This portable desktop preview targets Windows 10 version 1607 or later and Windows 11 on x64. Extract the ZIP, keep the loader beside **WiFi-Clear.exe**, then open the EXE. Microsoft Evergreen WebView2 opens the desktop toolbox. The app can fall back to its Win32 interface. The unsigned EXE runs as a standard user.
 
 To verify a download, run `Get-FileHash .\WiFi-Clear.exe -Algorithm SHA256` in PowerShell from the extracted folder and compare it with the provided EXE checksum.
 
@@ -10,7 +10,10 @@ The native Win32 interface is the fallback for the separate desktop design. Wi-F
 - **Nearby Wi-Fi** shows BSSID observations or Windows' SSID list. Search by SSID, BSSID or offline manufacturer label in BSSID mode. Filter by band and check the age of each BSS observation at the last cache read.
 - **Channels** plots unique BSSID counts by received frequency and shows strongest RSSI in the table. The 2.4 GHz 1/6/11 shortlist uses an approximately 22 MHz overlap estimate from the visible APs. Channel width, airtime, non-Wi-Fi interference and regulatory eligibility require other data.
 - **Tools** provides Windows hostname resolution and an IPv4 subnet calculator accepting CIDR or a contiguous dotted mask. Select **More diagnostics** for continuous IPv4/IPv6 Ping, IPv4 traceroute, a single-endpoint TCP check, typed DNS, adapter IP details, passive neighbor cache, MAC and IPv4 classification, and engineering calculators. Ping retains the most recent 2,048 observations for the current run and plots the most recent 120. Export Ping or trace as CSV and other diagnostic results as text.
-- **iPerf3** upload and download run for 10 seconds against the specified server and port. Select an installed, trusted native Windows `iperf3.exe` when starting. The ZIP contains the result parser and its license. The iPerf3 executable and server are separate.
+- **Desktop toolbox** checks DNS, gateway Ping and a selected HTTPS endpoint, records roaming sessions, and runs acceptance measurements with optional HTTPS and LAN throughput stages. Public IP lookup contacts ipify after you choose it. Speed Test opens in the no-install HTTPS mode. The visible default, `https://speed.cloudflare.com/__down?bytes=8388608`, requests 8 MiB and is editable. The test reports partial bytes if the deadline interrupts it. If Windows blocks a redirect, enter the final HTTPS URL directly. [Cloudflare measurement endpoint](https://github.com/cloudflare/speedtest/blob/main/README.md)
+- **LAN inventory** reads reachable unicast neighbor-cache entries on active physical Wi-Fi or Ethernet interfaces. **Browse authorized LAN services** runs a separate two-second mDNS and SSDP browse on the connected Wi-Fi adapter or sole eligible physical adapter with a private IPv4 address. It presents observed advertisements separately and leaves any advertised URLs unopened. Camera vendor and advertising clues need independent confirmation.
+- **TCP connection check** connects to one expressly entered host and up to eight distinct ports. **SSH** and **Telnet** open the corresponding Windows optional client for the entered host. The OS console handles terminal input and SSH host keys. Telnet sends plaintext. An embedded terminal requires a native VT renderer and a supported ConPTY host.
+- **Reports** use a Windows save dialog and support up to 10 MiB per file, including the security header added to HTML reports.
 
 Select the Wi-Fi adapter in the dropdown, then use **Refresh** to read the Windows cache or **Rescan Wi-Fi** to request a driver scan. If Windows denies access, use **Location settings** to turn on Location services and allow desktop app access where offered, then refresh. If the adapter or radio is disabled, check **Wi-Fi settings**, Airplane mode and the adapter's hardware switch. If Windows reports a service error, use **Services** to start **WLAN AutoConfig**, then refresh.
 
@@ -18,7 +21,7 @@ Select the Wi-Fi adapter in the dropdown, then use **Refresh** to read the Windo
 
 ## Source and build
 
-Based on upstream main at aae42b0. Build with Python 3 and the UCRT distribution of LLVM-MinGW (Clang, LLD and LLVM windres) on PATH. The build uses the committed Windows ICO. From the repository root, run:
+Build with Python 3 and the UCRT distribution of LLVM-MinGW (Clang, LLD and LLVM windres) on PATH. The build uses the committed Windows ICO. From the repository root, run:
 
     python3 windows/build.py
 
@@ -32,7 +35,15 @@ Add `--tests` to build separate Windows model, GUI and diagnostics tests outside
     .\tests\smoke.exe $PWD\WiFi-Clear.exe 127.0.0.1
     .\tests\diagnostics_test.exe $PWD\tests\iperf3.exe
 
-The test iPerf3 executable is a process/JSON fixture. The real throughput test requires a live iPerf3 client and server.
+The test iPerf3 executable is a process/JSON fixture. For live LAN throughput, explicitly select the installed x64 `usr\bin\iperf3.exe` from a fixed drive for each run. Obtain these matching versions through MSYS2 package signature validation. The app verifies the executable and both DLLs and stages only those verified bytes in a fresh local directory. The ZIP contains the parser and license. The MSYS2 binaries come from MSYS2. If installed versions differ, the built-in HTTPS test remains available.
+
+| Installed package | License | Package SHA-256 |
+| --- | --- | --- |
+| [iperf3 3.22.1-1](https://packages.msys2.org/packages/iperf3?repo=msys&variant=x86_64) | BSD-3-Clause-LBNL | `e426e7560c67e8ed8aa53dc587eb6c03cb8c174b5ae136d6d5d8709993561cb1` |
+| [msys2-runtime 3.6.12-1](https://packages.msys2.org/packages/msys2-runtime?variant=x86_64) | GPL-3.0-or-later | `c0dbaa624e29be6d08cf5c65609dca6c749431109e4572bf446a3ca9b4c4fd7c` |
+| [libopenssl 4.1.1-2](https://packages.msys2.org/packages/libopenssl?variant=x86_64) | Apache-2.0 | `e232866ef266293ad0ec35e8281a783a91edba95427395454b21405d5615b361` |
+
+The desktop tests one TCP stream with an explicit private IPv4 server, port and duration.
 
 ## Windows contributors
 

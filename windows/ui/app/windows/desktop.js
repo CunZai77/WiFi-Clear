@@ -13,22 +13,25 @@
  // 1. Tools Windows cannot run. The walk test ("walk") is the camera AR survey: it needs ARCore pose tracking and a
  // phone camera. Measuring by hand stays available in the grid survey ("survey") and the coverage test. The optical
  // camera check needs a rear camera with a flash. Everything else in the toolbox stays.
- var UNSUPPORTED_TOOLS=live?['walk','discovery','cameras','publicip','telnet','ssh','ports']:['walk'];
+ var UNSUPPORTED_TOOLS=['walk'];
  try{var tools=window.WifiProfessional&&WifiProfessional.tools;if(tools)for(var i=tools.length-1;i>=0;i--)if(UNSUPPORTED_TOOLS.indexOf(tools[i].id)>=0)tools.splice(i,1);}catch(e){}
  var REMOVE=['[data-pro-recent="walk"]','[data-extra-action="optical-review"]','[data-extra-action="ar"]','#sheet-body .setting-tip'];
  if(live){
   UNSUPPORTED_TOOLS.forEach(function(id){REMOVE.push('[data-pro-recent="'+id+'"]','[data-open-tool="'+id+'"]');});
-  REMOVE.push('[data-page="roaming"]','[data-field-action="monitor-sound"]');
+  REMOVE.push('[data-field-action="monitor-sound"]');
   var security=WifiCore.security;
   WifiCore.security=function(cap){return cap==='[WINDOWS-PROTECTED-UNKNOWN]'?T('common.unknown'):security(cap);};
  }
 
- var last=null;
+ var last=null, scanProgress='';
  function data(){return last||{};}
  // Keep the latest snapshot for the Windows-only parts (app.js keeps its own copy). app.js assigns window.onNativeData
  // when it runs, and the shell may call it any time after; the wrapper sees every snapshot.
- (function(){var inner=null;function wrapper(d){last=d;var r=inner?inner.apply(this,arguments):undefined;patch();setTimeout(autoDetails,0);return r;}
+ (function(){var inner=null;function wrapper(d){last=d;if(d.scanState!=='scanning')scanProgress='';var r=inner?inner.apply(this,arguments):undefined;patch();setTimeout(autoDetails,0);return r;}
   Object.defineProperty(window,'onNativeData',{configurable:true,get:function(){return inner?wrapper:undefined;},set:function(fn){inner=typeof fn==='function'?fn:null;}});})();
+ window.WifiWindowsScanProgress=function(state){
+  if(['queued','running','failed'].includes(state)){scanProgress=state;patch();}
+ };
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
  function page(){var m=/\bpage-(\w+)/.exec(document.body.className);return m?m[1]:'overview';}
 
@@ -40,6 +43,20 @@
    var html='<div class="notice win-notice"><span data-icon="wifi"></span><span><b>'+esc(T('win.noAdapter.title'))+'</b><br>'+esc(T('win.noAdapter.body'))+'</span><button data-action="wifi-settings">'+esc(T('win.noAdapter.button'))+'</button></div>';
    if(banner.getAttribute('data-win')!=='noadapter'||!banner.querySelector('.win-notice')){banner.innerHTML=html;banner.setAttribute('data-win','noadapter');icons(banner);}
   }else if(banner)banner.removeAttribute('data-win');
+  if(banner&&last?.windowsScan&&['failed','unconfirmed'].includes(last.windowsScan.status)){
+   const notice=banner.querySelector('.notice>span:not([data-icon])');
+   if(notice&&last.permission&&last.wifiEnabled&&!adapterMissing())notice.textContent=T('win.scan.cached');
+  }
+  const progress=banner?.querySelector('.win-scan-progress');
+  if(progress&&!scanProgress)progress.remove();
+  else if(banner&&scanProgress){
+   const text=T('win.scan.'+scanProgress);
+   if(progress){if(progress.textContent!==text)progress.textContent=text;}
+   else{
+    const message=document.createElement('div');message.className='notice win-scan-progress';
+    message.textContent=text;banner.append(message);
+   }
+  }
   // Overview head and hero when there is no adapter or the radio is off: say which, not just "not connected".
   var d=data(),head=document.querySelector('#content .ov-head .ov-id:not(button)');
   // Before the first snapshot the shared page would say "not connected"; say it is still reading.
@@ -52,7 +69,9 @@
   }
   // A scan Windows answered from its cache: rows older than two minutes already say "older"; the list meta says cached.
   var meta=document.querySelector('#content .list-meta');
-  if(meta&&d.scanState==='failed'&&(d.networks||[]).length&&!meta.querySelector('.win-cached'))meta.insertAdjacentHTML('beforeend',' <span class="tag is-warn win-cached">'+esc(T('win.cached'))+'</span>');
+  const freshness=d.windowsScan?.freshness;
+  if(meta&&(d.scanState==='failed'||freshness==='cache'||freshness==='mixed')&&(d.networks||[]).length&&!meta.querySelector('.win-cached'))
+   meta.insertAdjacentHTML('beforeend',' <span class="tag is-warn win-cached">'+esc(T(freshness==='mixed'?'win.mixed':'win.cached'))+'</span>');
  }
  function icons(scope){
   // The shared icon set renders [data-icon] on every app render; for markup added here between renders, copy a drawn one.
@@ -101,7 +120,12 @@
   var author=body.querySelector('#settings-author');
   if(!body.querySelector('.win-about')){
    var h=document.createElement('h2');h.className='win-about';h.textContent=T('win.about');author.before(h);
-   var lines=body.querySelector(':scope>p:last-child');if(lines&&!lines.querySelector('.win-build'))lines.insertAdjacentHTML('afterbegin','<span class="win-build">'+esc(T('win.about.build'))+'</span><br>');
+   var lines=body.querySelector(':scope>p:last-child');
+   if(lines&&!lines.querySelector('.win-build')){
+    const version=window.__wificlearState?.().version;
+    if(version&&lines.firstChild?.nodeType===Node.TEXT_NODE)lines.firstChild.textContent='WiFi Clear '+version;
+    lines.insertAdjacentHTML('afterbegin','<span class="win-build">'+esc(T('win.about.build'))+'</span><br>');
+   }
    if(lines&&!lines.querySelector('.win-license'))lines.insertAdjacentHTML('beforeend','<br><span class="win-license">'+esc(T('win.about.license'))+'</span>');
   }
  }
@@ -139,19 +163,6 @@
  var busy=false;
  function integrationNotes(){
   if(!live)return;
-  var field=document.querySelector('.field-check');
-  if(field){
-   field.querySelectorAll('[data-field-input="server"],[data-field-input="port"],[data-field-input="seconds"],[data-field-input="speed"]').forEach(function(node){node.closest('label')?.remove();});
-   var start=field.querySelector('[data-field-action="start-check"]:not([disabled])');
-   if(start&&start.textContent!==T('field.pingCheck'))start.textContent=T('field.pingCheck');
-   if(!field.querySelector('.win-field-scope')){
-    var note=document.createElement('p');note.className='pro-caption win-field-scope';note.textContent=T('win.integrated.field');field.prepend(note);
-   }
-  }
-  document.querySelectorAll('[data-suite-input="streams"],[data-suite-field="streams"]').forEach(function(input){
-   if(input.value!=='1'){input.value='1';input.dispatchEvent(new Event('input',{bubbles:true}));}
-   input.disabled=true;
-  });
   if(window.WifiWindowsDiagnostics)window.WifiWindowsDiagnostics.mount();
  }
  function patch(){
@@ -181,7 +192,7 @@
  document.addEventListener('keydown',function(e){
   if(e.defaultPrevented)return;
   var k=e.key;
-  if((k==='F5')||(e.ctrlKey&&(k==='r'||k==='R'))){e.preventDefault();var s=document.getElementById('scan-button');if(s&&!s.disabled&&page()!=='professional')s.click();return;}
+  if((k==='F5')||(e.ctrlKey&&(k==='r'||k==='R'))){e.preventDefault();if(live&&page()!=='professional')window.Android.scan();else if(page()!=='professional')document.getElementById('scan-button')?.click();return;}
   var typing=/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||'');
   if(k==='Escape'&&sheet&&sheet.classList.contains('win-docked')&&sheet.open){e.preventDefault();sheet.close();patch();return;}
   if((k==='Escape'&&!typing&&!document.querySelector('dialog[open]'))||(e.altKey&&k==='ArrowLeft')||k==='BrowserBack'){if(window.appBack){e.preventDefault();window.appBack();}}

@@ -218,6 +218,9 @@ std::wstring run_tool(int tool, const std::wstring& input, const std::wstring& e
             L"  " + result.address + elapsed;
     }
     const auto result = benchmark(executable, args[0], integer(*port), 10, tool == throughput_down, stop);
+    if (result.failure == BenchmarkFailure::unverified)
+        return tr(L"The selected iPerf3 client or its runtime files did not match the verified MSYS2 packages.",
+                  L"所选 iPerf3 客户端或运行库与经过验证的 MSYS2 软件包不匹配。");
     std::wstring text = result.mbps ? format(*result.mbps) + L" Mbps" : failure(tr, result.error);
     if (result.seconds) text += L"  ·  " + format(*result.seconds) + L" s";
     if (result.bytes) text += L"  ·  " + format(*result.bytes / 1e6) + L" MB";
