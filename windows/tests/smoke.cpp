@@ -137,12 +137,12 @@ bool check(HWND app, const wchar_t* resolver_input) {
 
 int wmain(int argc, wchar_t** argv) {
     if (argc < 2 || argc > 4) {
-        std::fputs("Usage: smoke.exe path-to-WiFi-Clear.exe [localhost|127.0.0.1] [--expect-webview|--expect-fallback]\n", stderr);
+        std::fputs("Usage: smoke.exe path-to-WiFi-Clear.exe [localhost|127.0.0.1] [--expect-webview|--expect-fallback|--expect-preview-fallback]\n", stderr);
         return 2;
     }
     const std::wstring mode = argc == 4 ? argv[3] : L"";
     const bool web = mode == L"--expect-webview";
-    if (!mode.empty() && !web && mode != L"--expect-fallback") return 2;
+    if (!mode.empty() && !web && mode != L"--expect-fallback" && mode != L"--expect-preview-fallback") return 2;
     SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX | SEM_NOOPENFILEERRORBOX);
     const HANDLE image = CreateFileW(argv[1], GENERIC_READ, FILE_SHARE_READ, nullptr,
                                      OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
@@ -164,7 +164,7 @@ int wmain(int argc, wchar_t** argv) {
     startup.cb = sizeof(startup);
     PROCESS_INFORMATION process{};
     auto command = L"\"" + std::wstring(argv[1]) + L"\"";
-    if (!mode.empty()) command += L" --webview-fixture";
+    if (web || mode == L"--expect-fallback") command += L" --webview-fixture";
     if (!CreateProcessW(argv[1], command.data(), nullptr, nullptr, FALSE, 0, nullptr, nullptr, &startup, &process)) {
         std::fprintf(stderr, "Launch failed with Windows error %lu.\n", GetLastError());
         return 1;

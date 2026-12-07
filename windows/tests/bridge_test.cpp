@@ -38,6 +38,9 @@ int main() {
     assert(!decode(R"({"m":"startSuite","a":["{\"kind\":\"speed\",\"mode\":\"iperf\",\"target\":\"203.0.113.1\",\"direction\":\"both\"}"]})").request);
     assert(decode(R"({"m":"startSuite","a":["{\"kind\":\"speed\",\"mode\":\"iperf\",\"target\":\"192.168.1.1\",\"direction\":\"both\"}"]})").request->option == "both");
     assert(decode(R"({"m":"runProfessional","a":["{\"kind\":\"dns\",\"target\":\"localhost\",\"dnsType\":\"A\"}"]})").request->op == Op::dns);
+    assert(decode(R"({"m":"runProfessional","a":["{\"kind\":\"sitecheck\",\"target\":\"127.0.0.1\",\"count\":5,\"timeout\":800}"]})").request->op == Op::ping);
+    assert(!decode(R"({"m":"runProfessional","a":["{\"kind\":\"sitecheck\",\"target\":\"127.0.0.1\",\"count\":0}"]})").request);
+    assert(!decode(R"({"m":"runProfessional","a":["{\"kind\":\"sitecheck\",\"target\":\"127.0.0.1\",\"url\":\"https://example.com\"}"]})").request);
     assert(!decode(std::string(message_limit + 1, 'x')).request);
     std::cout << "Exact document origin, resource path and typed Windows bridge checks passed.\n";
 }

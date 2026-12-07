@@ -11,7 +11,7 @@ const files=new Map(); // relative path -> Buffer
 function walk(dir,base,skip){for(const e of fs.readdirSync(dir,{withFileTypes:true})){const a=path.join(dir,e.name),rel=path.posix.join(base,e.name);if(skip&&skip(rel))continue;if(e.isDirectory())walk(a,rel,skip);else files.set(rel,fs.readFileSync(a));}}
 walk(assets,'');
 // The desktop layer lives in app/windows/ so it never shadows an Android asset.
-for(const name of ['bridge-webview2.js','mock-bridge.js','i18n-windows.js','desktop.js','desktop.css'])files.set('windows/'+name,fs.readFileSync(path.join(src,name)));
+for(const name of ['bridge-webview2.js','mock-bridge.js','i18n-windows.js','desktop.js','desktop.css','diagnostics.js'])files.set('windows/'+name,fs.readFileSync(path.join(src,name)));
 const html=fs.readFileSync(path.join(assets,'index.html'),'utf8');
 function page(bridge){
  const need=(s)=>{if(!html.includes(s))throw new Error('app index.html changed: cannot find '+s);};
@@ -21,7 +21,7 @@ function page(bridge){
   .replace('<script src="compat.js','<script src="windows/i18n-windows.js?v=1"></script><script src="windows/'+bridge+'?v=1"></script><script src="compat.js')
   .replace(/(<link rel="stylesheet" href="style\.css[^>]*>)/,'$1<link rel="stylesheet" href="windows/desktop.css?v=1">')
   // desktop.js runs after the tool modules and before app.js (deferred scripts run in document order).
-  .replace('<script src="app.js','<script src="windows/desktop.js?v=1" defer></script><script src="app.js')
+  .replace('<script src="app.js','<script src="windows/diagnostics.js?v=1" defer></script><script src="windows/desktop.js?v=1" defer></script><script src="app.js')
   .replace('<html>','<html class="platform-windows">');
 }
 files.set('index.html',Buffer.from(page('bridge-webview2.js')));

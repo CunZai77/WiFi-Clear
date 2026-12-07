@@ -83,7 +83,7 @@ std::optional<Request> job(const cJSON* argument, bool suite) {
     Request request{};
     request.kind = *kind;
     request.suite = suite;
-    if (*kind == "ping") request.op = Op::ping;
+    if (*kind == "ping" || (!suite && *kind == "sitecheck")) request.op = Op::ping;
     else if (*kind == "trace") request.op = Op::trace;
     else if (*kind == "ports" || *kind == "tcp") request.op = Op::tcp;
     else if (*kind == "dns") request.op = Op::dns;
@@ -111,7 +111,12 @@ std::optional<Request> job(const cJSON* argument, bool suite) {
         if (!host || !target(*host)) return {};
         request.text = *host;
     }
-    if (request.op == Op::ping) {
+    if (*kind == "sitecheck") {
+        request.count = 5;
+        if (!valid_fields({"count", "timeout"}) ||
+            !amount(config.get(), "count", request.count, 1, 20) ||
+            !amount(config.get(), "timeout", request.timeout, 100, 5000)) return {};
+    } else if (request.op == Op::ping) {
         if (!valid_fields({"count", "interval", "size", "timeout"}) ||
             !amount(config.get(), "count", request.count, 0, 10000) ||
             !amount(config.get(), "interval", request.interval, 200, 5000) ||

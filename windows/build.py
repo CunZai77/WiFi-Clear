@@ -139,13 +139,15 @@ def build(args):
                     "-o", test_output / f"{target}.exe", cwd=work, env=env)
 
     with ZipFile(archive, "w", ZIP_DEFLATED, compresslevel=9) as package:
-        for file in (exe, source / "README.md", source / "PARITY.md", source / "WEBVIEW.md", root / "LICENSE.md", root / "NOTICE.md"):
+        for file in (exe, source / "README.md", source / "PARITY.md", source / "WEBVIEW.md", source / "INTEGRATION.md",
+                     root / "LICENSE.md", root / "NOTICE.md"):
             package.write(file, file.name)
         package.write(root / "libs/iperf/LICENSE", "licenses/iperf-LICENSE.txt")
         package.write(root / "third_party/wireshark/README.md", "licenses/oui-README.md")
         if args.webview_sdk:
             package.write(output / "WebView2Loader.dll", "WebView2Loader.dll")
             package.write(output / "WebView2-SDK-LICENSE.txt", "licenses/WebView2-SDK-LICENSE.txt")
+            package.write(root / "app/src/main/assets/THIRD_PARTY_NOTICE.txt", "THIRD_PARTY_NOTICE.txt")
     write_digest(exe)
     write_digest(archive)
 

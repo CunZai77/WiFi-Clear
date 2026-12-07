@@ -50,7 +50,7 @@ WebView2 Evergreen requires an installed Runtime. Microsoft documents preinstall
 
 Map a dedicated HTTPS app origin to packaged assets, deny cross-origin resource access, and keep user-writable configuration and exports outside that mapping. Verify the exact approved main document for each incoming message, deny external and frame navigation, cancel new windows and permission prompts, enforce local-only resource requests and a restrictive CSP, and expose a typed message allowlist with validated arguments and bounded cancellation. Keep host objects and arbitrary script, shell, URL and filesystem entry points off the bridge. Export through a native save dialog. [Microsoft WebView2 security guide](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/security)
 
-The development host uses the same APIs as the Win32 fallback. Its embedded fixture exercises the local bridge and its asset allowlist. The approved desktop UI, renderer handling of unsupported capabilities and a Windows desktop Runtime test remain part of integration.
+The desktop host uses the same APIs as the Win32 fallback. The private preview integrates Claude's desktop UI with the restricted bridge. The separate embedded fixture exercises initialization and bridge behavior when a supported Windows Runtime is available. [Integrated preview coverage and pending checks](INTEGRATION.md)
 
 ## Verification scope
 

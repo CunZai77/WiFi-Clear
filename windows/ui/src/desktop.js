@@ -9,12 +9,19 @@
  'use strict';
  var root=document.documentElement,T=function(k,p){return window.WifiI18n?WifiI18n.t(k,p):'';};
  var wide=window.matchMedia('(min-width:1100px)');
+ var live=!!(window.chrome&&window.chrome.webview);
  // 1. Tools Windows cannot run. The walk test ("walk") is the camera AR survey: it needs ARCore pose tracking and a
  // phone camera. Measuring by hand stays available in the grid survey ("survey") and the coverage test. The optical
  // camera check needs a rear camera with a flash. Everything else in the toolbox stays.
- var UNSUPPORTED_TOOLS=['walk'];
+ var UNSUPPORTED_TOOLS=live?['walk','discovery','cameras','publicip','telnet','ssh','ports']:['walk'];
  try{var tools=window.WifiProfessional&&WifiProfessional.tools;if(tools)for(var i=tools.length-1;i>=0;i--)if(UNSUPPORTED_TOOLS.indexOf(tools[i].id)>=0)tools.splice(i,1);}catch(e){}
  var REMOVE=['[data-pro-recent="walk"]','[data-extra-action="optical-review"]','[data-extra-action="ar"]','#sheet-body .setting-tip'];
+ if(live){
+  UNSUPPORTED_TOOLS.forEach(function(id){REMOVE.push('[data-pro-recent="'+id+'"]','[data-open-tool="'+id+'"]');});
+  REMOVE.push('[data-page="roaming"]','[data-field-action="monitor-sound"]');
+  var security=WifiCore.security;
+  WifiCore.security=function(cap){return cap==='[WINDOWS-PROTECTED-UNKNOWN]'?T('common.unknown'):security(cap);};
+ }
 
  var last=null;
  function data(){return last||{};}
@@ -124,13 +131,30 @@
  var autoDone={};
 
  var busy=false;
+ function integrationNotes(){
+  if(!live)return;
+  var field=document.querySelector('.field-check');
+  if(field){
+   field.querySelectorAll('[data-field-input="server"],[data-field-input="port"],[data-field-input="seconds"],[data-field-input="speed"]').forEach(function(node){node.closest('label')?.remove();});
+   var start=field.querySelector('[data-field-action="start-check"]:not([disabled])');
+   if(start&&start.textContent!==T('field.pingCheck'))start.textContent=T('field.pingCheck');
+   if(!field.querySelector('.win-field-scope')){
+    var note=document.createElement('p');note.className='pro-caption win-field-scope';note.textContent=T('win.integrated.field');field.prepend(note);
+   }
+  }
+  document.querySelectorAll('[data-suite-input="streams"],[data-suite-field="streams"]').forEach(function(input){
+   if(input.value!=='1'){input.value='1';input.dispatchEvent(new Event('input',{bubbles:true}));}
+   input.disabled=true;
+  });
+  if(window.WifiWindowsDiagnostics)window.WifiWindowsDiagnostics.mount();
+ }
  function patch(){
   if(busy)return;busy=true;observer.disconnect();
   try{
    REMOVE.forEach(function(sel){document.querySelectorAll(sel).forEach(function(e){e.remove();});});
    patchStates();
    if(wide.matches&&page()==='overview')connectionCard();else{var c=document.querySelector('.win-conn');if(c)c.remove();}
-   patchSettings();dockDetails();toolRail();
+   patchSettings();dockDetails();toolRail();integrationNotes();
    if(page()!=='networks')autoDone={};
   }catch(e){if(window.console)console.error(e);}
   observe();busy=false;

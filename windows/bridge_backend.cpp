@@ -131,7 +131,7 @@ std::string serialize_snapshot(const Snapshot& snapshot, bool scanning) {
         yes(ap.get(), "observedSinceRequest", access.observed_since_request);
         yes(ap.get(), "privacy", access.privacy);
         yes(ap.get(), "securityKnown", !access.privacy);
-        if (!access.privacy) put(ap.get(), "capabilities", "[ESS]");
+        put(ap.get(), "capabilities", access.privacy ? "[WINDOWS-PROTECTED-UNKNOWN]" : "[ESS]");
         put(ap.get(), "iesStatus", "missing");
         put(ap.get(), "phy", phy_name(access.phy));
         standard(ap.get(), access.phy);
@@ -154,6 +154,7 @@ std::string serialize_snapshot(const Snapshot& snapshot, bool scanning) {
         standard(current.get(), link.phy);
         if (present) put(current.get(), "deviceModel", snapshot.adapters[snapshot.selected].name);
         put(current.get(), "security", security_name(link.auth, link.cipher, link.secured));
+        put(current.get(), "auth", security_name(link.auth, link.cipher, link.secured));
         num(current.get(), "quality", link.quality);
         if (link.rssi) num(current.get(), "rssi", *link.rssi);
         if (link.channel) num(current.get(), "channel", link.channel);
@@ -182,10 +183,12 @@ using Emit = std::function<void(Json)>;
 DWORD run(const Request& request, const std::wstring& executable, const std::atomic_bool& stop, const Emit& emit) {
     const auto host = wide(request.text);
     if (request.op == Op::ping || request.op == Op::trace) {
+        const bool site = request.kind == "sitecheck";
         const auto sink = [&](const Probe& sample) {
             auto data = object();
             const bool trace_job = request.op == Op::trace;
             num(data.get(), trace_job ? "ttl" : "index", sample.sequence);
+            if (site) put(data.get(), "stage", "ping");
             num(data.get(), "time", static_cast<double>(sample.time_ms));
             num(data.get(), "code", sample.status);
             yes(data.get(), "sent", sample.sent);
@@ -195,8 +198,17 @@ DWORD run(const Request& request, const std::wstring& executable, const std::ato
                 sample.status == IP_REQ_TIMED_OUT ? "timeout" : sample.status == IP_TTL_EXPIRED_TRANSIT ? "hop" : "error");
             emit(std::move(data));
         };
-        return request.op == Op::ping ? ping(host, request.interval, request.timeout, request.count, stop, sink, request.payload) :
+        const auto status = request.op == Op::ping ? ping(host, request.interval, request.timeout, request.count, stop, sink, request.payload) :
             trace(host, request.count, request.timeout, stop, sink);
+        if (site && !stop) {
+            for (const auto* stage : {"web", "speed"}) {
+                auto item = object();
+                put(item.get(), "stage", stage);
+                put(item.get(), "status", "skip");
+                emit(std::move(item));
+            }
+        }
+        return status;
     }
     if (request.op == Op::benchmark) {
         for (const std::string direction : {"up", "down"}) {

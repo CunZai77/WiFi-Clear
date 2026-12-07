@@ -230,6 +230,27 @@
   'badge.live':'Данные этого ПК в реальном времени','badge.noPhone':'Нет данных с этого ПК','banner.browser':'Реальные данные Wi-Fi читает версия для Windows. Смоделированные сети здесь не показываются.','banner.permission.title':'Разрешите чтение сетей поблизости','banner.permission.body':'Windows даёт приложениям читать сети поблизости и BSSID только при включённом разрешении «Расположение». Приложение не читает ваше местоположение и не отправляет данные о сети.','banner.permission.button':'Параметры расположения','banner.wifiOff.button':'Параметры Wi-Fi','settings.followSystemHint':'Светлая и тёмная тема вместе с Windows','settings.languageSystemHint':'Как язык интерфейса Windows: {language}','settings.scanNote':'«Обновить» запрашивает у Windows одно сканирование. Для чтения сетей поблизости нужно разрешение «Расположение».','pro.consoleNote':'Только физический Wi-Fi · запуск вручную · остановка при сворачивании','roamv.introBody':'Подключитесь к Wi-Fi одной системы Mesh / AP, нажмите «Старт» и пронесите ноутбук из комнаты в комнату.'};
  O.de={'tool.survey.desc':'Projektarbeitsplatz, Abnahme Punkt für Punkt und Messprotokolle','win.noAdapter.title':'Kein WLAN-Adapter gefunden','win.noAdapter.body':'Dieser PC hat keinen WLAN-Adapter, oder er ist im Geräte-Manager deaktiviert. Die Seite aktualisiert sich, sobald einer angeschlossen oder aktiviert ist.','win.noAdapter.button':'Netzwerkeinstellungen','win.noAdapter.head':'Kein WLAN-Adapter','win.noAdapter.hint':'USB-WLAN-Adapter anschließen oder WLAN-Adapter aktivieren','win.radioOff.head':'WLAN ist aus','win.radioOff.hint':'WLAN in den Schnelleinstellungen oder Netzwerkeinstellungen einschalten','win.cached':'Zwischengespeichert','win.about':'Info','win.about.build':'Windows-Desktopversion · dieselbe Oberfläche wie die Android-App','win.about.license':'Lizenz PolyForm Noncommercial 1.0.0 · Hinweise zu Drittanbietern in THIRD_PARTY_NOTICE.txt im Installationsordner','win.connection':'Verbindung','win.connection.adapter':'Adapter','win.connection.protocol':'Protokoll','win.connection.rxtx':'Empfangs- / Senderate','win.connection.ipv4':'IPv4-Adresse','win.connection.gateway':'Gateway','win.connection.dns':'DNS','win.connection.security':'Sicherheit','win.connection.details':'Alle Parameter',
   'badge.live':'Live-Daten dieses PCs','badge.noPhone':'Keine Daten von diesem PC','banner.browser':'Echte WLAN-Daten liest WiFi Clear für Windows. Hier werden keine simulierten Netze gezeigt.','banner.permission.title':'Lesen von WLANs in der Nähe erlauben','banner.permission.body':'Windows lässt Apps Netze in der Nähe und BSSIDs nur mit eingeschalteter Standortberechtigung lesen. Die App liest keinen Standort und lädt keine Netzwerkdaten hoch.','banner.permission.button':'Standorteinstellungen','banner.wifiOff.button':'WLAN-Einstellungen','settings.followSystemHint':'Wechselt mit Windows zwischen hell und dunkel','settings.languageSystemHint':'Folgt der Windows-Anzeigesprache: {language}','settings.scanNote':'Aktualisieren fordert bei Windows einen Scan an. Zum Lesen von Netzen in der Nähe ist die Standortberechtigung nötig.','pro.consoleNote':'Nur physisches WLAN · von Ihnen gestartet · stoppt beim Minimieren','roamv.introBody':'Mit dem WLAN eines Mesh- / AP-Systems verbinden, auf Start klicken und den Laptop von Raum zu Raum tragen.'};
+ Object.assign(O.en,{
+  'win.integrated.field':'Windows records WLAN signal and runs ICMP through the system route. Service and throughput checks are skipped here.',
+  'win.diag.title':'Windows diagnostics','win.diag.scope':'Uses Windows routing. Neighbors are read from the existing cache.',
+  'win.diag.ip':'IP configuration','win.diag.route':'Route selection','win.diag.dns':'DNS records',
+  'win.diag.tcp':'Single TCP connection','win.diag.neighbors':'Neighbor cache','win.diag.target':'Host or address',
+  'win.diag.port':'TCP port','win.diag.record':'DNS record type','win.diag.run':'Run diagnostic','win.diag.export':'Save result'
+ });
+ Object.assign(O['zh-CN'],{
+  'win.integrated.field':'Windows 记录 WLAN 信号，并通过系统路由运行 ICMP。此处跳过服务和吞吐测试。',
+  'win.diag.title':'Windows 诊断','win.diag.scope':'使用 Windows 路由。邻居来自现有缓存。',
+  'win.diag.ip':'IP 配置','win.diag.route':'路由选择','win.diag.dns':'DNS 记录','win.diag.tcp':'单个 TCP 连接',
+  'win.diag.neighbors':'邻居缓存','win.diag.target':'主机名或地址','win.diag.port':'TCP 端口',
+  'win.diag.record':'DNS 记录类型','win.diag.run':'运行诊断','win.diag.export':'保存结果'
+ });
+ Object.assign(O['zh-TW'],{
+  'win.integrated.field':'Windows 記錄 WLAN 訊號，並透過系統路由執行 ICMP。此處略過服務與吞吐量測試。',
+  'win.diag.title':'Windows 診斷','win.diag.scope':'使用 Windows 路由。鄰居來自現有快取。',
+  'win.diag.ip':'IP 設定','win.diag.route':'路由選擇','win.diag.dns':'DNS 記錄','win.diag.tcp':'單一 TCP 連線',
+  'win.diag.neighbors':'鄰居快取','win.diag.target':'主機名稱或位址','win.diag.port':'TCP 連接埠',
+  'win.diag.record':'DNS 記錄類型','win.diag.run':'執行診斷','win.diag.export':'儲存結果'
+ });
  var catalogs=root.WifiI18nCatalogs||(root.WifiI18nCatalogs={});
  function merge(lang,catalog){var o=O[lang];if(o&&catalog)for(var k in o)if(Object.prototype.hasOwnProperty.call(o,k))catalog[k]=o[k];return catalog;}
  Object.keys(O).forEach(function(lang){
