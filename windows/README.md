@@ -1,19 +1,20 @@
-# WiFi Clear · Windows Preview 2
+# WiFi Clear · Windows parity development build
 
 This portable desktop preview targets Windows 10 version 1607 or later and Windows 11 on x64. Extract the ZIP, then double-click **WiFi-Clear.exe**. The EXE runs as a standard user, requires no installation or separate runtime, and is unsigned. Windows SmartScreen or your organization's policy may restrict unsigned apps.
 
 To verify a download, run `Get-FileHash .\WiFi-Clear.exe -Algorithm SHA256` in PowerShell from the extracted folder and compare it with the provided EXE checksum.
 
-The desktop interface uses native Win32 controls with the project icon and colors. Wi-Fi features use the WLAN component in Windows. If it fails to load, the window and its DNS and subnet tools remain available.
+The native Win32 interface is the fallback for the separate desktop design. Wi-Fi reads use Windows Native Wi-Fi. If the service or component is unavailable, the diagnostics and calculators remain usable.
 
-- **Overview** reads the selected adapter and current link. It shows the SSID, BSSID, signal quality, link rates, security, and IPv4 address and gateway when Windows provides them. RSSI and frequency come from the matching Windows scan entry.
-- **Nearby Wi-Fi** switches between individual access points (BSSID, RSSI and frequency) and Windows' available network list (SSID, security and signal quality).
-- **Channels** groups unique BSSIDs by reported frequency and shows the strongest RSSI. It also ranks 2.4 GHz channels 1, 6 and 11 by the count of visible BSSIDs within approximately one 22 MHz channel width of each candidate. It cannot infer channel widths, airtime, non-Wi-Fi interference, or regulatory eligibility.
-- **Tools** provides a DNS lookup via the Windows resolver and an offline IPv4 CIDR calculator.
+- **Overview** shows the current link, samples the driver-reported quality while the page is open and separates link RSSI from matching BSS observations.
+- **Nearby Wi-Fi** shows BSSID observations or Windows' SSID list. Search by SSID, BSSID or offline manufacturer label in BSSID mode. Filter by band and check the age of each BSS observation at the last cache read.
+- **Channels** plots unique BSSID counts by received frequency and shows strongest RSSI in the table. The 2.4 GHz 1/6/11 shortlist uses an approximately 22 MHz overlap estimate from the visible APs. Channel width, airtime, non-Wi-Fi interference and regulatory eligibility require other data.
+- **Tools** provides Windows hostname resolution and an IPv4 subnet calculator accepting CIDR or a contiguous dotted mask. Select **More diagnostics** for continuous IPv4/IPv6 Ping, IPv4 traceroute, a single-endpoint TCP check, typed DNS, adapter IP details, passive neighbor cache, MAC and IPv4 classification, and engineering calculators. Ping retains the most recent 2,048 observations for the current run and plots the most recent 120. Export Ping or trace as CSV and other diagnostic results as text.
+- **iPerf3** upload and download run for 10 seconds against the specified server and port. Select an installed, trusted native Windows `iperf3.exe` when starting. The ZIP contains the result parser and its license. The iPerf3 executable and server are separate.
 
 Select the Wi-Fi adapter in the dropdown, then use **Refresh** to read the Windows cache or **Rescan Wi-Fi** to request a driver scan. If Windows denies access, use **Location settings** to turn on Location services and allow desktop app access where offered, then refresh. If the adapter or radio is disabled, check **Wi-Fi settings**, Airplane mode and the adapter's hardware switch. If Windows reports a service error, use **Services** to start **WLAN AutoConfig**, then refresh.
 
-The interface follows English or the Windows Simplified or Traditional Chinese UI language. Other Windows UI languages use English. This preview omits live history, continuous ping, iPerf3, surveys and AR, network discovery tools, exports, and the rest of the Android toolbox.
+**Language** offers system, English, Simplified Chinese and Traditional Chinese. Reopen the app after changing the preference. See [the parity matrix](PARITY.md) for the Android inventory and remaining Windows work.
 
 ## Source and build
 
@@ -21,15 +22,16 @@ Based on upstream main at aae42b0. Build with Python 3, the UCRT distribution of
 
     python3 windows/build.py
 
-The EXE, ZIP and SHA-256 sidecars are emitted under output/windows/preview2. The ZIP contains this guide and the upstream license and notice.
+The EXE, ZIP and SHA-256 sidecars are emitted under `output/windows/parity-dev`. Use `--output` for a separate local test directory.
 
-The portable model test and GUI smoke test can be built from the repository root:
+Add `--tests` to build separate Windows model, GUI and diagnostics tests outside the ZIP. From an English Windows session, run:
 
-    c++ -std=c++17 windows/tests/model_test.cpp -o build/wifi-clear-model-test
-    x86_64-w64-mingw32-clang++ -std=c++17 -static -municode windows/tests/smoke.cpp -o build/wifi-clear-smoke.exe
+    .\tests\model_test.exe
+    .\tests\smoke.exe $PWD\WiFi-Clear.exe 127.0.0.1
+    .\tests\diagnostics_test.exe $PWD\tests\iperf3.exe
 
-Create the build directory if needed. Run the model test on the build host and run the smoke test with the full EXE path as its only argument on Windows or Wine.
+The test iPerf3 executable is a process/JSON fixture. The real throughput test requires a live iPerf3 client and server.
 
-Windows may apply location privacy rules to the current connection, available networks, individual access points and scan requests. WiFi Clear subscribes to ACM scan completion notifications and shows when completion is unconfirmed. [Microsoft Wi-Fi and location changes](https://learn.microsoft.com/en-us/windows/win32/nativewifi/wi-fi-access-location-changes) · [Microsoft WlanScan documentation](https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanscan) · [Microsoft WlanGetNetworkBssList documentation](https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlangetnetworkbsslist)
+Windows may apply location privacy rules to the current connection, available networks, APs and scan requests. The app reports ACM completion, failure, or an unconfirmed request and counts BSS records with driver timestamps since the request. A completion event covers the adapter, with no request ID. The cache can contain a mixture of old and recent observations. A missing or invalid host timestamp appears as an unknown age. [Microsoft Wi-Fi and location changes](https://learn.microsoft.com/en-us/windows/win32/nativewifi/wi-fi-access-location-changes) · [Microsoft WlanScan](https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanscan) · [Microsoft WLAN BSS timestamps](https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/ns-wlanapi-wlan_bss_entry)
 
 Copyright 2026 CunZai77 (https://github.com/CunZai77/WiFi-Clear). PolyForm Noncommercial License 1.0.0.

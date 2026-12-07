@@ -50,6 +50,12 @@ void click(HWND app, int id) {
                  reinterpret_cast<LPARAM>(GetDlgItem(app, id)));
 }
 
+void select(HWND app, int id, int index) {
+    const auto control = GetDlgItem(app, id);
+    SendMessageW(control, CB_SETCURSEL, index, 0);
+    SendMessageW(app, WM_COMMAND, MAKEWPARAM(id, CBN_SELCHANGE), reinterpret_cast<LPARAM>(control));
+}
+
 bool check(HWND app, const wchar_t* resolver_input) {
     const HWND refresh = GetDlgItem(app, 101);
     const HWND rescan = GetDlgItem(app, 102);
@@ -93,8 +99,37 @@ bool check(HWND app, const wchar_t* resolver_input) {
     set_text(GetDlgItem(app, 115), L"192.168.1.42/33");
     click(app, 111);
     if (text(GetDlgItem(app, 117)).find(L"/32") == std::wstring::npos) return false;
+    set_text(GetDlgItem(app, 115), L"192.168.1.42/255.255.255.0");
+    click(app, 111);
+    if (text(GetDlgItem(app, 117)).find(L"192.168.1.0/24") == std::wstring::npos) return false;
+    click(app, 119);
+    const auto run = GetDlgItem(app, 122);
+    const auto output = GetDlgItem(app, 125);
+    const auto input = GetDlgItem(app, 121);
+    if (!IsWindowVisible(run) || IsWindowVisible(dns)) return false;
+    set_text(input, L"127.0.0.1");
+    click(app, 122);
+    if (!wait_until([&] { return text(output).find(L"reply") != std::wstring::npos; })) return false;
+    click(app, 123);
+    if (!wait_until([&] { return IsWindowEnabled(run); }) || text(output).find(L"Stopped") == std::wstring::npos) return false;
+    select(app, 120, 1);
+    click(app, 122);
+    if (!wait_until([&] { return IsWindowEnabled(run); }) ||
+        text(output).find(L"Destination replied") == std::wstring::npos) return false;
+    select(app, 120, 3);
+    set_text(input, L"localhost,UNSUPPORTED");
+    click(app, 122);
+    if (!wait_until([&] { return IsWindowEnabled(run); }) || text(output).find(L"record type") == std::wstring::npos) return false;
+    select(app, 120, 7);
+    set_text(input, L"00:00:0C:00:00:00");
+    click(app, 122);
+    if (!wait_until([&] { return IsWindowEnabled(run); }) || text(output).find(L"Cisco") == std::wstring::npos) return false;
+    select(app, 120, 12);
+    set_text(input, L"8,1,1,20");
+    click(app, 122);
+    if (!wait_until([&] { return IsWindowEnabled(run); }) || text(output).find(L"108.00 GB") == std::wstring::npos) return false;
     click(app, 105);
-    return !IsWindowVisible(dns);
+    return !IsWindowVisible(dns) && !IsWindowVisible(run);
 }
 
 }  // namespace
@@ -147,6 +182,6 @@ int wmain(int argc, wchar_t** argv) {
         std::fprintf(stderr, "GUI smoke test failed. Window appeared: %d. Process exit code: 0x%08lx.\n", appeared, exit_code);
         return 1;
     }
-    std::wprintf(L"GUI startup, refresh/rescan, Nearby and Channels navigation, resolver lookup, subnet calculation and input validation passed.\n");
+    std::wprintf(L"GUI startup, refresh/rescan, navigation, resolver, subnet masks, continuous Ping and Stop, IPv4 trace, DNS validation, embedded OUI and storage calculator passed.\n");
     return 0;
 }

@@ -1,4 +1,6 @@
 #include "wlan.h"
+#include "calculators.h"
+#include "tools_panel.h"
 
 #include <commctrl.h>
 #include <shellapi.h>
@@ -28,14 +30,25 @@ enum Id {
     adapter_id = 100, refresh_id, rescan_id, location_id, help_id,
     overview_id, nearby_id, channels_id, tools_id, nearby_mode_id,
     dns_run_id, subnet_run_id, services_id, wifi_settings_id, dns_input_id, subnet_input_id,
-    dns_result_id, subnet_result_id, status_id
+    dns_result_id, subnet_result_id, status_id,
+    filter_id = 127, band_id, signal_chart_id, language_id
 };
 
 enum class Page { overview, nearby, channels, tools };
 
 enum class Language { english, simplified, traditional };
+constexpr wchar_t settings_key[] = L"Software\\WiFiClear";
+constexpr wchar_t language_value[] = L"Language";
+
+DWORD language_choice() {
+    DWORD value = 0, size = sizeof(value);
+    if (RegGetValueW(HKEY_CURRENT_USER, settings_key, language_value, RRF_RT_REG_DWORD, nullptr, &value, &size) != ERROR_SUCCESS)
+        return 0;
+    return value <= 3 ? value : 0;
+}
 
 Language language() {
+    if (const auto choice = language_choice()) return static_cast<Language>(choice - 1);
     const auto lang = GetUserDefaultUILanguage();
     if (PRIMARYLANGID(lang) != LANG_CHINESE) return Language::english;
     return SUBLANGID(lang) == SUBLANG_CHINESE_SIMPLIFIED || SUBLANGID(lang) == SUBLANG_CHINESE_SINGAPORE
@@ -85,6 +98,14 @@ std::wstring trim(const std::wstring& input) {
     auto first = std::find_if_not(input.begin(), input.end(), [](wchar_t c) { return std::iswspace(c); });
     auto last = std::find_if_not(input.rbegin(), input.rend(), [](wchar_t c) { return std::iswspace(c); }).base();
     return first < last ? std::wstring(first, last) : L"";
+}
+
+bool matches(const std::wstring& value, const std::wstring& filter) {
+    if (filter.empty()) return true;
+    const int size = static_cast<int>(filter.size());
+    for (std::size_t i = 0; i + filter.size() <= value.size(); ++i)
+        if (CompareStringOrdinal(value.data() + i, size, filter.c_str(), size, TRUE) == CSTR_EQUAL) return true;
+    return false;
 }
 
 std::wstring error_code(DWORD code) {
@@ -149,6 +170,8 @@ private:
     void view_overview();
     void view_nearby();
     void view_channels();
+    void view_chart(const DRAWITEMSTRUCT& item) const;
+    void choose_language();
     void command(int id, int event);
     void table_columns(std::initializer_list<std::pair<std::wstring, int>> columns);
     void table_row(std::initializer_list<std::wstring> cells);
@@ -159,16 +182,23 @@ private:
     HWND hwnd_{}, title_{}, adapter_label_{}, adapters_{}, refresh_{}, rescan_{}, location_{}, services_{},
         wifi_settings_{}, help_{}, overview_{}, nearby_{}, channels_{}, tools_{}, status_{}, card_{},
         quality_{}, summary_{}, table_{}, nearby_mode_{}, dns_label_{}, dns_input_{}, dns_run_{}, dns_result_{},
-        subnet_label_{}, subnet_input_{}, subnet_run_{}, subnet_result_{};
+        subnet_label_{}, subnet_input_{}, subnet_run_{}, subnet_result_{}, filter_{}, band_{}, graph_{}, language_{};
     HBRUSH bg_{CreateSolidBrush(background)}, header_bg_{CreateSolidBrush(mint)}, card_bg_{CreateSolidBrush(dark)};
     HFONT body_{}, heading_{}, display_{};
     int dpi_{96};
     Snapshot snapshot_;
     Page page_{Page::overview};
     std::future<Snapshot> wifi_job_;
+    std::future<Snapshot> signal_job_;
     std::future<DnsResult> dns_job_;
     bool scanning_{};
     bool have_snapshot_{};
+    bool more_tools_{};
+    wifi::ToolsPanel panel_;
+    std::optional<GUID> signal_adapter_;
+    std::deque<std::optional<unsigned>> quality_samples_;
+    std::vector<std::pair<int, unsigned>> channel_counts_;
+    ULONGLONG next_signal_{};
 };
 
 bool Window::create(HINSTANCE instance, int show) {
@@ -212,6 +242,7 @@ void Window::controls() {
     services_ = button(tr(L"Services", L"服务"), services_id);
     wifi_settings_ = button(tr(L"Wi-Fi settings", L"Wi‑Fi 设置"), wifi_settings_id);
     help_ = button(tr(L"About", L"关于"), help_id);
+    language_ = button(tr(L"Language", L"语言"), language_id);
     overview_ = button(tr(L"Overview", L"概览"), overview_id);
     nearby_ = button(tr(L"Nearby Wi-Fi", L"附近 Wi‑Fi"), nearby_id);
     channels_ = button(tr(L"Channels", L"信道"), channels_id);
@@ -224,6 +255,15 @@ void Window::controls() {
     for (const auto& mode : {tr(L"Access points (BSSID)", L"接入点（BSSID）"), tr(L"Available networks (SSID)", L"可用网络（SSID）")})
         SendMessageW(nearby_mode_, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(mode.c_str()));
     SendMessageW(nearby_mode_, CB_SETCURSEL, 0, 0);
+    filter_ = add(L"EDIT", L"", ES_AUTOHSCROLL | WS_TABSTOP, filter_id, WS_EX_CLIENTEDGE);
+    const auto filter_hint = tr(L"Filter SSID, BSSID or manufacturer", L"筛选 SSID、BSSID 或厂商");
+    SendMessageW(filter_, EM_SETCUEBANNER, FALSE, reinterpret_cast<LPARAM>(filter_hint.c_str()));
+    SendMessageW(filter_, EM_LIMITTEXT, 120, 0);
+    band_ = add(L"COMBOBOX", L"", CBS_DROPDOWNLIST | WS_TABSTOP, band_id);
+    for (const auto& label : {tr(L"All bands", L"全部频段"), band(24), band(5), band(6), band(49), band(60)})
+        SendMessageW(band_, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(label.c_str()));
+    SendMessageW(band_, CB_SETCURSEL, 0, 0);
+    graph_ = add(L"STATIC", L"", SS_OWNERDRAW, signal_chart_id);
     table_ = add(WC_LISTVIEWW, L"", LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_NOSORTHEADER | WS_TABSTOP,
                   0, WS_EX_CLIENTEDGE);
     ListView_SetExtendedListViewStyle(table_, LVS_EX_FULLROWSELECT | LVS_EX_DOUBLEBUFFER);
@@ -235,13 +275,14 @@ void Window::controls() {
     dns_run_ = button(tr(L"Look up", L"查询"), dns_run_id);
     dns_result_ = add(L"EDIT", tr(L"Uses Windows name resolution for the hostname you enter.", L"使用 Windows 名称解析查询输入的主机名。"),
                       ES_MULTILINE | ES_AUTOVSCROLL | ES_READONLY | WS_VSCROLL | WS_TABSTOP, dns_result_id, WS_EX_CLIENTEDGE);
-    subnet_label_ = add(L"STATIC", tr(L"IPv4 subnet calculator · CIDR", L"IPv4 子网计算器 · CIDR"));
+    subnet_label_ = add(L"STATIC", tr(L"IPv4 subnet calculator", L"IPv4 子网计算器"));
     subnet_input_ = add(L"EDIT", L"", ES_AUTOHSCROLL | WS_TABSTOP, subnet_input_id, WS_EX_CLIENTEDGE);
-    SendMessageW(subnet_input_, EM_LIMITTEXT, 30, 0);
+    SendMessageW(subnet_input_, EM_LIMITTEXT, 40, 0);
     SendMessageW(subnet_input_, EM_SETCUEBANNER, FALSE, reinterpret_cast<LPARAM>(L"192.168.1.42/24"));
     subnet_run_ = button(tr(L"Calculate", L"计算"), subnet_run_id);
     subnet_result_ = add(L"EDIT", L"", ES_MULTILINE | ES_AUTOVSCROLL | ES_READONLY | WS_VSCROLL | WS_TABSTOP,
                          subnet_result_id, WS_EX_CLIENTEDGE);
+    panel_.create(hwnd_, tr);
 }
 
 void Window::fonts() {
@@ -273,6 +314,7 @@ void Window::layout() {
     const auto overview = page_ == Page::overview, nearby = page_ == Page::nearby, tools = page_ == Page::tools;
     move(title_, 24, 14, 440, 31);
     move(help_, w - 112, 15, 88, 29);
+    move(language_, w - 224, 15, 104, 29);
     move(adapter_label_, 24, 58, 112, 23);
     move(adapters_, 144, 54, w - 396, 260);
     move(refresh_, w - 240, 53, 88, 31);
@@ -286,11 +328,11 @@ void Window::layout() {
     move(status_, 24, 149, w - 48, 39);
     const bool denied = snapshot_.interface_error == ERROR_ACCESS_DENIED || snapshot_.connection_error == ERROR_ACCESS_DENIED ||
                         snapshot_.network_error == ERROR_ACCESS_DENIED || snapshot_.bss_error == ERROR_ACCESS_DENIED ||
-                        snapshot_.scan_error == ERROR_ACCESS_DENIED;
+                        snapshot_.scan_error == ERROR_ACCESS_DENIED || snapshot_.scan_subscription_error == ERROR_ACCESS_DENIED;
     const auto service_action = [](DWORD code) { return service_error(code) || code == ERROR_NOT_SUPPORTED; };
     const bool stopped = service_action(snapshot_.interface_error) || service_action(snapshot_.network_error) ||
                          service_action(snapshot_.bss_error) || service_action(snapshot_.connection_error) ||
-                         service_action(snapshot_.scan_error);
+                         service_action(snapshot_.scan_error) || service_action(snapshot_.scan_subscription_error);
     const bool radio = snapshot_.no_radio || snapshot_.interface_error == wifi::radio_off ||
                        snapshot_.network_error == wifi::radio_off || snapshot_.bss_error == wifi::radio_off ||
                        snapshot_.scan_error == wifi::radio_off || (have_snapshot_ && snapshot_.selected < 0 && !snapshot_.interface_error);
@@ -308,29 +350,42 @@ void Window::layout() {
     show(quality_, overview);
     show(summary_, !tools);
     show(nearby_mode_, nearby);
+    show(filter_, nearby);
+    show(band_, nearby);
+    EnableWindow(band_, SendMessageW(nearby_mode_, CB_GETCURSEL, 0, 0) == 0);
+    const bool overview_graph = overview && snapshot_.connection && !quality_samples_.empty();
+    const bool channel_graph = page_ == Page::channels && !channel_counts_.empty();
+    show(graph_, overview_graph || channel_graph);
     show(table_, !tools && (!overview || snapshot_.connection.has_value()));
     move(card_, 42, content + 13, w - 84, 34);
     move(quality_, 42, content + 49, w - 84, 41);
     if (overview) {
         move(summary_, 24, content + 112, w - 48, 25);
-        move(table_, 24, content + 141, w - 48, h - content - 159);
+        const int table_y = content + (overview_graph ? 211 : 141);
+        move(graph_, 24, content + 140, w - 48, 63);
+        move(table_, 24, table_y, w - 48, h - table_y - 18);
     } else if (nearby) {
-        move(nearby_mode_, 24, content, 266, 120);
+        move(nearby_mode_, 24, content, 235, 120);
+        move(filter_, 267, content, w - 430, 28);
+        move(band_, w - 153, content, 129, 220);
         move(summary_, 24, content + 39, w - 48, 43);
         move(table_, 24, content + 84, w - 48, h - content - 102);
     } else {
         move(summary_, 24, content + 2, w - 48, 63);
-        move(table_, 24, content + 67, w - 48, h - content - 85);
+        const int table_y = content + (channel_graph ? 154 : 67);
+        move(graph_, 24, content + 67, w - 48, 79);
+        move(table_, 24, table_y, w - 48, h - table_y - 18);
     }
+    panel_.layout(tools, more_tools_, content, w, h, dpi_);
     for (const auto control : {dns_label_, dns_input_, dns_run_, dns_result_, subnet_label_, subnet_input_,
-                               subnet_run_, subnet_result_}) show(control, tools);
-    if (tools) {
+                               subnet_run_, subnet_result_}) show(control, tools && !more_tools_);
+    if (tools && !more_tools_) {
         const int dns_height = std::max(66, (h - content - 179) / 2);
         const int subnet_top = content + 89 + dns_height;
-        move(dns_label_, 24, content, w - 48, 23);
-        move(dns_input_, 24, content + 25, w - 174, 29);
-        move(dns_run_, w - 140, content + 25, 116, 29);
-        move(dns_result_, 24, content + 61, w - 48, dns_height);
+        move(dns_label_, 24, content + 3, w - 225, 23);
+        move(dns_input_, 24, content + 33, w - 174, 29);
+        move(dns_run_, w - 140, content + 33, 116, 29);
+        move(dns_result_, 24, content + 68, w - 48, dns_height);
         move(subnet_label_, 24, subnet_top, w - 48, 23);
         move(subnet_input_, 24, subnet_top + 25, w - 174, 29);
         move(subnet_run_, w - 140, subnet_top + 25, 116, 29);
@@ -357,14 +412,18 @@ std::wstring Window::global_status() const {
     if (snapshot_.connection_error && snapshot_.connection_error != ERROR_INVALID_STATE)
         return wlan_error(snapshot_.connection_error);
     if (snapshot_.scan == wifi::Scan::failed)
-        return tr(L"Windows reported that the scan failed. Any displayed scan results are from the Windows cache.",
-                  L"Windows 报告扫描失败。显示的扫描结果来自 Windows 缓存。");
-    if (snapshot_.scan == wifi::Scan::unconfirmed)
-        return tr(L"Windows did not confirm scan completion. Displayed scan results are from the Windows cache.",
-                  L"Windows 未确认扫描完成。显示的扫描结果来自 Windows 缓存。");
-    if (snapshot_.scan == wifi::Scan::complete)
-        return tr(L"Windows reported scan completion. Rescan to update the measurements.",
-                  L"Windows 已报告扫描完成。可重新扫描以更新数据。");
+        return tr(L"Windows reported scan failure. Showing available cached observations.",
+                  L"Windows 报告扫描失败。显示可用的缓存观测。") + (snapshot_.scan_reason ? error_code(snapshot_.scan_reason) : L"");
+    if (snapshot_.scan == wifi::Scan::unconfirmed || snapshot_.scan == wifi::Scan::complete) {
+        auto status = snapshot_.scan == wifi::Scan::complete ? tr(L"Windows reported scan completion.", L"Windows 已报告扫描完成。") :
+            tr(L"Scan requested. Windows did not confirm completion.", L"已请求扫描。Windows 未确认扫描完成。");
+        if (const auto code = snapshot_.scan_subscription_error ? snapshot_.scan_subscription_error : snapshot_.scan_wait_error)
+            status += tr(L" Notification error", L" 通知错误") + error_code(code) + L".";
+        if (!snapshot_.bss_error)
+            status += L" " + number(snapshot_.scan_observations) + L"/" + number(snapshot_.access_points.size()) +
+                tr(L" BSS entries timestamped since request.", L" 条 BSS 记录的时间戳晚于请求。");
+        return status;
+    }
     return tr(L"Showing the Windows Wi-Fi cache. Select Rescan Wi-Fi for a new scan.",
               L"当前显示 Windows Wi‑Fi 缓存。请选择“重新扫描”发起新扫描。");
 }
@@ -425,10 +484,13 @@ void Window::view_overview() {
     const bool has_bss = found != snapshot_.access_points.end();
     SetWindowTextW(card_, named_ssid(link.ssid).c_str());
     SetWindowTextW(quality_, (number(link.quality) + tr(L"% signal quality", L"% 信号质量")).c_str());
-    SetWindowTextW(summary_, tr(L"Current link · RSSI and frequency use the matching Windows scan entry.",
-                                L"当前连接 · RSSI 和频率来自匹配的 Windows 扫描记录。").c_str());
+    SetWindowTextW(summary_, tr(L"Current link · Frequency uses the matching Windows scan entry.",
+                                L"当前连接 · 频率来自匹配的 Windows 扫描记录。").c_str());
     table_row({L"BSSID", link.bssid});
-    table_row({L"RSSI", has_bss ? std::to_wstring(found->measurement.rssi) + L" dBm" : missing});
+    table_row({tr(L"Link RSSI at refresh", L"刷新时链路 RSSI"), link.rssi ? std::to_wstring(*link.rssi) + L" dBm" : missing});
+    if (has_bss)
+        table_row({tr(L"Scan RSSI", L"扫描 RSSI"), std::to_wstring(found->measurement.rssi) + L" dBm" +
+                   (found->age_ms ? L" · " + number(*found->age_ms / 1000) + L" s" : L"")});
     const auto channel = link.channel ? link.channel : has_bss ? found->measurement.channel.number : 0;
     table_row({tr(L"Channel", L"信道"), channel ? number(channel) : missing});
     table_row({tr(L"Frequency", L"频率"), has_bss ? frequency(found->measurement.channel.khz) : missing});
@@ -442,36 +504,50 @@ void Window::view_overview() {
 
 void Window::view_nearby() {
     const bool grouped = SendMessageW(nearby_mode_, CB_GETCURSEL, 0, 0) == 1;
+    wchar_t query[121]{};
+    GetWindowTextW(filter_, query, std::size(query));
+    const auto filter = trim(query);
+    constexpr int bands[] = {0, 24, 5, 6, 49, 60};
+    const auto selected = SendMessageW(band_, CB_GETCURSEL, 0, 0);
+    const auto match_band = selected >= 0 && selected < static_cast<LRESULT>(std::size(bands)) ? bands[selected] : 0;
     std::wstring note;
     if (grouped) {
         table_columns({{L"SSID", 215}, {tr(L"Signal", L"信号"), 84}, {tr(L"APs", L"接入点数"), 76},
                        {tr(L"Security", L"安全协议"), 200}, {tr(L"Status", L"状态"), 104}});
         note = page_status(snapshot_.network_error, snapshot_.networks.empty());
-        if (note.empty() && !snapshot_.networks.empty())
-            note = number(snapshot_.networks.size()) + tr(L" networks from Windows", L" 个 Windows 可用网络");
-        for (const auto& row : snapshot_.networks)
+        for (const auto& row : snapshot_.networks) {
+            if (!matches(named_ssid(row.ssid), filter)) continue;
             table_row({named_ssid(row.ssid), number(row.quality) + L"%", number(row.count),
                        wifi::security_name(row.auth, row.cipher, row.secured),
                        row.connected ? tr(L"Connected", L"已连接") : L""});
+        }
+        if (note.empty()) note = number(ListView_GetItemCount(table_)) + L"/" + number(snapshot_.networks.size()) +
+                                 tr(L" SSIDs shown", L" 个 SSID 已显示");
     } else {
-        table_columns({{L"SSID", 160}, {L"BSSID", 159}, {L"RSSI", 84}, {tr(L"Channel", L"信道"), 106},
-                       {tr(L"Frequency", L"频率"), 104}, {tr(L"Privacy flag", L"加密标志"), 97},
-                       {tr(L"Protocol", L"协议"), 162}});
+        table_columns({{L"SSID", 144}, {L"BSSID", 151}, {L"RSSI", 80}, {tr(L"Channel", L"信道"), 100},
+                       {tr(L"Age", L"观测时间差"), 80}, {tr(L"Manufacturer", L"厂商"), 170},
+                       {tr(L"Frequency", L"频率"), 100}, {tr(L"Privacy flag", L"加密标志"), 95},
+                       {tr(L"Protocol", L"协议"), 150}});
         note = page_status(snapshot_.bss_error, snapshot_.access_points.empty());
-        if (note.empty() && !snapshot_.access_points.empty())
-            note = number(snapshot_.access_points.size()) + tr(L" access point entries from Windows", L" 条 Windows 接入点记录");
         for (const auto& row : snapshot_.access_points) {
             const auto& measurement = row.measurement;
+            if ((match_band && measurement.channel.band != match_band) ||
+                (!matches(named_ssid(row.ssid), filter) && !matches(measurement.bssid, filter) && !matches(row.vendor, filter))) continue;
+            const auto age = row.age_ms ? number(*row.age_ms / 1000) + L" s" : missing;
             table_row({named_ssid(row.ssid), measurement.bssid, std::to_wstring(measurement.rssi) + L" dBm",
                        measurement.channel.number ? band(measurement.channel.band) + L" / " + number(measurement.channel.number) : missing,
-                       frequency(measurement.channel.khz), row.privacy ? tr(L"Set", L"已设置") : tr(L"Clear", L"未设置"),
+                       age, row.vendor.empty() ? missing : row.vendor, frequency(measurement.channel.khz),
+                       row.privacy ? tr(L"Set", L"已设置") : tr(L"Clear", L"未设置"),
                        wifi::phy_name(row.phy)});
         }
+        if (note.empty()) note = number(ListView_GetItemCount(table_)) + L"/" + number(snapshot_.access_points.size()) +
+                                 tr(L" BSS entries shown · Age at cache read", L" 条 BSS 记录已显示 · 时间差以读取缓存时为准");
     }
     SetWindowTextW(summary_, note.c_str());
 }
 
 void Window::view_channels() {
+    channel_counts_.clear();
     table_columns({{tr(L"Band", L"频段"), 123}, {tr(L"Channel", L"信道"), 94},
                    {tr(L"Frequency", L"频率"), 133}, {tr(L"Observed APs", L"观测到的接入点"), 136},
                    {tr(L"Strongest RSSI", L"最强 RSSI"), 140}});
@@ -493,11 +569,66 @@ void Window::view_channels() {
         }
         for (const auto& [key, value] : grouped) {
             const auto& [khz, band_id, channel] = key;
+            channel_counts_.emplace_back(channel, value.count);
             table_row({band(band_id), channel ? number(channel) : missing, frequency(khz), number(value.count),
                        std::to_wstring(value.strongest) + L" dBm"});
         }
     }
     SetWindowTextW(summary_, note.c_str());
+}
+
+void Window::view_chart(const DRAWITEMSTRUCT& item) const {
+    const auto rect = item.rcItem;
+    FillRect(item.hDC, &rect, GetSysColorBrush(COLOR_WINDOW));
+    SetBkMode(item.hDC, TRANSPARENT);
+    RECT label = rect;
+    label.left += 6;
+    label.top += 3;
+    const auto title = page_ == Page::overview ?
+        tr(L"Link quality (%) · samples every 3 seconds", L"链路质量（%）· 每 3 秒采样") :
+        tr(L"Access points per observed channel · in frequency order", L"每个观测信道的接入点数 · 按频率排列");
+    DrawTextW(item.hDC, title.c_str(), -1, &label, DT_SINGLELINE | DT_NOPREFIX);
+    const int left = rect.left + 7, width = rect.right - left - 7;
+    const int base = rect.bottom - MulDiv(5, dpi_, 96);
+    const int amplitude = std::max(0, base - static_cast<int>(rect.top) - MulDiv(24, dpi_, 96));
+    if (page_ == Page::overview) {
+        const auto pen = CreatePen(PS_SOLID, 2, RGB(35, 128, 76));
+        const auto old = SelectObject(item.hDC, pen);
+        bool previous = false;
+        int index = 0;
+        for (const auto sample : quality_samples_) {
+            const int x = left + index++ * width / 59;
+            if (!sample) { previous = false; continue; }
+            const int y = base - MulDiv(std::min(*sample, 100U), amplitude, 100);
+            if (!previous) MoveToEx(item.hDC, x, y, nullptr);
+            LineTo(item.hDC, x + (previous ? 0 : 1), y);
+            MoveToEx(item.hDC, x, y, nullptr);
+            previous = true;
+        }
+        SelectObject(item.hDC, old);
+        DeleteObject(pen);
+        return;
+    }
+    if (channel_counts_.empty()) return;
+    unsigned maximum = 1;
+    for (const auto& entry : channel_counts_) maximum = std::max(maximum, entry.second);
+    const auto brush = CreateSolidBrush(RGB(35, 128, 76));
+    const int total = static_cast<int>(channel_counts_.size());
+    const int text_height = MulDiv(18, dpi_, 96);
+    for (int i = 0; i < total; ++i) {
+        const int x = left + i * width / total;
+        const int right = left + (i + 1) * width / total;
+        const int bottom = base - text_height;
+        const int height = MulDiv(channel_counts_[i].second, std::max(0, amplitude - text_height), maximum);
+        RECT bar{x, bottom - height, std::max(x + 1, right - 3), bottom};
+        FillRect(item.hDC, &bar, brush);
+        if (right - x >= MulDiv(25, dpi_, 96) && channel_counts_[i].first) {
+            RECT channel{x, bottom, right, base};
+            const auto key = std::to_wstring(channel_counts_[i].first);
+            DrawTextW(item.hDC, key.c_str(), -1, &channel, DT_SINGLELINE | DT_CENTER | DT_NOPREFIX);
+        }
+    }
+    DeleteObject(brush);
 }
 
 void Window::render() {
@@ -537,6 +668,14 @@ void Window::watch_jobs() {
             snapshot_.interface_error = ERROR_GEN_FAILURE;
         }
         have_snapshot_ = true;
+        if (snapshot_.selected >= 0) {
+            const auto& adapter = snapshot_.adapters[snapshot_.selected].id;
+            if (!signal_adapter_ || !IsEqualGUID(*signal_adapter_, adapter)) quality_samples_.clear();
+            signal_adapter_ = adapter;
+        } else {
+            signal_adapter_.reset();
+            quality_samples_.clear();
+        }
         SendMessageW(adapters_, CB_RESETCONTENT, 0, 0);
         for (const auto& row : snapshot_.adapters)
             SendMessageW(adapters_, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(row.name.c_str()));
@@ -562,6 +701,31 @@ void Window::watch_jobs() {
         SetWindowTextW(dns_result_, text.c_str());
         EnableWindow(dns_run_, TRUE);
     }
+    if (signal_job_.valid() && signal_job_.wait_for(0ms) == std::future_status::ready) {
+        try {
+            const auto sample = signal_job_.get();
+            if (signal_adapter_ && sample.selected >= 0 && IsEqualGUID(*signal_adapter_, sample.adapters[sample.selected].id)) {
+                if (quality_samples_.size() == 60) quality_samples_.pop_front();
+                quality_samples_.push_back(sample.connection ? std::optional<unsigned>(sample.connection->quality) : std::nullopt);
+                if (page_ == Page::overview) {
+                    if (quality_samples_.size() == 1) layout();
+                    InvalidateRect(graph_, nullptr, FALSE);
+                }
+            }
+        } catch (const std::exception&) {
+            next_signal_ = GetTickCount64() + 3000;
+        }
+    }
+    if (page_ == Page::overview && signal_adapter_ && snapshot_.connection && !wifi_job_.valid() &&
+        !signal_job_.valid() && GetTickCount64() >= next_signal_) {
+        next_signal_ = GetTickCount64() + 3000;
+        try {
+            signal_job_ = background_job([adapter = signal_adapter_] { return wifi::read_wifi(adapter, false, true); });
+        } catch (const std::exception&) {
+            // The next timer interval can retry.
+        }
+    }
+    panel_.update();
 }
 
 void Window::open_settings(const wchar_t* destination) {
@@ -570,7 +734,30 @@ void Window::open_settings(const wchar_t* destination) {
                     L"WiFi Clear", MB_OK | MB_ICONINFORMATION);
 }
 
+void Window::choose_language() {
+    const auto menu = CreatePopupMenu();
+    if (!menu) return;
+    const std::wstring choices[] = {tr(L"Use Windows language", L"使用 Windows 语言"), L"English", L"简体中文", L"繁體中文"};
+    const auto current = language_choice();
+    for (unsigned i = 0; i < std::size(choices); ++i)
+        AppendMenuW(menu, MF_STRING | (current == i ? MF_CHECKED : 0), i + 1, choices[i].c_str());
+    RECT button{};
+    GetWindowRect(language_, &button);
+    const auto picked = TrackPopupMenu(menu, TPM_RETURNCMD | TPM_NONOTIFY, button.left, button.bottom, 0, hwnd_, nullptr);
+    DestroyMenu(menu);
+    if (!picked || static_cast<DWORD>(picked - 1) == current) return;
+    const DWORD stored = picked - 1;
+    const auto status = RegSetKeyValueW(HKEY_CURRENT_USER, settings_key, language_value, REG_DWORD, &stored, sizeof(stored));
+    MessageBoxW(hwnd_, (status ? tr(L"Could not save the language setting.", L"无法保存语言设置。") :
+                                 tr(L"Reopen WiFi Clear to apply the language.", L"请重新打开 WiFi 明白以应用语言。")).c_str(),
+                L"WiFi Clear", MB_OK | (status ? MB_ICONERROR : MB_ICONINFORMATION));
+}
+
 void Window::command(int id, int event) {
+    if (panel_.command(id, event)) {
+        if (id == wifi::ToolsPanel::run_id) layout();
+        return;
+    }
     if (id == adapter_id && event == CBN_SELCHANGE) {
         const auto index = SendMessageW(adapters_, CB_GETCURSEL, 0, 0);
         if (!wifi_job_.valid() && index >= 0 && index != snapshot_.selected &&
@@ -585,8 +772,13 @@ void Window::command(int id, int event) {
         }
         return;
     }
-    if (id == nearby_mode_id && event == CBN_SELCHANGE) {
+    if ((id == nearby_mode_id || id == band_id) && event == CBN_SELCHANGE) {
         view_nearby();
+        EnableWindow(band_, SendMessageW(nearby_mode_, CB_GETCURSEL, 0, 0) == 0);
+        return;
+    }
+    if (id == filter_id && event == EN_CHANGE) {
+        if (page_ == Page::nearby) view_nearby();
         return;
     }
     if (event != BN_CLICKED) return;
@@ -596,14 +788,16 @@ void Window::command(int id, int event) {
         return;
     }
     switch (id) {
+        case wifi::ToolsPanel::toggle_id: more_tools_ = !more_tools_; layout(); break;
+        case language_id: choose_language(); break;
         case refresh_id: request(false); break;
         case rescan_id: request(true); break;
         case location_id: open_settings(L"ms-settings:privacy-location"); break;
         case services_id: open_settings(L"services.msc"); break;
         case wifi_settings_id: open_settings(L"ms-settings:network-wifi"); break;
         case help_id:
-            MessageBoxW(hwnd_, tr(L"WiFi Clear 1.2.0 · Windows preview 2\n\nOverview reads the current Wi-Fi link. Nearby Wi-Fi and Channels display the selected adapter’s scan data. Refresh reads Windows’ cache. Rescan requests a new scan.\n\nCopyright 2026 CunZai77\nPolyForm Noncommercial License 1.0.0\nhttps://github.com/CunZai77/WiFi-Clear",
-                                   L"WiFi 明白 1.2.0 · Windows 预览版 2\n\n概览读取当前 Wi‑Fi 连接。附近 Wi‑Fi 和信道显示所选无线网卡的扫描数据。“刷新”读取 Windows 缓存，“重新扫描”发起新扫描。\n\nCopyright 2026 CunZai77\nPolyForm Noncommercial License 1.0.0\nhttps://github.com/CunZai77/WiFi-Clear").c_str(),
+            MessageBoxW(hwnd_, tr(L"WiFi Clear 1.2.0 · Windows development build\n\nRefresh reads the Windows Wi-Fi cache. Rescan requests a driver scan. More diagnostics contains Ping, traceroute, DNS records, network configuration and engineering tools.\n\nCopyright 2026 CunZai77\nPolyForm Noncommercial License 1.0.0\nhttps://github.com/CunZai77/WiFi-Clear",
+                                   L"WiFi 明白 1.2.0 · Windows 开发版\n\n“刷新”读取 Windows Wi-Fi 缓存，“重新扫描”请求驱动程序扫描。“更多诊断”提供 Ping、路由跟踪、DNS 记录、网络配置和工程工具。\n\nCopyright 2026 CunZai77\nPolyForm Noncommercial License 1.0.0\nhttps://github.com/CunZai77/WiFi-Clear").c_str(),
                         L"WiFi Clear", MB_OK | MB_ICONINFORMATION);
             break;
         case dns_run_id: {
@@ -630,7 +824,7 @@ void Window::command(int id, int event) {
             break;
         }
         case subnet_run_id: {
-            wchar_t input[32];
+            wchar_t input[41];
             GetWindowTextW(subnet_input_, input, static_cast<int>(std::size(input)));
             const auto text = trim(input);
             const auto slash = text.find(L'/');
@@ -640,14 +834,17 @@ void Window::command(int id, int event) {
             if (!prefix_text.empty() && prefix_text.size() <= 2 &&
                 prefix_text.find_first_not_of(L"0123456789") == std::wstring::npos)
                 prefix = static_cast<unsigned>(std::stoul(prefix_text));
+            else if (const auto mask = wifi::parse_ipv4(prefix_text))
+                prefix = wifi::mask_prefix(*mask).value_or(33);
             if (!ip || prefix > 32) {
-                SetWindowTextW(subnet_result_, tr(L"Enter an IPv4 address and a prefix from /0 through /32, for example 192.168.1.42/24.",
-                                                 L"请输入 IPv4 地址和 /0 至 /32 的前缀，例如 192.168.1.42/24。").c_str());
+                SetWindowTextW(subnet_result_, tr(L"Enter IPv4 and /0 through /32 or a contiguous mask, for example 192.168.1.42/24.",
+                                                 L"请输入 IPv4 和 /0 至 /32 或连续掩码，例如 192.168.1.42/24。").c_str());
                 break;
             }
             const auto result = wifi::subnet(*ip, prefix);
             const auto output = tr(L"Network  ", L"网络  ") + wifi::ipv4_text(result.network) + L"/" + number(prefix) +
                 tr(L"\r\nSubnet mask  ", L"\r\n子网掩码  ") + wifi::ipv4_text(result.mask) +
+                tr(L"\r\nWildcard mask  ", L"\r\n反掩码  ") + wifi::ipv4_text(~result.mask) +
                 tr(L"\r\nBroadcast  ", L"\r\n广播地址  ") + (prefix < 31 ? wifi::ipv4_text(result.last) : missing) +
                 tr(L"\r\nUsable range  ", L"\r\n可用范围  ") + wifi::ipv4_text(result.first_host) + L" – " + wifi::ipv4_text(result.last_host) +
                 tr(L"\r\nUsable addresses  ", L"\r\n可用地址数  ") + number(result.hosts);
@@ -673,13 +870,20 @@ LRESULT Window::handle(UINT msg, WPARAM wparam, LPARAM lparam) {
             dpi_ = GetDpiForWindow(hwnd_);
             controls();
             fonts();
-            for (const auto control : {title_, adapter_label_, adapters_, refresh_, rescan_, help_, overview_,
+            for (const auto control : {title_, adapter_label_, adapters_, refresh_, rescan_, help_, language_, overview_,
                                        nearby_, channels_, tools_, status_}) ShowWindow(control, SW_SHOW);
             SetTimer(hwnd_, 1, 100, nullptr);
             request(false);
             render();
             return 0;
         case WM_COMMAND: command(LOWORD(wparam), HIWORD(wparam)); return 0;
+        case WM_DRAWITEM: {
+            const auto& item = *reinterpret_cast<const DRAWITEMSTRUCT*>(lparam);
+            if (item.CtlID == wifi::ToolsPanel::chart_id) panel_.draw(item);
+            else if (item.CtlID == signal_chart_id) view_chart(item);
+            else break;
+            return TRUE;
+        }
         case WM_TIMER: watch_jobs(); return 0;
         case WM_GETMINMAXINFO: {
             auto& info = *reinterpret_cast<MINMAXINFO*>(lparam);
@@ -721,7 +925,8 @@ LRESULT Window::handle(UINT msg, WPARAM wparam, LPARAM lparam) {
         case WM_CTLCOLORSTATIC: {
             const auto dc = reinterpret_cast<HDC>(wparam);
             const auto child = reinterpret_cast<HWND>(lparam);
-            if (child == dns_result_ || child == subnet_result_) return DefWindowProcW(hwnd_, msg, wparam, lparam);
+            if (child == dns_result_ || child == subnet_result_ || GetDlgCtrlID(child) == wifi::ToolsPanel::result_id)
+                return DefWindowProcW(hwnd_, msg, wparam, lparam);
             const bool in_card = child == card_ || child == quality_;
             const bool in_header = child == title_ || child == adapter_label_;
             SetTextColor(dc, child == quality_ ? green : in_card ? light : child == status_ || child == summary_ ? muted : ink);
@@ -730,6 +935,7 @@ LRESULT Window::handle(UINT msg, WPARAM wparam, LPARAM lparam) {
             return reinterpret_cast<LRESULT>(in_card ? card_bg_ : in_header ? header_bg_ : bg_);
         }
         case WM_DESTROY:
+            panel_.cancel();
             KillTimer(hwnd_, 1);
             for (auto resource : {body_, heading_, display_}) DeleteObject(resource);
             for (auto resource : {bg_, header_bg_, card_bg_}) DeleteObject(resource);
@@ -749,9 +955,10 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
     while ((status = GetMessageW(&message, nullptr, 0, 0)) > 0) {
         if (message.message == WM_KEYDOWN && message.wParam == VK_RETURN) {
             const int control = GetDlgCtrlID(GetFocus());
-            if (control == dns_input_id || control == subnet_input_id) {
+            if (control == dns_input_id || control == subnet_input_id || control == wifi::ToolsPanel::input_id) {
                 SendMessageW(GetAncestor(message.hwnd, GA_ROOT), WM_COMMAND,
-                             control == dns_input_id ? dns_run_id : subnet_run_id, 0);
+                             control == dns_input_id ? dns_run_id : control == subnet_input_id ? subnet_run_id :
+                                                                                                  wifi::ToolsPanel::run_id, 0);
                 continue;
             }
         }

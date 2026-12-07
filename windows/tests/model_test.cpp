@@ -1,4 +1,5 @@
 #include "../model.h"
+#include "../calculators.h"
 
 #include <cassert>
 #include <iostream>
@@ -46,5 +47,20 @@ int main() {
     const auto host = subnet(UINT32_MAX, 32);
     assert(host.hosts == 1 && host.first_host == UINT32_MAX && host.last_host == UINT32_MAX);
 
-    std::cout << "Channel mapping, overlap, occupancy and IPv4 CIDR tests passed.\n";
+    assert(mask_prefix(0) == 0 && mask_prefix(0xffffffff) == 32 && mask_prefix(0xffffff00) == 24);
+    assert(!mask_prefix(0xff00ff00));
+    assert(classify_ipv4(0xc0000201) == IpClass::documentation);
+    assert(classify_ipv4(0xc6120001) == IpClass::benchmark);
+    assert(classify_ipv4(0x64400001) == IpClass::shared);
+    assert(classify_ipv4(0xac100001) == IpClass::private_use);
+    assert(classify_ipv4(0xac200001) == IpClass::global);
+    assert(!poe_budget(4, 8, 3, 60, 4, 10));
+    assert(poe_budget(0, 8, 3, 60, 4, 10)->pass);
+    assert(!poe_budget(0, 14, 1, 120, 4, 10)->pass);
+    assert(std::abs(bridge_path(1, 5, 0, 4.0 / 3, 60)->free_space_loss - 106.43) < .02);
+    assert(std::abs(*recording_gb(8, 1, 1, 20) - 108) < .01);
+    assert(focal_length(6.4, 10, 5)->focal_mm == 12.8);
+    assert(std::abs(*link_budget(8, 2, 1, 2, 20) - 21.6) < .01);
+    assert(!link_budget(8, 0, 1, 0, 20));
+    std::cout << "Channel mapping, overlap, occupancy, IPv4 and engineering calculators passed.\n";
 }

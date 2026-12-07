@@ -9,9 +9,51 @@
 #include <cstring>
 #include <cwchar>
 #include <memory>
+#include <string_view>
+#include <unordered_map>
 
 namespace wifi {
 namespace {
+
+std::uint64_t filetime_now() {
+    FILETIME now{};
+    GetSystemTimeAsFileTime(&now);
+    return (std::uint64_t(now.dwHighDateTime) << 32) | now.dwLowDateTime;
+}
+
+auto load_vendors() {
+    std::unordered_map<std::wstring, std::wstring> result;
+    const auto resource = FindResourceW(nullptr, MAKEINTRESOURCEW(102), RT_RCDATA);
+    if (!resource) return result;
+    const auto data = LoadResource(nullptr, resource);
+    const auto* bytes = static_cast<const char*>(LockResource(data));
+    if (!bytes) return result;
+    const std::string_view file(bytes, SizeofResource(nullptr, resource));
+    for (std::size_t start = 0; start < file.size();) {
+        const auto end = file.find('\n', start);
+        auto line = file.substr(start, end == file.npos ? file.npos : end - start);
+        start = end == file.npos ? file.size() : end + 1;
+        if (line.empty() || line.front() == '#') continue;
+        if (line.back() == '\r') line.remove_suffix(1);
+        const auto tab = line.rfind('\t');
+        if (tab == line.npos || !tab) continue;
+        const auto length = static_cast<int>(tab);
+        const int wide = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, line.data(), length, nullptr, 0);
+        if (!wide) continue;
+        std::wstring name(wide, L'\0');
+        MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, line.data(), length, name.data(), wide);
+        line.remove_prefix(tab + 1);
+        while (!line.empty()) {
+            const auto space = line.find(' ');
+            const auto prefix = line.substr(0, space);
+            if (prefix.size() == 6 || prefix.size() == 7 || prefix.size() == 9)
+                result.emplace(std::wstring(prefix.begin(), prefix.end()), name);
+            if (space == line.npos) break;
+            line.remove_prefix(space + 1);
+        }
+    }
+    return result;
+}
 
 struct WlanApi {
     DWORD error{};
@@ -163,22 +205,28 @@ void read_ip(const GUID& id, Snapshot& result) {
 struct ScanEvent {
     HANDLE complete;
     GUID adapter;
-    std::atomic<DWORD> code{0};
+    std::atomic<std::uint64_t> outcome{0};
+    std::atomic_bool accepting{false};
 };
 
 void WINAPI scan_notification(PWLAN_NOTIFICATION_DATA message, void* context) {
     auto& event = *static_cast<ScanEvent*>(context);
-    if (message->NotificationSource != WLAN_NOTIFICATION_SOURCE_ACM ||
+    if (!event.accepting || message->NotificationSource != WLAN_NOTIFICATION_SOURCE_ACM ||
         !IsEqualGUID(message->InterfaceGuid, event.adapter)) return;
     auto code = message->NotificationCode;
     if (code == wlan_notification_acm_scan_complete || code == wlan_notification_acm_scan_fail) {
-        DWORD expected = 0;
-        if (event.code.compare_exchange_strong(expected, code)) SetEvent(event.complete);
+        WLAN_REASON_CODE reason{};
+        if (code == wlan_notification_acm_scan_fail && message->pData && message->dwDataSize >= sizeof(reason))
+            std::memcpy(&reason, message->pData, sizeof(reason));
+        std::uint64_t expected = 0;
+        const auto outcome = (std::uint64_t(reason) << 32) | code;
+        if (event.outcome.compare_exchange_strong(expected, outcome)) SetEvent(event.complete);
     }
 }
 
 void run_scan(const GUID& id, Snapshot& result) {
     std::unique_ptr<void, decltype(&CloseHandle)> signal(CreateEventW(nullptr, TRUE, FALSE, nullptr), CloseHandle);
+    if (!signal) result.scan_subscription_error = GetLastError();
     ScanEvent event{signal.get(), id};
     HANDLE raw = nullptr;
     DWORD version = 0;
@@ -187,18 +235,25 @@ void run_scan(const GUID& id, Snapshot& result) {
     if (result.scan_error != ERROR_SUCCESS) return;
     // Close the notification handle before its callback context or event is destroyed.
     WlanHandle handle(raw);
-    const bool subscribed = signal &&
-        wlan().register_notification(handle.get(), WLAN_NOTIFICATION_SOURCE_ACM, FALSE, scan_notification,
-                                 &event, nullptr, nullptr) == ERROR_SUCCESS;
+    if (signal)
+        result.scan_subscription_error = wlan().register_notification(handle.get(), WLAN_NOTIFICATION_SOURCE_ACM, FALSE,
+                                                                      scan_notification, &event, nullptr, nullptr);
+    const bool subscribed = signal && !result.scan_subscription_error;
+    result.scan_start_filetime = filetime_now();
+    event.accepting = true;
     result.scan_error = wlan().scan(handle.get(), &id, nullptr, nullptr, nullptr);
     if (result.scan_error == ERROR_SUCCESS) {
         if (!subscribed) Sleep(4000);
-        const bool notified = subscribed && WaitForSingleObject(signal.get(), 4000) == WAIT_OBJECT_0;
+        const auto wait = subscribed ? WaitForSingleObject(signal.get(), 4000) : WAIT_TIMEOUT;
+        if (wait == WAIT_FAILED) result.scan_wait_error = GetLastError();
         result.scan = Scan::unconfirmed;
-        if (notified) {
-            result.scan = event.code == wlan_notification_acm_scan_complete ? Scan::complete : Scan::failed;
+        if (wait == WAIT_OBJECT_0) {
+            const auto outcome = event.outcome.load();
+            result.scan = static_cast<DWORD>(outcome) == wlan_notification_acm_scan_complete ? Scan::complete : Scan::failed;
+            result.scan_reason = static_cast<DWORD>(outcome >> 32);
         }
     }
+    event.accepting = false;
     if (subscribed)
         wlan().register_notification(handle.get(), WLAN_NOTIFICATION_SOURCE_NONE, FALSE, nullptr, nullptr, nullptr, nullptr);
 }
@@ -213,14 +268,39 @@ void read_connection(HANDLE handle, const Adapter& adapter, Snapshot& result) {
     const auto& auth = current->wlanSecurityAttributes;
     DWORD channel_error = 0;
     const auto channel = query<ULONG>(handle, adapter.id, wlan_intf_opcode_channel_number, channel_error);
+    DWORD rssi_error = 0;
+    const auto rssi = query<LONG>(handle, adapter.id, wlan_intf_opcode_rssi, rssi_error);
     result.connection = Connection{ssid_text(link.dot11Ssid), mac_text(link.dot11Bssid), link.dot11PhyType,
                                    auth.dot11AuthAlgorithm, auth.dot11CipherAlgorithm, auth.bSecurityEnabled != FALSE,
-                                   link.wlanSignalQuality, link.ulRxRate, link.ulTxRate, channel ? *channel : 0};
+                                   link.wlanSignalQuality, link.ulRxRate, link.ulTxRate, channel ? *channel : 0,
+                                   rssi && *rssi < 0 && *rssi >= -127 ? std::optional<long>(*rssi) : std::nullopt};
 }
 
 }  // namespace
 
-Snapshot read_wifi(std::optional<GUID> preferred, bool scan) {
+MacVendor lookup_vendor(const std::wstring& address) {
+    std::wstring mac;
+    for (wchar_t c : address) {
+        if (c == L':' || c == L'-' || c == L'.') continue;
+        if (c >= L'a' && c <= L'f') c -= L'a' - L'A';
+        if (!(c >= L'0' && c <= L'9') && !(c >= L'A' && c <= L'F')) return {MacKind::invalid, {}, {}};
+        mac += c;
+    }
+    if (mac.size() != 12 && mac.size() != 6) return {MacKind::invalid, {}, {}};
+    const auto low = mac[1] >= L'A' ? mac[1] - L'A' + 10 : mac[1] - L'0';
+    if (low & 1) return {MacKind::multicast, {}, {}};
+    if (low & 2) return {MacKind::local, {}, {}};
+    static const auto vendors = load_vendors();
+    for (std::size_t digits : {9, 7, 6}) {
+        if (mac.size() < digits) continue;
+        auto prefix = mac.substr(0, digits);
+        const auto row = vendors.find(prefix);
+        if (row != vendors.end()) return {MacKind::registered, row->second, std::move(prefix)};
+    }
+    return {MacKind::unknown, {}, {}};
+}
+
+Snapshot read_wifi(std::optional<GUID> preferred, bool scan, bool link_only) {
     Snapshot result;
     result.interface_error = wlan().error;
     if (result.interface_error) return result;
@@ -271,6 +351,7 @@ Snapshot read_wifi(std::optional<GUID> preferred, bool scan) {
     auto state = query<WLAN_INTERFACE_STATE>(handle.get(), selected->id, wlan_intf_opcode_interface_state, ignored);
     if (state) selected->state = *state;
     read_connection(handle.get(), *selected, result);
+    if (link_only) return result;
     if (result.connection) read_ip(selected->id, result);
 
     PWLAN_AVAILABLE_NETWORK_LIST raw_networks = nullptr;
@@ -300,11 +381,19 @@ Snapshot read_wifi(std::optional<GUID> preferred, bool scan) {
             result.bss_error = ERROR_INVALID_DATA;
             return result;
         }
+        const auto now = filetime_now();
         for (DWORD i = 0; i < bss->dwNumberOfItems; ++i) {
             const auto& row = bss->wlanBssEntries[i];
             const auto channel = channel_from_frequency(static_cast<int>(row.ulChCenterFrequency));
-            result.access_points.push_back({ssid_text(row.dot11Ssid), {mac_text(row.dot11Bssid), channel, row.lRssi},
-                                            (row.usCapabilityInformation & 0x10) != 0, row.dot11BssPhyType});
+            const auto mac = mac_text(row.dot11Bssid);
+            const bool dated = row.ullHostTimestamp && row.ullHostTimestamp <= now;
+            const bool recent = dated && result.scan_start_filetime && !result.scan_error &&
+                                row.ullHostTimestamp >= result.scan_start_filetime;
+            const auto age = dated ? std::optional<std::uint64_t>((now - row.ullHostTimestamp) / 10000) : std::nullopt;
+            result.scan_observations += recent;
+            result.access_points.push_back({ssid_text(row.dot11Ssid), {mac, channel, row.lRssi},
+                                            (row.usCapabilityInformation & 0x10) != 0, row.dot11BssPhyType,
+                                            age, recent, lookup_vendor(mac).name});
         }
         std::stable_sort(result.access_points.begin(), result.access_points.end(), [](const auto& a, const auto& b) {
             return a.measurement.rssi > b.measurement.rssi;
