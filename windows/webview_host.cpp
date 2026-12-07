@@ -1,5 +1,6 @@
 #include "bridge_backend.h"
 #include "webview_host.h"
+#include "window_icons.h"
 
 #include <commdlg.h>
 #include <shlobj.h>
@@ -199,7 +200,7 @@ bool Shell::run(HINSTANCE instance, int show) {
     cls.cbSize = sizeof(cls);
     cls.lpfnWndProc = window_proc;
     cls.hInstance = instance;
-    cls.hIcon = LoadIconW(instance, MAKEINTRESOURCEW(101));
+    set_class_icons(cls);
     cls.hCursor = LoadCursorW(nullptr, IDC_ARROW);
     cls.hbrBackground = GetSysColorBrush(COLOR_WINDOW);
     cls.lpszClassName = web_class;
@@ -537,6 +538,10 @@ LRESULT CALLBACK Shell::window_proc(HWND hwnd, UINT message, WPARAM w, LPARAM l)
 
 LRESULT Shell::window_message(UINT message, WPARAM w, LPARAM l) {
     switch (message) {
+        case WM_CREATE: set_window_icons(window_, GetDpiForWindow(window_)); return 0;
+        case WM_GETICON:
+            if (const auto icon = icon_for_request(w, l)) return reinterpret_cast<LRESULT>(icon);
+            break;
         case WM_TIMER:
             if (!ready_ && GetTickCount64() >= deadline_) fail();
             else if (ready_) {
@@ -564,6 +569,7 @@ LRESULT Shell::window_message(UINT message, WPARAM w, LPARAM l) {
             if (controller_) controller_->NotifyParentWindowPositionChanged();
             break;
         case WM_DPICHANGED: {
+            set_window_icons(window_, HIWORD(w));
             const auto& rect = *reinterpret_cast<const RECT*>(l);
             SetWindowPos(window_, nullptr, rect.left, rect.top, rect.right - rect.left, rect.bottom - rect.top, SWP_NOACTIVATE | SWP_NOZORDER);
             return 0;

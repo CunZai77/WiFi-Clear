@@ -1,6 +1,7 @@
 #include "wlan.h"
 #include "calculators.h"
 #include "tools_panel.h"
+#include "window_icons.h"
 #ifdef WIFI_WEBVIEW2
 #include "webview_host.h"
 #endif
@@ -211,7 +212,7 @@ bool Window::create(HINSTANCE instance, int show) {
     cls.cbSize = sizeof(cls);
     cls.lpfnWndProc = dispatch;
     cls.hCursor = LoadCursorW(nullptr, IDC_ARROW);
-    cls.hIcon = LoadIconW(instance, MAKEINTRESOURCEW(101));
+    wifi::set_class_icons(cls);
     cls.hbrBackground = bg_;
     cls.hInstance = instance;
     cls.lpszClassName = window_class;
@@ -871,6 +872,7 @@ LRESULT Window::handle(UINT msg, WPARAM wparam, LPARAM lparam) {
     switch (msg) {
         case WM_CREATE:
             dpi_ = GetDpiForWindow(hwnd_);
+            wifi::set_window_icons(hwnd_, dpi_);
             controls();
             fonts();
             for (const auto control : {title_, adapter_label_, adapters_, refresh_, rescan_, help_, language_, overview_,
@@ -899,6 +901,7 @@ LRESULT Window::handle(UINT msg, WPARAM wparam, LPARAM lparam) {
             return 0;
         case WM_DPICHANGED: {
             dpi_ = HIWORD(wparam);
+            wifi::set_window_icons(hwnd_, dpi_);
             const auto& bounds = *reinterpret_cast<RECT*>(lparam);
             SetWindowPos(hwnd_, nullptr, bounds.left, bounds.top, bounds.right - bounds.left,
                          bounds.bottom - bounds.top, SWP_NOZORDER | SWP_NOACTIVATE);
@@ -906,6 +909,9 @@ LRESULT Window::handle(UINT msg, WPARAM wparam, LPARAM lparam) {
             render();
             return 0;
         }
+        case WM_GETICON:
+            if (const auto icon = wifi::icon_for_request(wparam, lparam)) return reinterpret_cast<LRESULT>(icon);
+            break;
         case WM_ERASEBKGND: {
             auto dc = reinterpret_cast<HDC>(wparam);
             RECT client{};

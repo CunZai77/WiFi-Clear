@@ -34,6 +34,12 @@ Add `--tests` to build separate Windows model, GUI and diagnostics tests outside
 
 The test iPerf3 executable is a process/JSON fixture. The real throughput test requires a live iPerf3 client and server.
 
+## Windows contributors
+
+- CunZai77 leads the project and tested the Windows dashboard on real hardware.
+- Claude (Anthropic) designed the Android-derived dashboard and worked on the Windows visual assets.
+- GPT (OpenAI Codex) implemented Windows diagnostics, WebView2 hosting and integration, and DPI-aware window icon selection.
+
 Windows may apply location privacy rules to the current connection, available networks, APs and scan requests. The app reports ACM completion, failure, or an unconfirmed request and counts BSS records with driver timestamps since the request. A completion event covers the adapter, with no request ID. The cache can contain a mixture of old and recent observations. A missing or invalid host timestamp appears as an unknown age. [Microsoft Wi-Fi and location changes](https://learn.microsoft.com/en-us/windows/win32/nativewifi/wi-fi-access-location-changes) · [Microsoft WlanScan](https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanscan) · [Microsoft WLAN BSS timestamps](https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/ns-wlanapi-wlan_bss_entry)
 
 Copyright 2026 CunZai77 (https://github.com/CunZai77/WiFi-Clear). PolyForm Noncommercial License 1.0.0.

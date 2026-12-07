@@ -7,9 +7,10 @@ import os
 from pathlib import Path
 import re
 import shutil
+import struct
 import subprocess
 import tempfile
-from zipfile import ZIP_DEFLATED, ZipFile
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 WEBVIEW_SDK_SHA256 = "1c0dacac84b70109b3fd42f90c53a0ba942abc3a87590d7a4e0ccd86e4a06cf4"
 ASSET_TYPES = {
@@ -27,6 +28,32 @@ def write_digest(path):
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     Path(str(path) + ".sha256").write_text(f"{digest}  {path.name}\n", encoding="ascii")
     print(f"{digest}  {path}")
+
+
+def copy_icon(icon, destination):
+    data = icon.read_bytes()
+    if len(data) < 6:
+        raise ValueError("The Windows icon is not an ICO file")
+    reserved, kind, count = struct.unpack_from("<HHH", data)
+    table_end = 6 + count * 16
+    if reserved or kind != 1 or not count or table_end > len(data):
+        raise ValueError("Invalid Windows icon directory")
+    sizes = set()
+    for width, height, _, _, _, bits, size, offset in struct.iter_unpack("<BBBBHHII", data[6:table_end]):
+        if width != height or bits != 32 or not size or offset < table_end or offset + size > len(data):
+            raise ValueError("Windows icon frames must be square 32-bit images")
+        sizes.add(width or 256)
+    if not {16, 20, 24, 32, 48, 256} <= sizes:
+        raise ValueError("Windows icon must contain 16, 20, 24, 32, 48 and 256 px frames")
+    destination.write_bytes(data)
+
+
+def archive_file(archive, path, name):
+    # Fixed metadata makes the archive independent of checkout and build times.
+    entry = ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+    entry.create_system = 3
+    entry.external_attr = 0o100644 << 16
+    archive.writestr(entry, path.read_bytes(), compress_type=ZIP_DEFLATED, compresslevel=9)
 
 
 def prepare_webview(args, source, work):
@@ -88,7 +115,7 @@ def build(args):
     output = args.output.resolve() if args.output else root / "output" / "windows" / "parity-dev"
     output.mkdir(parents=True, exist_ok=True)
     exe = output / "WiFi-Clear.exe"
-    name = "webview-fixture" if args.webview_fixture else "webview-dev" if args.ui_assets else "parity-dev"
+    name = "acceptance" if args.acceptance else "webview-fixture" if args.webview_fixture else "webview-dev" if args.ui_assets else "parity-dev"
     archive = output / f"WiFi-Clear-1.2.0-windows-{name}-x64.zip"
 
     with tempfile.TemporaryDirectory(prefix="wifi-clear-build-") as directory:
@@ -97,8 +124,12 @@ def build(args):
             shutil.copyfile(source / name, work / name)
         webview = prepare_webview(args, source, work)
         shutil.copyfile(root / "app/src/main/assets/oui.tsv", work / "oui.tsv")
-        run(args.magick, "-background", "none", root / "docs" / "wifi-clear-icon.svg",
-            "-define", "icon:auto-resize=128,64,48,32,16", work / "wifi-clear.ico")
+        icon = args.icon or source / "wifi-clear.ico"
+        if args.icon or args.acceptance or icon.is_file():
+            copy_icon(icon, work / "wifi-clear.ico")
+        else:
+            run(args.magick, "-background", "none", root / "docs" / "wifi-clear-icon.svg",
+                "-define", "icon:auto-resize=128,64,48,32,16", work / "wifi-clear.ico")
         env = dict(os.environ)
         for compiler in (args.cxx, args.windres):
             executable = shutil.which(compiler)
@@ -132,7 +163,9 @@ def build(args):
                         work / "cjson.o", "-o", test_output / "bridge_test.exe", cwd=work, env=env)
                     continue
                 flags = () if name == "model_test" else ("-municode",)
-                extra = () if name != "diagnostics_test" else (source / "wlan.cpp", source / "diagnostics.cpp",
+                extra = ("-lshell32", "-lgdi32") if name == "smoke" else ()
+                if name == "diagnostics_test":
+                    extra = (source / "wlan.cpp", source / "diagnostics.cpp",
                     source / "benchmark.cpp", work / "cjson.o", "-lws2_32", "-liphlpapi", "-ldnsapi")
                 target = "iperf3" if name == "iperf_fixture" else name
                 run(args.cxx, *common, *flags, source / f"tests/{name}.cpp", *extra,
@@ -141,13 +174,13 @@ def build(args):
     with ZipFile(archive, "w", ZIP_DEFLATED, compresslevel=9) as package:
         for file in (exe, source / "README.md", source / "PARITY.md", source / "WEBVIEW.md", source / "INTEGRATION.md",
                      root / "LICENSE.md", root / "NOTICE.md"):
-            package.write(file, file.name)
-        package.write(root / "libs/iperf/LICENSE", "licenses/iperf-LICENSE.txt")
-        package.write(root / "third_party/wireshark/README.md", "licenses/oui-README.md")
+            archive_file(package, file, file.name)
+        archive_file(package, root / "libs/iperf/LICENSE", "licenses/iperf-LICENSE.txt")
+        archive_file(package, root / "third_party/wireshark/README.md", "licenses/oui-README.md")
         if args.webview_sdk:
-            package.write(output / "WebView2Loader.dll", "WebView2Loader.dll")
-            package.write(output / "WebView2-SDK-LICENSE.txt", "licenses/WebView2-SDK-LICENSE.txt")
-            package.write(root / "app/src/main/assets/THIRD_PARTY_NOTICE.txt", "THIRD_PARTY_NOTICE.txt")
+            archive_file(package, output / "WebView2Loader.dll", "WebView2Loader.dll")
+            archive_file(package, output / "WebView2-SDK-LICENSE.txt", "licenses/WebView2-SDK-LICENSE.txt")
+            archive_file(package, root / "app/src/main/assets/THIRD_PARTY_NOTICE.txt", "THIRD_PARTY_NOTICE.txt")
     write_digest(exe)
     write_digest(archive)
 
@@ -159,6 +192,8 @@ if __name__ == "__main__":
     parser.add_argument("--magick", default="magick")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--tests", action="store_true", help="Build separate Windows regression binaries")
+    parser.add_argument("--icon", type=Path, help="Use an explicit multi-size Windows ICO for this build")
+    parser.add_argument("--acceptance", action="store_true", help="Name a private candidate ZIP and require a multi-size ICO")
     parser.add_argument("--webview-sdk", type=Path, help="Pinned Microsoft.Web.WebView2 1.0.4370.26 .nupkg")
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--webview-fixture", action="store_true", help="Embed the local WebView host regression fixture")
@@ -168,4 +203,6 @@ if __name__ == "__main__":
         parser.error("--webview-sdk requires either --webview-fixture or --ui-assets")
     if args.webview_sdk and not args.output:
         parser.error("Use --output to keep WebView development builds separate")
+    if args.acceptance and not args.ui_assets:
+        parser.error("--acceptance requires generated production --ui-assets")
     build(args)

@@ -53,6 +53,9 @@ Connect to Wi-Fi and open **Overview** to see the current link. Tap **Rescan** a
 
 ## Credits
 
+- CunZai77 leads WiFi Clear and tested the Windows preview on real hardware.
+- Claude (Anthropic) designed the Android-derived Windows dashboard and worked on its desktop visual assets.
+- GPT (OpenAI Codex) implemented the Windows diagnostics, WebView2 host and integration, and DPI-aware window icon selection.
 - [analiti](https://analiti.com/) — for the organization of signal, channel and connection details.
 - [TP-LINK 网络百宝箱](https://security.tp-link.com.cn/m/service2/detail_article_4546.html) — for field survey workflows and engineering calculators.
 - The ZHISHENG WEATHER TERMINAL screenshots shared by the community informed the visual hierarchy of key readings.

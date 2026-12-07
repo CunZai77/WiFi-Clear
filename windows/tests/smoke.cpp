@@ -1,6 +1,7 @@
 // Run against the packaged GUI in an English Windows session or Wine.
 #include <windows.h>
 #include <commctrl.h>
+#include <shellapi.h>
 
 #include <cstdio>
 #include <cwchar>
@@ -133,14 +134,51 @@ bool check(HWND app, const wchar_t* resolver_input) {
     return !IsWindowVisible(dns) && !IsWindowVisible(run);
 }
 
+bool icon_size(HICON icon, int width, int height) {
+    ICONINFO info{};
+    if (!icon || !GetIconInfo(icon, &info)) return false;
+    BITMAP bitmap{};
+    const bool matches = info.hbmColor && GetObjectW(info.hbmColor, sizeof(bitmap), &bitmap) &&
+                         bitmap.bmWidth == width && bitmap.bmHeight == height && bitmap.bmBitsPixel == 32;
+    if (info.hbmColor) DeleteObject(info.hbmColor);
+    if (info.hbmMask) DeleteObject(info.hbmMask);
+    return matches;
+}
+
+bool check_icons(HWND app, const wchar_t* exe) {
+    const auto check_window = [&](WPARAM kind, UINT dpi, UINT actual_dpi) {
+        const bool small = kind != ICON_BIG;
+        const auto width = GetSystemMetricsForDpi(small ? SM_CXSMICON : SM_CXICON, actual_dpi);
+        const auto height = GetSystemMetricsForDpi(small ? SM_CYSMICON : SM_CYICON, actual_dpi);
+        const auto icon = reinterpret_cast<HICON>(SendMessageW(app, WM_GETICON, kind, dpi));
+        return icon_size(icon, width, height);
+    };
+    const auto dpi = GetDpiForWindow(app);
+    if (!dpi || !check_window(ICON_SMALL, 0, dpi) || !check_window(ICON_BIG, 0, dpi)) return false;
+    for (const UINT requested : {96, 120, 144, 192}) {
+        if (!check_window(ICON_SMALL, requested, requested) || !check_window(ICON_BIG, requested, requested)) return false;
+    }
+    std::wprintf(L"Native small and large caption icon handles passed at window DPI and at 96/120/144/192 DPI.\n");
+    HICON large = nullptr, small = nullptr;
+    const UINT count = ExtractIconExW(exe, 0, &large, &small, 1);
+    const bool shell = count == 1 && icon_size(small, GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON)) &&
+                       icon_size(large, GetSystemMetrics(SM_CXICON), GetSystemMetrics(SM_CYICON));
+    if (large) DestroyIcon(large);
+    if (small) DestroyIcon(small);
+    if (shell) std::wprintf(L"Windows shell extracted 32-bit small and large icons from the packaged EXE.\n");
+    return shell;
+}
+
 }  // namespace
 
 int wmain(int argc, wchar_t** argv) {
-    if (argc < 2 || argc > 4) {
-        std::fputs("Usage: smoke.exe path-to-WiFi-Clear.exe [localhost|127.0.0.1] [--expect-webview|--expect-fallback|--expect-preview-fallback]\n", stderr);
+    if (argc < 2 || argc > 5) {
+        std::fputs("Usage: smoke.exe path-to-WiFi-Clear.exe [localhost|127.0.0.1] [--expect-webview|--expect-fallback|--expect-preview-fallback] [--check-icons]\n", stderr);
         return 2;
     }
-    const std::wstring mode = argc == 4 ? argv[3] : L"";
+    const bool icons = argc >= 4 && std::wcscmp(argv[argc - 1], L"--check-icons") == 0;
+    const std::wstring mode = argc >= 4 && !(argc == 4 && icons) ? argv[3] : L"";
+    if (argc == 5 && !icons) return 2;
     const bool web = mode == L"--expect-webview";
     if (!mode.empty() && !web && mode != L"--expect-fallback" && mode != L"--expect-preview-fallback") return 2;
     SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX | SEM_NOOPENFILEERRORBOX);
@@ -178,7 +216,8 @@ int wmain(int argc, wchar_t** argv) {
                WaitForSingleObject(process.hProcess, 0) == WAIT_OBJECT_0;
     }, 22000);
     const bool appeared = target.window && IsWindowVisible(target.window);
-    const bool passed = appeared && (web ? wait_until([&] { return text(target.window) == L"WEBVIEW_FIXTURE_PASS"; }, 22000)
+    const bool passed = appeared && (!icons || check_icons(target.window, argv[1])) &&
+        (web ? wait_until([&] { return text(target.window) == L"WEBVIEW_FIXTURE_PASS"; }, 22000)
                                          : check(target.window, argc >= 3 ? argv[2] : L"localhost"));
     if (appeared) SendMessageW(target.window, WM_CLOSE, 0, 0);
     if (WaitForSingleObject(process.hProcess, 4000) != WAIT_OBJECT_0) TerminateProcess(process.hProcess, 1);
