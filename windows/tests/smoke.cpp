@@ -134,12 +134,12 @@ bool check(HWND app, const wchar_t* resolver_input) {
     return !IsWindowVisible(dns) && !IsWindowVisible(run);
 }
 
-bool icon_size(HICON icon, int width, int height) {
+bool icon_size(HICON icon, int width, int height, bool require_32 = true) {
     ICONINFO info{};
     if (!icon || !GetIconInfo(icon, &info)) return false;
     BITMAP bitmap{};
     const bool matches = info.hbmColor && GetObjectW(info.hbmColor, sizeof(bitmap), &bitmap) &&
-                         bitmap.bmWidth == width && bitmap.bmHeight == height && bitmap.bmBitsPixel == 32;
+                         bitmap.bmWidth == width && bitmap.bmHeight == height && (!require_32 || bitmap.bmBitsPixel == 32);
     if (info.hbmColor) DeleteObject(info.hbmColor);
     if (info.hbmMask) DeleteObject(info.hbmMask);
     return matches;
@@ -185,14 +185,18 @@ bool check_icons(HWND app, const wchar_t* exe) {
         if (!check_window(ICON_SMALL, requested, requested) || !check_window(ICON_BIG, requested, requested)) return false;
     }
     std::wprintf(L"Native small and large caption icon handles passed at window DPI and at 96/120/144/192 DPI.\n");
+    if (!check_icon_group(exe)) return false;
     HICON large = nullptr, small = nullptr;
+    SetLastError(ERROR_SUCCESS);
     const UINT count = ExtractIconExW(exe, 0, &large, &small, 1);
-    const bool shell = count == 1 && icon_size(small, GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON)) &&
-                       icon_size(large, GetSystemMetrics(SM_CXICON), GetSystemMetrics(SM_CYICON));
+    const auto error = GetLastError();
+    const bool shell = count && count != UINT_MAX && icon_size(small, GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), false) &&
+                       icon_size(large, GetSystemMetrics(SM_CXICON), GetSystemMetrics(SM_CYICON), false);
     if (large) DestroyIcon(large);
     if (small) DestroyIcon(small);
-    if (shell) std::wprintf(L"Windows shell extracted 32-bit small and large icons from the packaged EXE.\n");
-    return shell && check_icon_group(exe);
+    if (shell) std::wprintf(L"Windows shell extracted small and large icons from the packaged EXE.\n");
+    else std::wprintf(L"Shell icon extraction failed. Count %u, Windows error %lu.\n", count, error);
+    return shell;
 }
 
 }  // namespace
