@@ -18,7 +18,7 @@ Select the Wi-Fi adapter in the dropdown, then use **Refresh** to read the Windo
 
 ## Source and build
 
-Based on upstream main at aae42b0. Build with Python 3, the UCRT distribution of LLVM-MinGW (Clang, LLD and LLVM windres) on PATH, and ImageMagick with SVG support. From the repository root, run:
+Based on upstream main at aae42b0. Build with Python 3 and the UCRT distribution of LLVM-MinGW (Clang, LLD and LLVM windres) on PATH. The build uses the committed Windows ICO. From the repository root, run:
 
     python3 windows/build.py
 
