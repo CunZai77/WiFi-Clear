@@ -43,6 +43,8 @@ def build(args):
         run(args.windres, "--codepage=65001", "--preprocessor", args.cxx,
             "--preprocessor-arg=-E", "--preprocessor-arg=-xc-header", "--preprocessor-arg=-DRC_INVOKED",
             "app.rc", "app.o", cwd=work, env=env)
+        # Keep the linker's default PE subsystem version. Forcing 10.0 without
+        # a suitable load-config security cookie caused 0xc000007b in Preview 1.
         run(args.cxx, "-std=c++17", "-O2", "-Wall", "-Wextra", "-Wpedantic", "-Werror",
             "-municode", "-mwindows", "-static", "-DUNICODE", "-D_UNICODE", "-DNOMINMAX",
             "-D_WIN32_WINNT=0x0A00", "-Wl,--no-insert-timestamp", "-o", work / exe.name,
