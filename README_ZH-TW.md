@@ -53,6 +53,7 @@
 
 ## 參考與致謝
 
+- 產品構想和大部分功能設想來自 [fffbill](https://github.com/fffbill)；[CunZai77](https://github.com/CunZai77) 負責完善功能、測試並將其實作出來。
 - [analiti](https://analiti.com/) — 參考其訊號、頻道及連線資訊的編排.
 - [TP-LINK 网络百宝箱](https://security.tp-link.com.cn/m/service2/detail_article_4546.html) — 參考其現場勘測流程及工程計算工具.
 - 社群分享的 ZHISHENG WEATHER TERMINAL 畫面為主要讀數的視覺層次提供了參考。

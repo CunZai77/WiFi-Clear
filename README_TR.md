@@ -53,6 +53,7 @@ Wi-Fi ağına bağlanıp **Genel bakış → Yeniden tara** üzerinden tarama iz
 
 ## Teşekkürler
 
+- Ürün fikri ve özellik fikirlerinin çoğu [fffbill](https://github.com/fffbill) tarafından ortaya kondu. [CunZai77](https://github.com/CunZai77) özellikleri geliştirdi, test etti ve uygulamayı hayata geçirdi.
 - [analiti](https://analiti.com/) — sinyal, kanal ve bağlantı bilgilerinin düzeni için.
 - [TP-LINK 网络百宝箱](https://security.tp-link.com.cn/m/service2/detail_article_4546.html) — saha ölçüm iş akışları ve mühendislik hesapları için.
 - Topluluğun paylaştığı ZHISHENG WEATHER TERMINAL ekranları, önemli ölçümlerin sunumuna örnek oldu.

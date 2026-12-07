@@ -53,6 +53,7 @@ Wi-Fi에 연결한 뒤 **연결 개요 → 다시 스캔**에서 스캔 권한�
 
 ## 참고한 프로젝트
 
+- 제품 구상과 대부분의 기능 아이디어는 [fffbill](https://github.com/fffbill)에게서 나왔습니다. [CunZai77](https://github.com/CunZai77)가 기능을 다듬고 테스트하여 앱을 만들었습니다.
 - [analiti](https://analiti.com/) — 신호·채널·연결 정보의 구성을 참고했습니다.
 - [TP-LINK 网络百宝箱](https://security.tp-link.com.cn/m/service2/detail_article_4546.html) — 현장 측정 절차와 공학 계산 도구를 참고했습니다.
 - 커뮤니티에서 공유한 ZHISHENG WEATHER TERMINAL 화면을 주요 측정값의 배치에 참고했습니다.

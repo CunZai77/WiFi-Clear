@@ -53,6 +53,7 @@
 
 ## 参考与致谢
 
+- 产品构想和大部分功能设想来自 [fffbill](https://github.com/fffbill)；[CunZai77](https://github.com/CunZai77) 负责完善功能、测试并把它做出来。
 - [fffbill](https://github.com/fffbill) 提供了项目灵感，并提出了大部分功能构想。
 - [analiti](https://analiti.com/) — 参考了信号、信道和连接详情的组织方式.
 - [TP-LINK 网络百宝箱](https://security.tp-link.com.cn/m/service2/detail_article_4546.html) — 参考了现场勘测流程与工程计算工具.

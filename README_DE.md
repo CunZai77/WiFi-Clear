@@ -53,6 +53,7 @@ Verbinde dich mit dem WLAN und erteile unter **Übersicht → Scannen** die ange
 
 ## Danksagung
 
+- Die Produktidee und die meisten Funktionsideen stammen von [fffbill](https://github.com/fffbill). [CunZai77](https://github.com/CunZai77) hat die Funktionen ausgearbeitet, getestet und die App gebaut.
 - [analiti](https://analiti.com/) — für die Gliederung der Signal-, Kanal- und Verbindungsdaten.
 - [TP-LINK 网络百宝箱](https://security.tp-link.com.cn/m/service2/detail_article_4546.html) — für die Abläufe bei Messungen vor Ort und die technischen Rechner.
 - Von der Community geteilte Ansichten von ZHISHENG WEATHER TERMINAL dienten als Anregung für die Darstellung wichtiger Messwerte.

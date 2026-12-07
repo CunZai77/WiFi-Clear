@@ -53,6 +53,7 @@ Connect to Wi-Fi and open **Overview** to see the current link. Tap **Rescan** a
 
 ## Credits
 
+- [fffbill](https://github.com/fffbill) came up with the product concept and most of the feature ideas. [CunZai77](https://github.com/CunZai77) refined the features, tested them and built the app.
 - [fffbill](https://github.com/fffbill) inspired the project and proposed most of its feature ideas.
 - CunZai77 leads WiFi Clear and tested the Windows preview on real hardware.
 - Claude (Anthropic) designed the Android-derived Windows dashboard and worked on its desktop visual assets.

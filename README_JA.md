@@ -53,6 +53,7 @@ Wi-Fi に接続して **概要 → 再スキャン** を押し、スキャンの
 
 ## 参考にしたプロジェクト
 
+- 製品の構想と機能アイデアの大部分は [fffbill](https://github.com/fffbill) によるものです。[CunZai77](https://github.com/CunZai77) が機能を仕上げ、テストし、アプリを作りました。
 - [analiti](https://analiti.com/) — 電波・チャンネル・接続情報の構成を参考にしました.
 - [TP-LINK 网络百宝箱](https://security.tp-link.com.cn/m/service2/detail_article_4546.html) — 現地調査の流れと計算ツールを参考にしました.
 - 主要な数値の見せ方には、コミュニティから寄せられた ZHISHENG WEATHER TERMINAL の画面を参考にしました。
