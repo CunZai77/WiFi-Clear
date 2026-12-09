@@ -10,3 +10,6 @@ app/src/main/compatAssets/
 local.properties
 __pycache__/
 /windows/ui/preview/shots/
+xcuserdata/
+*.xcuserstate
+DerivedData/
