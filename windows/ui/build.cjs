@@ -10,6 +10,7 @@ const check=process.argv.includes('--check');
 const files=new Map(); // relative path -> Buffer
 function walk(dir,base,skip){for(const e of fs.readdirSync(dir,{withFileTypes:true})){const a=path.join(dir,e.name),rel=path.posix.join(base,e.name);if(skip&&skip(rel))continue;if(e.isDirectory())walk(a,rel,skip);else files.set(rel,fs.readFileSync(a));}}
 walk(assets,'');
+require('./adapt.cjs')(files);
 // The desktop layer lives in app/windows/ so it never shadows an Android asset.
 for(const name of ['bridge-webview2.js','mock-bridge.js','i18n-windows.js','desktop.js','desktop.css','diagnostics.js'])files.set('windows/'+name,fs.readFileSync(path.join(src,name)));
 const html=fs.readFileSync(path.join(assets,'index.html'),'utf8');

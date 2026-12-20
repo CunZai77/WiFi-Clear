@@ -1,12 +1,15 @@
 #include "bridge_backend.h"
+#include "version.h"
 
 #include "../libs/iperf/src/cjson.h"
 #include <iphlpapi.h>
+#include <winhttp.h>
 #include <chrono>
 #include <cwctype>
 #include <deque>
 #include <mutex>
 #include <thread>
+#include <utility>
 
 namespace wifi::bridge {
 namespace {
@@ -113,10 +116,13 @@ std::string serialize_snapshot(const Snapshot& snapshot, bool scanning) {
     num(status.get(), "waitError", snapshot.scan_wait_error);
     num(status.get(), "reason", snapshot.scan_reason);
     num(status.get(), "observationsSinceRequest", snapshot.scan_observations);
+    if (!snapshot.access_points.empty()) put(status.get(), "freshness",
+        !snapshot.scan_observations ? "cache" : snapshot.scan_observations == snapshot.access_points.size() ? "fresh" : "mixed");
     add(result.get(), "windowsScan", std::move(status));
     if (snapshot.scan == Scan::unconfirmed) put(result.get(), "message", "Windows did not confirm scan completion. Showing available observations.");
     else if (snapshot.scan == Scan::failed) put(result.get(), "message", "Windows reported a scan failure. Showing available observations.");
     else if (snapshot.interface_error && permission) put(result.get(), "message", "Windows WLAN is unavailable.");
+    else if (snapshot.bss_error && permission && !radio) put(result.get(), "message", "Windows could not refresh nearby observations.");
     else put(result.get(), "message", "");
     num(result.get(), "sampleTime", static_cast<double>(time_now()));
     for (std::size_t i = 0; permission && i < std::min<std::size_t>(snapshot.access_points.size(), 1024); ++i) {
@@ -180,15 +186,111 @@ constexpr std::pair<std::string_view, DnsType> dns_types[] = {
 
 using Emit = std::function<void(Json)>;
 
+DWORD roam(const Request& request, const std::atomic_bool& stop, const Emit& sample, const Emit& probe) {
+    using Clock = std::chrono::steady_clock;
+    using namespace std::chrono_literals;
+    const auto initial = read_wifi({}, false);
+    const auto source = parse_ipv4(first_address(initial.ipv4));
+    if (initial.selected < 0 || !source) return ERROR_NETWORK_UNREACHABLE;
+    const auto adapter = initial.adapters[initial.selected].id;
+    const auto start = Clock::now(), end = start + 10min;
+    const auto elapsed = [&] { return std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now() - start).count(); };
+    std::atomic_bool connected{initial.connection.has_value()};
+    const auto target = wide(request.text);
+    auto probes = std::async(std::launch::async, [&] {
+        auto next = start;
+        while (!stop && Clock::now() < end) {
+            const auto sent_at = elapsed();
+            auto item = object();
+            num(item.get(), "t", static_cast<double>(sent_at));
+            if (!connected) {
+                yes(item.get(), "sent", false);
+                put(item.get(), "status", "no_wifi");
+            } else {
+                Probe result{};
+                const auto error = ping(target, request.interval, 750, 1, stop,
+                    [&](const Probe& answer) { result = answer; }, 32, source);
+                yes(item.get(), "sent", result.sent);
+                put(item.get(), "status", error ? "error" : result.status == IP_SUCCESS ? "ok" :
+                    result.status == IP_REQ_TIMED_OUT ? "timeout" : "error");
+                if (result.rtt_ms) num(item.get(), "rtt", *result.rtt_ms);
+            }
+            num(item.get(), "end", static_cast<double>(elapsed()));
+            if (!stop) probe(std::move(item));
+            next = std::max(next + std::chrono::milliseconds(request.interval), Clock::now() + 50ms);
+            while (!stop && Clock::now() < next && Clock::now() < end)
+                std::this_thread::sleep_for(50ms);
+        }
+    });
+    while (!stop && Clock::now() < end) {
+        const auto data = read_wifi(adapter, false, true);
+        connected = data.selected >= 0 && IsEqualGUID(data.adapters[data.selected].id, adapter) && data.connection.has_value();
+        auto item = object();
+        num(item.get(), "t", static_cast<double>(elapsed()));
+        yes(item.get(), "connected", connected);
+        if (connected) {
+            const auto& link = *data.connection;
+            put(item.get(), "ssid", link.ssid);
+            put(item.get(), "bssid", link.bssid);
+            if (link.rssi) num(item.get(), "rssi", *link.rssi);
+            if (link.rx_kbps) num(item.get(), "linkSpeed", link.rx_kbps / 1000.0);
+            const auto ap = std::find_if(initial.access_points.begin(), initial.access_points.end(),
+                [&](const auto& entry) { return entry.measurement.bssid == link.bssid; });
+            if (ap != initial.access_points.end()) num(item.get(), "frequency", ap->measurement.channel.khz / 1000.0);
+        }
+        if (!stop) sample(std::move(item));
+        std::this_thread::sleep_for(250ms);
+    }
+    probes.get();
+    return stop ? ERROR_CANCELLED : ERROR_SUCCESS;
+}
+
+DWORD web_stage(const Request& request, const char* stage, std::size_t limit, const std::atomic_bool& stop,
+                const Emit& emit) {
+    auto data = object();
+    put(data.get(), "stage", stage);
+    if (request.url.empty()) {
+        put(data.get(), "status", "skip");
+        if (!stop) emit(std::move(data));
+        return ERROR_SUCCESS;
+    }
+    const bool address = request.op == Op::public_ip;
+    const auto result = https_get(wide(request.url), limit, address, stop);
+    const bool download = limit && !address;
+    const bool partial = download && result.bytes && result.error;
+    put(data.get(), "status", partial ? "partial" : result.error ? "error" : "ok");
+    put(data.get(), "source", address ? "ipify" : request.url.substr(0, request.url.find_first_of("/?", 8)));
+    num(data.get(), "code", result.status);
+    if (result.error) num(data.get(), "nativeCode", result.error);
+    if (result.error == ERROR_WINHTTP_REDIRECT_FAILED) yes(data.get(), "redirectRefused", true);
+    if (address && !result.error) put(data.get(), "ip", result.address);
+    else if (!result.error || partial) {
+        num(data.get(), "ms", result.seconds * 1000);
+        num(data.get(), "bytes", result.bytes);
+        if (download) {
+            yes(data.get(), "capped", result.bytes == limit);
+            if (result.mbps) num(data.get(), "mbps", *result.mbps);
+        }
+    }
+    if (!stop) emit(std::move(data));
+    return result.error;
+}
+
 DWORD run(const Request& request, const std::wstring& executable, const std::atomic_bool& stop, const Emit& emit) {
     const auto host = wide(request.text);
-    if (request.op == Op::ping || request.op == Op::trace) {
+    if (request.op == Op::download) return web_stage(request, "down", request.payload * 1024 * 1024, stop, emit);
+    if (request.op == Op::public_ip) return web_stage(request, "ipquery", 128, stop, emit);
+    if (request.op == Op::ping || request.op == Op::trace || request.op == Op::health) {
         const bool site = request.kind == "sitecheck";
+        const bool health = request.op == Op::health;
+        bool received = false;
         const auto sink = [&](const Probe& sample) {
             auto data = object();
             const bool trace_job = request.op == Op::trace;
             num(data.get(), trace_job ? "ttl" : "index", sample.sequence);
             if (site) put(data.get(), "stage", "ping");
+            if (health) put(data.get(), "stage", "gateway");
+            received = received || sample.status == IP_SUCCESS;
             num(data.get(), "time", static_cast<double>(sample.time_ms));
             num(data.get(), "code", sample.status);
             yes(data.get(), "sent", sample.sent);
@@ -198,17 +300,55 @@ DWORD run(const Request& request, const std::wstring& executable, const std::ato
                 sample.status == IP_REQ_TIMED_OUT ? "timeout" : sample.status == IP_TTL_EXPIRED_TRANSIT ? "hop" : "error");
             emit(std::move(data));
         };
-        const auto status = request.op == Op::ping ? ping(host, request.interval, request.timeout, request.count, stop, sink, request.payload) :
-            trace(host, request.count, request.timeout, stop, sink);
-        if (site && !stop) {
-            for (const auto* stage : {"web", "speed"}) {
+        auto status = request.op == Op::trace ? trace(host, request.count, request.timeout, stop, sink) :
+            ping(host, request.interval, request.timeout, request.count, stop, sink, request.payload);
+        if ((!site && !health) || stop) return stop ? ERROR_CANCELLED : status;
+        if (!received && !status) status = IP_REQ_TIMED_OUT;
+        if (health) {
+            DWORD dns_error = 0;
+            auto data = object();
+            put(data.get(), "stage", "dns");
+            if (request.option.empty()) put(data.get(), "status", "skip");
+            else {
+                int lookup = 0;
+                const auto answers = resolve_host(wide(request.option), lookup);
+                dns_error = lookup ? static_cast<DWORD>(lookup) : answers.empty() ? ERROR_NOT_FOUND : ERROR_SUCCESS;
+                put(data.get(), "status", dns_error ? "error" : "ok");
+                put(data.get(), "detail", dns_error ? "Windows DNS status " + std::to_string(dns_error) : utf8(answers.front()));
+            }
+            if (!stop) emit(std::move(data));
+            if (!status) status = dns_error;
+        }
+        if (!stop) {
+            const auto web_error = web_stage(request, "web", 0, stop, emit);
+            if (!status) status = web_error;
+            if (site && !stop) {
                 auto item = object();
-                put(item.get(), "stage", stage);
-                put(item.get(), "status", "skip");
+                put(item.get(), "stage", "speed");
+                if (request.server.empty()) put(item.get(), "status", "skip");
+                else {
+                    put(item.get(), "server", request.server);
+                    if (executable.empty()) {
+                        put(item.get(), "status", "error");
+                        put(item.get(), "detail", "The verified MSYS2 iPerf3 client is unavailable.");
+                        if (!status) status = ERROR_FILE_NOT_FOUND;
+                    } else {
+                        const auto speed = benchmark(executable, wide(request.server), request.port, request.duration, true, stop);
+                        put(item.get(), "status", speed.error ? "error" : "ok");
+                        num(item.get(), "code", speed.error);
+                        if (speed.mbps) num(item.get(), "mbps", *speed.mbps);
+                        if (speed.bytes) num(item.get(), "bytes", *speed.bytes);
+                        if (speed.seconds) num(item.get(), "ms", *speed.seconds * 1000);
+                        if (speed.error) {
+                            put(item.get(), "detail", benchmark_failure_name(speed.failure));
+                            if (!status) status = speed.error;
+                        }
+                    }
+                }
                 emit(std::move(item));
             }
         }
-        return status;
+        return stop ? ERROR_CANCELLED : status;
     }
     if (request.op == Op::benchmark) {
         for (const std::string direction : {"up", "down"}) {
@@ -225,7 +365,11 @@ DWORD run(const Request& request, const std::wstring& executable, const std::ato
             put(data.get(), "target", request.text);
             put(data.get(), "protocol", "iPerf3 TCP");
             num(data.get(), "code", measured.error);
-            if (measured.error) put(raw.get(), "error", "Windows status " + std::to_string(measured.error));
+            if (measured.error) {
+                num(data.get(), "exitCode", measured.exit_code);
+                put(raw.get(), "error", std::string("iPerf3 ") + benchmark_failure_name(measured.failure) +
+                    " (Windows status " + std::to_string(measured.error) + ", exit " + std::to_string(measured.exit_code) + ")");
+            }
             if (measured.mbps) num(sum.get(), "bits_per_second", *measured.mbps * 1e6);
             if (measured.bytes) num(sum.get(), "bytes", *measured.bytes);
             if (measured.seconds) num(sum.get(), "seconds", *measured.seconds);
@@ -249,12 +393,22 @@ DWORD run(const Request& request, const std::wstring& executable, const std::ato
     auto data = object();
     DWORD code = ERROR_SUCCESS;
     if (request.op == Op::tcp) {
-        const auto value = check_tcp(host, request.port, request.timeout, stop);
-        code = value.error;
-        num(data.get(), "port", request.port);
-        put(data.get(), "ip", value.address);
-        if (value.elapsed_ms) num(data.get(), "ms", *value.elapsed_ms);
-        put(data.get(), "status", !code ? "open" : code == WSAECONNREFUSED ? "closed" : code == WSAETIMEDOUT ? "timeout" : "error");
+        int error = 0;
+        const auto endpoints = resolve_host(host, error);
+        if (endpoints.empty()) return error ? static_cast<DWORD>(error) : ERROR_NOT_FOUND;
+        for (const auto port : request.ports) {
+            if (stop) return ERROR_CANCELLED;
+            const auto value = check_tcp(endpoints.front(), port, request.timeout, stop);
+            auto probe = object();
+            num(probe.get(), "port", port);
+            put(probe.get(), "ip", value.address);
+            num(probe.get(), "code", value.error);
+            if (value.elapsed_ms) num(probe.get(), "ms", *value.elapsed_ms);
+            put(probe.get(), "status", !value.error ? "open" : value.error == WSAECONNREFUSED ? "closed" :
+                value.error == WSAETIMEDOUT ? "timeout" : "error");
+            if (!stop) emit(std::move(probe));
+        }
+        return stop ? ERROR_CANCELLED : ERROR_SUCCESS;
     } else if (request.op == Op::dns) {
         const auto type = std::find_if(std::begin(dns_types), std::end(dns_types), [&](const auto& item) { return item.first == request.option; });
         if (type == std::end(dns_types)) return ERROR_INVALID_PARAMETER;
@@ -297,9 +451,11 @@ DWORD run(const Request& request, const std::wstring& executable, const std::ato
     } else if (request.op == Op::neighbors) {
         const auto value = read_neighbors();
         code = value.error;
+        const bool inventory = request.kind != "neighbors";
         auto entries = array();
         for (std::size_t i = 0; i < std::min<std::size_t>(value.rows.size(), 512); ++i) {
             const auto& neighbor = value.rows[i];
+            if (stop) return ERROR_CANCELLED;
             auto entry = object();
             num(entry.get(), "interfaceIndex", neighbor.interface_index);
             put(entry.get(), "ip", neighbor.address);
@@ -307,11 +463,33 @@ DWORD run(const Request& request, const std::wstring& executable, const std::ato
             put(entry.get(), "vendor", lookup_vendor(neighbor.mac).name);
             num(entry.get(), "state", neighbor.state);
             yes(entry.get(), "router", neighbor.is_router);
+            if (inventory) {
+                yes(entry.get(), "observed", true);
+                put(entry.get(), "source", "Windows neighbor cache");
+            }
             row(entries.get(), std::move(entry));
         }
         add(data.get(), "neighbors", std::move(entries));
+        if (request.browse && !stop) {
+            if (!code) emit(std::move(data));
+            data = object();
+            const auto services = browse_local_services(stop);
+            auto advertised = array();
+            for (const auto& service : services.rows) {
+                auto item = object();
+                put(item.get(), "label", service.label);
+                put(item.get(), "address", service.address);
+                put(item.get(), "protocol", service.protocol);
+                row(advertised.get(), std::move(item));
+            }
+            num(data.get(), "interfaceIndex", services.interface_index);
+            num(data.get(), "mdnsCode", services.mdns_error);
+            num(data.get(), "ssdpCode", services.ssdp_error);
+            add(data.get(), "services", std::move(advertised));
+            if (!code && services.mdns_error && services.ssdp_error) code = services.mdns_error;
+        }
     }
-    if (request.op != Op::tcp) put(data.get(), "status", code ? "error" : "ok");
+    put(data.get(), "status", code ? "error" : "ok");
     num(data.get(), "code", code);
     if (!stop) emit(std::move(data));
     return stop ? ERROR_CANCELLED : code;
@@ -322,7 +500,7 @@ Json state_data(bool dark, const std::string& languages, const std::string& chos
     yes(obj.get(), "dark", dark);
     put(obj.get(), "languages", languages);
     if (!chosen.empty()) put(obj.get(), "language", chosen);
-    put(obj.get(), "version", "1.2.0");
+    put(obj.get(), "version", WIFI_CLEAR_VERSION);
     put(obj.get(), "os", "Windows");
     return obj;
 }
@@ -372,12 +550,12 @@ struct Backend::Job {
         put(data.get(), "type", type);
         put(data.get(), "id", id);
         put(data.get(), "kind", request.kind);
-        return envelope(request.suite ? "onSuiteEvent" : "onProEvent", std::move(data));
+        return envelope(request.op == Op::roam ? "onRoamEvent" : request.suite ? "onSuiteEvent" : "onProEvent", std::move(data));
     }
     void push(const char* type, Json data, bool finished = false) {
         auto encoded = encode(type, std::move(data));
         std::lock_guard lock(mutex);
-        if (pending.size() == 64) pending.pop_front();
+        if (pending.size() == 640) pending.pop_front();
         pending.push_back(std::move(encoded));
         done = finished;
     }
@@ -385,40 +563,65 @@ struct Backend::Job {
 
 Backend::~Backend() { stop(); }
 
-void Backend::refresh(bool scan) {
-    if (suspended_ || snapshot_.valid()) return;
+void Backend::refresh(bool scan, const Send& send) {
+    if (suspended_) return;
+    if (snapshot_.valid()) {
+        if (scan && send) {
+            if (scanning_ || scan_queued_)
+                send(event("onScanProgress", scanning_ ? "running" : "queued"));
+            else {
+                scan_queued_ = true;
+                send(event("onScanProgress", "queued"));
+            }
+        }
+        return;
+    }
     const auto now = GetTickCount64();
-    if (scan ? now < next_scan_ : now < next_read_) return;
+    if (!scan && now < next_read_) return;
     next_read_ = now + 800;
-    if (scan) next_scan_ = now + 5000;
     try {
         std::packaged_task<Snapshot()> work([scan] { return read_wifi({}, scan); });
         auto result = work.get_future();
         std::thread(std::move(work)).detach();
         snapshot_ = std::move(result);
-        announce_scan_ = scanning_ = scan;
+        scanning_ = scan;
+        if (scan && send) {
+            if (last_snapshot_) send(serialize_snapshot(*last_snapshot_, true));
+            send(event("onScanProgress", "running"));
+        }
     } catch (const std::exception&) {
-        // A later refresh can retry.
+        if (send && scan) send(event("onScanProgress", "failed"));
     }
 }
 
 void Backend::start(const Request& request, const std::wstring& executable, const Send& send) {
     const auto reject = [&](const std::string& reason) {
-        send(event(request.suite ? "onSuiteFailed" : "onProFailed", reason));
+        send(event(request.op == Op::roam ? "onRoamStartFailed" : request.suite ? "onSuiteFailed" : "onProFailed", reason));
         send(event("onNativeError", reason));
     };
     if (job_ || suspended_) { reject("A diagnostic is already active or the window is minimized."); return; }
-    if (request.op == Op::benchmark && executable.empty()) { reject("iPerf3 client selection was cancelled."); return; }
+    if (request.op == Op::benchmark && executable.empty()) {
+        reject("Verified iPerf3 3.22.1-1 was not selected. Install it from the official MSYS2 package repository.");
+        return;
+    }
     try {
         auto job = std::make_shared<Job>(request, ++sequence_);
         auto payload = object();
         put(payload.get(), "target", request.text);
-        num(payload.get(), "total", request.count);
+        num(payload.get(), "total", request.op == Op::tcp ? request.ports.size() : request.count);
+        if (request.op == Op::roam) {
+            num(payload.get(), "interval", request.interval);
+            const auto wall = std::chrono::system_clock::now().time_since_epoch();
+            num(payload.get(), "wallTime", std::chrono::duration<double, std::milli>(wall).count());
+        }
         const auto started = job->encode("start", std::move(payload));
         std::thread([job, executable] {
             DWORD result = ERROR_GEN_FAILURE;
             try {
-                result = run(job->request, executable, job->stop, [&](Json data) {
+                if (job->request.op == Op::roam) result = roam(job->request, job->stop,
+                    [&](Json data) { job->push("sample", std::move(data)); },
+                    [&](Json data) { job->push("probe", std::move(data)); });
+                else result = run(job->request, executable, job->stop, [&](Json data) {
                     if (!job->stop) job->push("row", std::move(data));
                 });
             } catch (const std::exception&) {
@@ -430,7 +633,7 @@ void Backend::start(const Request& request, const std::wstring& executable, cons
             num(done.get(), "code", result);
             put(done.get(), "reason", !result ? "Completed" : result == ERROR_CANCELLED ? "Stopped" :
                 "Windows status " + std::to_string(result));
-            job->push("done", std::move(done), true);
+            job->push(job->request.op == Op::roam ? "stop" : "done", std::move(done), true);
         }).detach();
         job_ = std::move(job);
         send(started);
@@ -441,24 +644,36 @@ void Backend::start(const Request& request, const std::wstring& executable, cons
 
 void Backend::tick(const Send& send) {
     using namespace std::chrono_literals;
-    if (announce_scan_ && last_snapshot_ && !suspended_) send(serialize_snapshot(*last_snapshot_, true));
-    announce_scan_ = false;
     if (snapshot_.valid() && snapshot_.wait_for(0ms) == std::future_status::ready) {
         try {
             auto data = snapshot_.get();
-            if (!scanning_ && last_snapshot_) {
-                data.scan = last_snapshot_->scan;
-                data.scan_error = last_snapshot_->scan_error;
-                data.scan_subscription_error = last_snapshot_->scan_subscription_error;
-                data.scan_wait_error = last_snapshot_->scan_wait_error;
-                data.scan_reason = last_snapshot_->scan_reason;
-                data.scan_observations = last_snapshot_->scan_observations;
+            const bool same_adapter = data.selected >= 0 && last_snapshot_ && last_snapshot_->selected >= 0 &&
+                IsEqualGUID(data.adapters[data.selected].id, last_snapshot_->adapters[last_snapshot_->selected].id);
+            if (same_adapter) {
+                if (!scanning_) data.scan_start_filetime = last_snapshot_->scan_start_filetime;
+                if (data.bss_error && data.bss_error != ERROR_ACCESS_DENIED && data.bss_error != radio_off && !data.no_radio)
+                    data.access_points = last_snapshot_->access_points;
+                if (data.bss_error && data.scan == Scan::complete) data.scan = Scan::unconfirmed;
+                FILETIME clock{};
+                GetSystemTimeAsFileTime(&clock);
+                const auto now = (std::uint64_t(clock.dwHighDateTime) << 32) | clock.dwLowDateTime;
+                data.scan_observations = 0;
+                for (auto& point : data.access_points) {
+                    if (point.host_timestamp && point.host_timestamp <= now)
+                        point.age_ms = (now - point.host_timestamp) / 10000;
+                    point.observed_since_request = point.host_timestamp && data.scan_start_filetime &&
+                        !data.scan_error && point.host_timestamp >= data.scan_start_filetime;
+                    data.scan_observations += point.observed_since_request;
+                }
             }
             if (!suspended_) send(serialize_snapshot(data, false));
             last_snapshot_ = std::move(data);
         } catch (const std::exception&) {
-            send(event("onNativeError", "Windows could not read Wi-Fi data."));
+            if (last_snapshot_ && !suspended_) send(serialize_snapshot(*last_snapshot_, false));
+            if (!suspended_) send(event("onScanProgress", "failed"));
         }
+        scanning_ = false;
+        if (std::exchange(scan_queued_, false)) refresh(true, send);
     }
     if (!job_) return;
     std::deque<std::string> rows;
@@ -473,7 +688,11 @@ void Backend::tick(const Send& send) {
 }
 
 void Backend::stop(std::optional<bool> suite) {
-    if (job_ && (!suite || *suite == job_->request.suite)) job_->stop = true;
+    if (job_ && (!suite || (job_->request.op != Op::roam && *suite == job_->request.suite))) job_->stop = true;
+}
+
+void Backend::stop_roam() {
+    if (job_ && job_->request.op == Op::roam) job_->stop = true;
 }
 
 void Backend::suspend(bool value) {

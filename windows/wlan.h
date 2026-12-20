@@ -24,6 +24,7 @@ struct AccessPoint {
     std::optional<std::uint64_t> age_ms;
     bool observed_since_request{};
     std::wstring vendor;
+    std::uint64_t host_timestamp{};
 };
 
 struct Network {

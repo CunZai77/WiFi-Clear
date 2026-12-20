@@ -10,6 +10,24 @@ int wmain(int argc, wchar_t** argv) {
     using namespace wifi;
     if (argc != 2) return 2;
     std::atomic_bool stop{false};
+    const std::wstring target = L"https://example.test:443/source";
+    assert(https_policy::redirect_resource(target, L"/next?size=10") == L"/next?size=10");
+    assert(https_policy::redirect_resource(target, L"https://EXAMPLE.TEST/next") == L"/next");
+    for (const auto* redirect : {L"http://example.test/next", L"https://example.test:444/next",
+                                L"https://other.test/next", L"//other.test/next", L"/\\other.test",
+                                L"https://user@example.test/next", L"/next#fragment"}) {
+        assert(!https_policy::redirect_resource(target, redirect));
+    }
+    assert(!https_policy::body_rate(1, 0.01) && !https_policy::body_rate(100000, 0));
+    assert(https_policy::body_rate(1000001, 1) == 8);
+    assert(is_ssdp_root_advertisement("HTTP/1.1 200 OK\r\nsT: upnp:ROOTDEVICE\r\n\r\n"));
+    assert(!is_ssdp_root_advertisement("NOTIFY * HTTP/1.1\r\nST: upnp:rootdevice\r\n\r\n"));
+    assert(!is_ssdp_root_advertisement("HTTP/1.1 301 Moved\r\nST: upnp:rootdevice\r\n\r\n"));
+    assert(!is_ssdp_root_advertisement("HTTP/1.1 200 OK\r\nST: ssdp:all\r\n\r\n"));
+    assert(!is_ssdp_root_advertisement("HTTP/1.1 200 OK\r\n\r\nST: upnp:rootdevice\r\n"));
+    const auto cancelled_browse = browse_local_services(std::atomic_bool{true});
+    assert(cancelled_browse.rows.empty() && cancelled_browse.mdns_error == ERROR_CANCELLED &&
+           cancelled_browse.ssdp_error == ERROR_CANCELLED);
     assert(valid_target(L"127.0.0.1") && valid_target(L"::1") && valid_target(L"_service._tcp.example"));
     assert(!valid_target(L"-R") && !valid_target(L"localhost /x") && !valid_target(L"localhost\""));
     assert(query_dns(L"localhost", static_cast<DnsType>(255)).error == ERROR_INVALID_PARAMETER);
@@ -53,17 +71,30 @@ int wmain(int argc, wchar_t** argv) {
     const auto neighbors = read_neighbors();
     assert(neighbors.error == ERROR_SUCCESS || neighbors.error == ERROR_NOT_FOUND);
 
+    wchar_t temp[MAX_PATH]{}, save_path[MAX_PATH]{};
+    const auto temp_length = GetTempPathW(MAX_PATH, temp);
+    assert(temp_length && temp_length < MAX_PATH && GetTempFileNameW(temp, L"wfc", 0, save_path));
+    const std::string bytes(10 * 1024 * 1024, 'x');
+    assert(save_utf8_bytes(save_path, bytes));
+    assert(!save_utf8_bytes(save_path, bytes + 'x'));
+    WIN32_FILE_ATTRIBUTE_DATA metadata{};
+    assert(GetFileAttributesExW(save_path, GetFileExInfoStandard, &metadata) && metadata.nFileSizeLow == bytes.size());
+    assert(DeleteFileW(save_path));
+
     assert(benchmark(argv[1], L"-R", 5201, 1, false, stop).error == ERROR_INVALID_PARAMETER);
     const auto upload = benchmark(argv[1], L"127.0.0.1", 5201, 1, false, stop);
     const auto download = benchmark(argv[1], L"127.0.0.1", 5201, 1, true, stop);
     assert(!upload.error && upload.mbps == 25 && upload.bytes == 3125000 && upload.retransmits == 1);
+    assert(upload.diagnostics.find("Fixture diagnostic on stderr") != std::string::npos);
     assert(!download.error && download.mbps == 20 && download.intervals.size() == 1 && !download.retransmits);
+    const auto rejected = benchmark(argv[1], L"127.0.0.1", 5202, 1, false, stop);
+    assert(rejected.error && rejected.failure == BenchmarkFailure::exit && rejected.exit_code == 2);
     std::thread cancel([&] {
         Sleep(700);
         stop = true;
     });
     const auto stopped = benchmark(argv[1], L"127.0.0.1", 5201, 30, false, stop);
     cancel.join();
-    assert(stopped.error == ERROR_CANCELLED);
-    std::puts("Windows loopback ICMP v4/v6, trace, TCP, IP Helper, DNS validation, CSV and benchmark process fixture passed.");
+    assert(stopped.error == ERROR_CANCELLED && stopped.failure == BenchmarkFailure::cancelled);
+    std::puts("Windows loopback, HTTPS policy, local discovery validation, 10 MiB export and iPerf3 fixture passed.");
 }

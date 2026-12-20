@@ -12,7 +12,7 @@ The interface of the Windows desktop version. It is the Android interface (`app/
 | `src/i18n-windows.js` | Windows wording merged over the shared catalogs (PC / adapter / Windows settings instead of phone / Android), and the `win.*` strings, in all eight languages |
 | `src/bridge-webview2.js` | `window.Android` on top of `chrome.webview` messaging |
 | `src/mock-bridge.js` | A mock shell with made-up networks for the browser preview and the screenshots |
-| `build.cjs` | Copies `app/src/main/assets` and `src/` into `app/` and writes `app/index.html` and `app/preview.html`; `--check` fails when `app/` is out of date |
+| `build.cjs`, `adapt.cjs` | Generate the Windows bundle from Android assets, with Windows adaptations for desktop diagnostics. Use `--check` to detect stale generated files. |
 | `app/` | **The folder the shell loads.** Generated; do not edit. `index.html` is the app, `preview.html` the same page on the mock |
 | `tools/` | Screenshot runner (`shots.cjs`), the list of views (`views.cjs`), layout checks (`checks.cjs`), the icon generator (`icon.cjs`) and the letter-spacing comparison (`cjk-spacing.cjs`) |
 | `icon/` | Windows icon: `wifi-clear.ico` (16 to 256 px), `png/` and `svg/` per size. See "Icon" below |
@@ -92,12 +92,12 @@ The Windows build embeds this ICO as the first icon group in the executable, whi
 
 ## Notes for the shell
 
-- **WebView2.** Map a virtual host to the installed `app/` folder with `SetVirtualHostNameToFolderMapping("app.wificlear", <dir>\app, COREWEBVIEW2_HOST_RESOURCE_ACCESS_KIND_DENY_CORS)` and open `https://app.wificlear/index.html`. Do not ship `preview.html` or `windows/mock-bridge.js` (they are harmless, but useless outside the preview). Turn off `AreDefaultContextMenusEnabled`, `AreBrowserAcceleratorKeysEnabled` (the page maps F5 / Ctrl+R to a rescan), `IsZoomControlEnabled`, `IsStatusBarEnabled` and `AreDevToolsEnabled` in release builds.
+- **WebView2.** The host serves approved assets from EXE resources at `https://app.wificlear/index.html`. Production excludes the mock bridge and preview document. The page maps F5 and Ctrl+R to a rescan.
 - **Offline.** Everything the page uses is in `app/`: scripts, styles, the Geist font (`fonts/geist-latin.woff2`, Latin only; Chinese uses Microsoft YaHei UI from Windows through the font stack), translations and `oui.tsv`. The page's CSP has `connect-src 'none'`; it never contacts the network. Only the tools the user starts (public IP, HTTPS download) do, from native code.
 - **Window.** Minimum size 480 × 600 (`WM_GETMINMAXINFO`); default 1280 × 800, centred. Remember size, position and maximized state. Keep the standard Windows title bar and colour it with `DWMWA_CAPTION_COLOR` / dark mode on `applyAppearance` (BRIDGE.md) so no grey bar sits above the mist background. Set `DefaultBackgroundColor` to the page background so resizing never shows white.
 - **DPI.** Per-monitor v2 DPI awareness in the manifest. WebView2 then renders at the monitor's scale; nothing in the page depends on device pixels.
 - **Minimize.** Set the controller's `IsVisible` to false when minimized; the page and the native tools stop running tests then, as Android does when the app leaves the screen.
-- **Runtime.** Use the evergreen WebView2 Runtime (Windows 11 has it built in; on Windows 10 the installer bootstraps it). The page relies on CSS `aspect-ratio`, `:scope` and `<dialog>`, which every evergreen version supports.
+- **Runtime.** The desktop uses the installed Evergreen WebView2 Runtime and falls back to the native window when needed.
 
 ## Updating
 

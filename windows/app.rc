@@ -1,12 +1,13 @@
 #include <winver.h>
+#include "version.h"
 
 101 ICON "wifi-clear.ico"
 102 RCDATA "oui.tsv"
 1 24 "app.manifest"
 
 1 VERSIONINFO
-FILEVERSION 1,2,0,3
-PRODUCTVERSION 1,2,0,3
+FILEVERSION WIFI_CLEAR_VERSION_TUPLE
+PRODUCTVERSION WIFI_CLEAR_VERSION_TUPLE
 FILEFLAGSMASK 0x3fL
 FILEFLAGS 0x2L
 FILEOS VOS_NT_WINDOWS32
@@ -18,12 +19,12 @@ BEGIN
     BEGIN
       VALUE "CompanyName", "CunZai77"
       VALUE "FileDescription", "WiFi Clear Windows Parity Development Build"
-      VALUE "FileVersion", "1.2.0.3"
+      VALUE "FileVersion", WIFI_CLEAR_VERSION
       VALUE "InternalName", "WiFi-Clear"
       VALUE "LegalCopyright", "Copyright 2026 CunZai77 (https://github.com/CunZai77/WiFi-Clear)"
       VALUE "OriginalFilename", "WiFi-Clear.exe"
       VALUE "ProductName", "WiFi Clear"
-      VALUE "ProductVersion", "1.2.0 Windows Parity Development Build"
+      VALUE "ProductVersion", WIFI_CLEAR_VERSION
     END
   END
   BLOCK "VarFileInfo"

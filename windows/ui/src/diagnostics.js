@@ -4,6 +4,38 @@
  if(!window.chrome?.webview || !window.Android)return;
  const options=[['ipconfig','win.diag.ip'],['route','win.diag.route'],['dns','win.diag.dns'],['tcp','win.diag.tcp'],['neighbors','win.diag.neighbors']];
  const T=key=>WifiI18n.t(key);
+ const terminalKinds=['ssh','telnet'];
+ const originalSuite=window.WifiSuiteUI.create;
+ window.WifiSuiteUI.create=function(env){
+  const suite=originalSuite(env);
+  const E=WifiCore.escape;
+  const values={ssh:{target:'',port:'22',user:''},telnet:{target:'',port:'23'}};
+  document.addEventListener('input',event=>{
+   const kind=event.target.form?.dataset.winTerminal;
+   if(terminalKinds.includes(kind)&&Object.hasOwn(values[kind],event.target.name))
+    values[kind][event.target.name]=event.target.value;
+  });
+  return {...suite,
+   handles:id=>terminalKinds.includes(id)||suite.handles(id),
+   detail(id){
+    if(!terminalKinds.includes(id))return suite.detail(id);
+    const v=values[id];
+    const user=id==='ssh'?'<label>'+E(T('pro.sshUser'))+'<input data-win-terminal-field="user" name="user" maxlength="64" autocomplete="off" value="'+E(v.user)+'"></label>':'';
+    return '<section class="pro-detail"><h2>'+E(T('tool.'+id))+'</h2><p>'+E(T('win.terminal.'+id))+
+     '</p><form data-win-terminal="'+id+'"><div class="pro-form"><label>'+E(T('win.diag.target'))+
+     '<input data-win-terminal-field="target" name="target" required maxlength="253" autocomplete="off" value="'+E(v.target)+
+     '"></label><label>'+E(T('common.port'))+'<input data-win-terminal-field="port" name="port" type="number" min="1" max="65535" required value="'+E(v.port)+
+     '"></label>'+user+'</div><div class="pro-actions dock"><button class="primary" type="submit">'+E(T('win.terminal.open'))+'</button></div></form></section>';
+   }
+  };
+ };
+ document.addEventListener('submit',event=>{
+  const kind=event.target.dataset.winTerminal;
+  if(!terminalKinds.includes(kind))return;
+  event.preventDefault();
+  const fields=new FormData(event.target);
+  Android.openTerminal(fields.get('target').trim(),Number(fields.get('port')),kind,(fields.get('user')||'').trim());
+ });
  let panel, form, tool, target, port, dns, output, run, stop, save, job=null, result=null;
  function node(tag,text){const element=document.createElement(tag);if(text)element.textContent=text;return element;}
  function label(key,input){const element=node('label',T(key));element.append(input);return element;}

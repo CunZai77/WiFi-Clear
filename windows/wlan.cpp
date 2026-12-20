@@ -1,4 +1,5 @@
 #include "wlan.h"
+#include "system_path.h"
 
 #include <ws2tcpip.h>
 #include <iphlpapi.h>
@@ -69,7 +70,7 @@ struct WlanApi {
 
     WlanApi() {
         // Keep the DLL loaded for the process lifetime. Work may still be running when the UI closes.
-        const HMODULE module = LoadLibraryExW(L"wlanapi.dll", nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32);
+        const HMODULE module = load_system_library(L"wlanapi.dll");
         if (!module) {
             error = GetLastError();
             return;
@@ -247,9 +248,11 @@ void run_scan(const GUID& id, Snapshot& result) {
     event.accepting = true;
     result.scan_error = wlan().scan(handle.get(), &id, nullptr, nullptr, nullptr);
     if (result.scan_error == ERROR_SUCCESS) {
-        if (!subscribed) Sleep(4000);
-        const auto wait = subscribed ? WaitForSingleObject(signal.get(), 4000) : WAIT_TIMEOUT;
+        constexpr DWORD scan_wait_ms = 10000;
+        if (!subscribed) Sleep(scan_wait_ms);
+        const auto wait = subscribed ? WaitForSingleObject(signal.get(), scan_wait_ms) : WAIT_TIMEOUT;
         if (wait == WAIT_FAILED) result.scan_wait_error = GetLastError();
+        if (wait == WAIT_TIMEOUT) result.scan_wait_error = ERROR_TIMEOUT;
         result.scan = Scan::unconfirmed;
         if (wait == WAIT_OBJECT_0) {
             const auto outcome = event.outcome.load();
@@ -398,7 +401,7 @@ Snapshot read_wifi(std::optional<GUID> preferred, bool scan, bool link_only) {
             result.scan_observations += recent;
             result.access_points.push_back({ssid_text(row.dot11Ssid), {mac, channel, row.lRssi},
                                             (row.usCapabilityInformation & 0x10) != 0, row.dot11BssPhyType,
-                                            age, recent, lookup_vendor(mac).name});
+                                            age, recent, lookup_vendor(mac).name, dated ? row.ullHostTimestamp : 0});
         }
         std::stable_sort(result.access_points.begin(), result.access_points.end(), [](const auto& a, const auto& b) {
             return a.measurement.rssi > b.measurement.rssi;

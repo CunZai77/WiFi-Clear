@@ -33,7 +33,8 @@ using ProbeSink = std::function<void(const Probe&)>;
 
 // Count zero runs until cancelled. Trace uses IPv4; ordinary Ping accepts IPv4 and IPv6.
 DWORD ping(const std::wstring& target, unsigned interval_ms, unsigned timeout_ms, unsigned count,
-           const std::atomic_bool& stop, const ProbeSink& sink, unsigned payload_size = 32);
+           const std::atomic_bool& stop, const ProbeSink& sink, unsigned payload_size = 32,
+           std::optional<std::uint32_t> ipv4_source = {});
 DWORD trace(const std::wstring& target, unsigned hops, unsigned timeout_ms,
             const std::atomic_bool& stop, const ProbeSink& sink);
 struct TcpResult {
@@ -78,10 +79,41 @@ struct Neighbors {
 };
 Neighbors read_neighbors();
 
+struct LocalService {
+    std::wstring label, address;
+    const char* protocol;
+};
+struct ServiceBrowse {
+    unsigned interface_index{};
+    DWORD mdns_error{}, ssdp_error{};
+    std::vector<LocalService> rows;
+};
+ServiceBrowse browse_local_services(const std::atomic_bool& stop);
+bool is_ssdp_root_advertisement(std::string_view message);
+
+struct HttpsResult {
+    DWORD error{}, status{};
+    std::size_t bytes{};
+    double seconds{};
+    std::optional<double> mbps;
+    std::string address;
+};
+// A zero body limit reads headers only. Address lookup accepts one numeric response.
+HttpsResult https_get(const std::wstring& url, std::size_t limit, bool address, const std::atomic_bool& stop);
+namespace https_policy {
+std::optional<std::wstring> redirect_resource(const std::wstring& current, const std::wstring& location);
+std::optional<double> body_rate(std::size_t bytes, double seconds);
+}
+
+enum class BenchmarkFailure { none, input, unverified, setup, launch, cancelled, timeout, output, exit, result };
+const char* benchmark_failure_name(BenchmarkFailure failure);
+
 struct Throughput {
     DWORD error{};
     DWORD exit_code{};
+    BenchmarkFailure failure{BenchmarkFailure::none};
     std::string output;
+    std::string diagnostics;
     std::optional<double> mbps, seconds, bytes, retransmits;
     std::vector<std::pair<double, double>> intervals; // elapsed seconds and Mbps
 };
@@ -94,5 +126,6 @@ bool valid_target(const std::wstring& target);
 const wchar_t* probe_status(DWORD code);
 std::wstring ping_csv(const std::vector<Probe>& samples);
 bool save_utf8(const std::wstring& path, const std::wstring& contents);
+bool save_utf8_bytes(const std::wstring& path, std::string_view contents);
 
 }  // namespace wifi

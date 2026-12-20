@@ -1,30 +1,19 @@
-# Windows private preview integration
+# Windows desktop integration
 
-The desktop UI came from Claude's local commit `0291ed416de1333ad615ca1e727e96eeb57440f8` on `CunZai77/windows-desktop-dashboard-ui`. Commit `a60c7c7` imported its complete `windows/ui/` tree byte-for-byte. The Windows worktree then added a small integration layer beside the original Android-derived UI. The Android source tree, Claude's worktree, and the mock screenshot gallery are unchanged.
-
-Build from the repository root with Node.js and the pinned WebView2 SDK:
+The desktop design was developed by Claude and integrated with the native host by Codex. The Windows build generates its UI from the Android assets with Windows-only bridge, adjustments and translations. Build from the repository root using Node.js and the pinned Microsoft WebView2 SDK.
 
     node windows/ui/build.cjs
     node windows/ui/build.cjs --check
     python3 windows/build.py --output build/windows-preview --webview-sdk /path/to/Microsoft.Web.WebView2.1.0.4370.26.nupkg --ui-assets windows/ui/app --tests
 
-Extract the ZIP and keep `WebView2Loader.dll` beside `WiFi-Clear.exe`. An available Microsoft Evergreen Runtime opens the desktop UI. The app falls back to the native window on missing Runtime or failed initialization. The `--native` argument also opens the fallback directly.
+Extract the ZIP and keep the WebView2 loader beside WiFi-Clear.exe. Microsoft Evergreen supplies the desktop UI. On systems without a usable Runtime the app opens the native window, which can also be selected with `--native`.
 
-## Windows preview coverage
+The production bundle excludes the preview document, mock bridge and regression binaries. The [wire contract](WEBVIEW.md) lists supported native operations. The [parity matrix](PARITY.md) records UI adaptations and hardware limitations.
 
-| Android feature group | Integrated Windows behavior |
-| --- | --- |
-| Overview, channels, nearby networks, scan age, details | Windows WLAN snapshot and cache status. Physical Windows 11 location consent, Realtek notifications and driver ages still require device tests. Protected BSS entries whose authentication type was not measured show Unknown. Channel widths, IE decoding and MLO fields require separate work. |
-| Ping and Tracert | Continuous or finite ICMP with stop and history. Traceroute is IPv4. Probes follow the Windows routing table, which can select Ethernet or VPN. |
-| Windows diagnostic disclosure | IP configuration, OS route selection, typed DNS, one explicitly selected TCP endpoint and port, and passive neighbor cache. The browser has no sweep or active discovery path. |
-| MAC lookup and offline calculators | Existing MAC, IPv4 subnet, PoE, bridge, recording storage, focal length and bandwidth workflows. |
-| Signal, surveys and field acceptance | Signal history, attenuation, cache-based overlap, local floor-plan JPEG/PNG import through the browser file picker, manual measurements, and bounded ICMP site checks. Service and throughput assessment stages are explicitly skipped in site checks. |
-| iPerf3 | User selects a trusted Windows client. One stream and an explicit private IPv4 server. Live Windows throughput still needs verification. |
-| Reports, history and exports | The UI keeps local data and uses native save dialogs on request. Copy and file exports remain user-initiated. |
-| Roaming, audio signal guidance, public-IP services, bundled HTTPS downloads, AR, optical checks, terminals, active device or camera discovery | Unavailable in this preview. The live UI omits the corresponding entry points. The mock gallery retains the design references. |
+## Verification
 
-## Bridge differences for Claude
-
-`windows/ui/BRIDGE.md` is the original design contract. The implemented host contract is in [WEBVIEW.md](WEBVIEW.md). The host interprets a single TCP port, rejects ranges, uses a short active scan cooldown, reports unavailable WLAN fields as absent and follows system routing. Unsupported shell calls are absent from the page bridge. The production index selects the WebView bridge and shows a shell-required notice if opened as a normal web page. Packaging filters out `preview.html` and the mock bridge. Browser tests inject a separate fixture API into the real generated index to exercise rendering and message shapes.
-
-The offline VM used for native regression is Microsoft Windows PE. It can verify executable loading, typed bridge decoding and fallback behavior. Windows PE is outside Microsoft's listed WebView2 operating systems. Native Evergreen controller rendering and physical WLAN behavior remain separate verification items. [Microsoft WebView2 supported environments](https://learn.microsoft.com/en-us/microsoft-edge/webview2/#supported-windows-versions)
+- Clang applies Control Flow Guard and stack protection to C and C++ application objects. The build checks the x64 GUI PE type, DllCharacteristics, DIR64 relocations, CFG load configuration and the valid-target table. It preserves subsystem version 6.0 for loader compatibility. Prebuilt libraries retain their own instrumentation. CFG enforcement depends on Windows policy and loader support. [Microsoft Control Flow Guard guidance](https://learn.microsoft.com/en-us/windows/win32/secbp/control-flow-guard)
+- The Windows bridge unit test checks the exact origin, local paths, job data, reject cases, export frames and limits. The diagnostics binary exercises loopback ICMPv4 and ICMPv6, TCP, the test iPerf3 subprocess and a real 10 MiB file.
+- The browser integration test renders the production asset bundle with a fixture transport and exercises the toolbox, floor-plan import and Windows message shapes. It stores screenshots in a local build directory.
+- Microsoft Windows PE can verify native executable loading and Win32 fallback behavior. Evergreen rendering and native picker behavior require a supported Windows desktop. Actual scan timing, roaming and location consent require a physical WLAN adapter. [WebView2 supported environments](https://learn.microsoft.com/en-us/microsoft-edge/webview2/#supported-windows-versions)
+- The native diagnostics tests cover SSDP response framing and cancellation before sending traffic. Full mDNS and SSDP browsing require an authorized LAN with a supported physical adapter. The desktop terminal uses the OS client and console. In-window terminal rendering would require a reviewed native VT renderer with ConPTY support on the Windows versions where it is offered. [Windows pseudoconsole](https://learn.microsoft.com/en-us/windows/console/creating-a-pseudoconsole-session)
