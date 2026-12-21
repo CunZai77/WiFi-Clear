@@ -1,6 +1,6 @@
 package cn.wificlear.app;
 import android.content.*;import android.net.*;import android.os.*;import android.system.*;import org.json.*;import java.net.*;import java.io.*;import java.util.*;import java.util.concurrent.*;import static android.system.OsConstants.*;
-/** Explicit single-target jobs, host DNS and all sockets remain on the selected physical Wi-Fi. */
+/** Wi-Fi diagnostics use the physical link. Public IP lookup follows the system route, including VPNs. */
 final class SuiteRunner {
  interface Listener{void event(JSONObject e);}final ConnectivityManager cm;final Listener listener;final Handler main=new Handler(Looper.getMainLooper());
  volatile boolean running;volatile int generation;String id;ExecutorService worker;final Set<Socket> sockets=Collections.synchronizedSet(new HashSet<>());final Set<HttpURLConnection> requests=Collections.synchronizedSet(new HashSet<>());
@@ -10,14 +10,14 @@ final class SuiteRunner {
  void emit(JSONObject r,int token){main.post(()->{if(active(token))listener.event(r);});}
  void row(JSONObject r,int token)throws Exception{r.put("type","row");r.put("id",id);emit(r,token);}
  Inet4Address address(Network n,String host)throws Exception{if(host.length()>253||!host.matches("[A-Za-z0-9.-]+"))throw new Exception(L10n.s(R.string.target_host_format));for(InetAddress a:n.getAllByName(host))if(a instanceof Inet4Address)return (Inet4Address)a;throw new Exception(L10n.s(R.string.target_no_ipv4));}
- void start(String input)throws Exception{if(running)throw new Exception(L10n.s(R.string.stop_current_test));JSONObject cfg=new JSONObject(input);String kind=cfg.getString("kind");if(!Arrays.asList("ping","ports","speed","ipquery","health").contains(kind))throw new Exception(L10n.s(R.string.tool_type));Network net=wifi();id="suite-"+SystemClock.elapsedRealtime();running=true;int token=++generation;worker=Executors.newSingleThreadExecutor();listener.event(new JSONObject().put("type","start").put("id",id).put("kind",kind).put("target",cfg.optString("target")));
+ void start(String input)throws Exception{if(running)throw new Exception(L10n.s(R.string.stop_current_test));JSONObject cfg=new JSONObject(input);String kind=cfg.getString("kind");if(!Arrays.asList("ping","ports","speed","ipquery","health").contains(kind))throw new Exception(L10n.s(R.string.tool_type));Network net=kind.equals("ipquery")?null:wifi();id="suite-"+SystemClock.elapsedRealtime();running=true;int token=++generation;worker=Executors.newSingleThreadExecutor();listener.event(new JSONObject().put("type","start").put("id",id).put("kind",kind).put("target",cfg.optString("target")));
  boolean continuousPing=kind.equals("ping")&&cfg.optInt("count",5)==0;
  if(!continuousPing)main.postDelayed(()->{if(active(token))stop(L10n.s(R.string.time_limit));},kind.equals("ports")?5400000:180000);
  worker.submit(()->{try{
   if(kind.equals("ping")){Inet4Address peer=address(net,cfg.getString("target"));int count=cfg.optInt("count",5),size=cfg.optInt("size",32),interval=cfg.optInt("interval",1000),timeout=cfg.optInt("timeout",1000);if(count<0||count>10000||size<16||size>1464||interval<1000||interval>5000||timeout<100||timeout>5000)throw new Exception(L10n.s(R.string.ping_params));long nonce=new java.security.SecureRandom().nextLong();for(int i=1;active(token)&&(count==0||i<=count);i++){long begin=SystemClock.elapsedRealtime();row(ping(net,peer,i,nonce,size,timeout,token),token);if((count==0||i<count)&&active(token))Thread.sleep(Math.max(0,interval-(SystemClock.elapsedRealtime()-begin)));}}
   if(kind.equals("ports"))ports(net,address(net,cfg.getString("target")),cfg,token);
   if(kind.equals("speed"))speed(net,cfg,token);
-  if(kind.equals("ipquery")){String peer=cfg.optString("target");if(!peer.isEmpty()&&RoamPacket.address(peer)==null)throw new Exception(L10n.s(R.string.query_ipv4));JSONObject r=fetch(net,"https://ipwho.is/"+peer+"?lang=zh-CN",token);if(!r.optBoolean("success"))throw new Exception(r.optString("message",L10n.s(R.string.ip_db_no_info)));r.put("provider","ipwho.is");r.put("stage","ipquery");row(r,token);}
+  if(kind.equals("ipquery"))row(publicIp(cfg,token),token);
   if(kind.equals("health"))health(net,cfg,token);
   main.post(()->{if(active(token))finish(true,kind.equals("health")?L10n.s(R.string.health_done):L10n.s(R.string.test_done));});
  }catch(Exception e){main.post(()->{if(active(token))fail(L10n.s(R.string.test_error,String.valueOf(e.getMessage())));});}});
@@ -40,7 +40,62 @@ final class SuiteRunner {
   if(mode.equals("iperf")){Inet4Address peer=address(net,cfg.getString("target"));int port=cfg.optInt("port",5201);if(port<1||port>65535)throw new Exception(L10n.s(R.string.port_invalid));String json=IperfClient.run(net.getNetworkHandle(),peer.getHostAddress(),port,seconds,streams,stage.equals("down"));JSONObject raw=new JSONObject(json);if(active(token)&&raw.optString("error").startsWith("the server is busy")){row(new JSONObject().put("stage",stage).put("status","running").put("detail",L10n.s(R.string.server_busy)),token);Thread.sleep(1000);if(!active(token))return;raw=new JSONObject(IperfClient.run(net.getNetworkHandle(),peer.getHostAddress(),port,seconds,streams,stage.equals("down")));}row(new JSONObject().put("stage",stage).put("status",raw.has("error")?"error":"ok").put("raw",raw).put("protocol","iPerf3 TCP").put("target",peer.getHostAddress()),token);if(raw.has("error"))return;if(stage.equals("up")&&direction.equals("both")&&active(token))Thread.sleep(750);}
   else throw new Exception(L10n.s(R.string.lan_iperf_only));}}
  HttpURLConnection open(Network n,String url)throws Exception{URI u=new URI(url);if(!"https".equalsIgnoreCase(u.getScheme())||u.getHost()==null||u.getRawUserInfo()!=null||u.getFragment()!=null)throw new Exception(L10n.s(R.string.https_no_account));HttpURLConnection h=(HttpURLConnection)n.openConnection(u.toURL());h.setConnectTimeout(4000);h.setReadTimeout(2000);h.setInstanceFollowRedirects(false);h.setRequestProperty("Cache-Control","no-cache");requests.add(h);return h;}
- JSONObject fetch(Network n,String url,int token)throws Exception{HttpURLConnection h=open(n,url);try{if(h.getResponseCode()!=200)throw new IOException("HTTP "+h.getResponseCode());ByteArrayOutputStream out=new ByteArrayOutputStream();try(InputStream in=h.getInputStream()){byte[] b=new byte[4096];int count;while(active(token)&&(count=in.read(b))!=-1){out.write(b,0,count);if(out.size()>65536)throw new IOException(L10n.s(R.string.response_too_large));}}return new JSONObject(out.toString("UTF-8"));}finally{requests.remove(h);h.disconnect();}}
+ // Only these two fixed HTTPS endpoints use the default route. Never bind them to physical Wi-Fi.
+ JSONObject fetchIP(String url,int token)throws Exception{
+  if(!active(token))throw new InterruptedIOException();
+  HttpURLConnection h=(HttpURLConnection)new URL(url).openConnection();
+  h.setConnectTimeout(4000);
+  h.setReadTimeout(3000);
+  h.setInstanceFollowRedirects(false);
+  h.setUseCaches(false);
+  requests.add(h);
+  try{
+   if(!active(token))throw new InterruptedIOException();
+   if(h.getResponseCode()!=200)throw new IOException("HTTP "+h.getResponseCode());
+   ByteArrayOutputStream out=new ByteArrayOutputStream();
+   try(InputStream in=h.getInputStream()){
+    byte[] buf=new byte[1024];
+    int count;
+    while(active(token)&&(count=in.read(buf))!=-1){
+     if(out.size()+count>4096)throw new IOException(L10n.s(R.string.response_too_large));
+     out.write(buf,0,count);
+    }
+   }
+   if(!active(token))throw new InterruptedIOException();
+   return new JSONObject(out.toString("UTF-8"));
+  }finally{requests.remove(h);h.disconnect();}
+ }
+ static InetAddress numericIP(String value){
+  if(value.length()>45||!value.matches("[0-9a-fA-F:.]+"))return null;
+  return Os.inet_pton(value.indexOf(':')>=0?AF_INET6:AF_INET,value);
+ }
+ JSONObject publicIp(JSONObject cfg,int token)throws Exception{
+  String peer=cfg.optString("target");
+  boolean automatic=peer.isEmpty();
+  if(automatic)peer=fetchIP("https://api64.ipify.org/?format=json",token).getString("ip");
+  else if(RoamPacket.address(peer)==null)throw new Exception(L10n.s(R.string.query_ipv4));
+  InetAddress address=numericIP(peer);
+  if(address==null)throw new IOException(L10n.s(R.string.ip_db_no_info));
+  JSONObject result=new JSONObject().put("stage","ipquery").put("ip",peer);
+  if(automatic)result.put("source","ipify");
+  String lang=cfg.optString("lang","zh-CN");
+  if(lang.equals("zh-TW"))lang="zh-CN";
+  if(!Arrays.asList("zh-CN","de","ru","ja").contains(lang))lang="en";
+  try{
+   JSONObject geo=fetchIP("https://ipwho.is/"+peer+"?lang="+lang+
+     "&fields=success,ip,country,region,city,connection.isp,connection.asn,latitude,longitude",token);
+   if(Boolean.TRUE.equals(geo.opt("success"))&&address.equals(numericIP(geo.optString("ip")))){
+    for(String key:Arrays.asList("country","region","city","connection","latitude","longitude")){
+     if(!geo.isNull(key))result.put(key,geo.get(key));
+    }
+    result.put("provider","ipwho.is");
+   }
+  }catch(IOException|JSONException unavailable){
+   // A failed second request must not erase the known address.
+  }
+  if(!active(token))throw new InterruptedIOException();
+  return result;
+ }
  void stop(String why){finish(false,why,false);}
  /** Stops with an error; the page shows "run error" from the flag, not by reading the translated reason. */
  void fail(String why){finish(false,why,true);}

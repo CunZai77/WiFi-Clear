@@ -1,8 +1,11 @@
 #include "diagnostics.h"
+#include "../libs/iperf/src/cjson.h"
 
 #include <ws2tcpip.h>
 #include <winhttp.h>
+#include <algorithm>
 #include <chrono>
+#include <cstring>
 #include <memory>
 
 namespace wifi {
@@ -45,6 +48,30 @@ std::wstring redirect_location(HINTERNET request) {
 
 namespace https_policy {
 
+std::optional<Location> location(const std::string& ip, const std::string& json) {
+    if (json.size() > 4096 || json.find('\0') != json.npos || json.find("\\u0000") != json.npos) return {};
+    std::unique_ptr<cJSON, decltype(&cJSON_Delete)> data(cJSON_ParseWithOpts(json.c_str(), nullptr, true), cJSON_Delete);
+    if (!data || !cJSON_IsTrue(cJSON_GetObjectItemCaseSensitive(data.get(), "success"))) return {};
+    const auto text = [](const cJSON* obj, const char* name) -> std::string {
+        const auto* v = cJSON_GetObjectItemCaseSensitive(obj, name);
+        if (!cJSON_IsString(v) || !v->valuestring) return {};
+        std::string str(v->valuestring);
+        if (str.size() > 192 || std::any_of(str.begin(), str.end(), [](unsigned char c){ return c < 32 || c == 127; }))
+            return {};
+        return str;
+    };
+    const auto reported = text(data.get(), "ip");
+    const int family = ip.find(':') == ip.npos ? AF_INET : AF_INET6;
+    IN6_ADDR expected{}, actual{};
+    if (InetPtonA(family, ip.c_str(), &expected) != 1 ||
+        InetPtonA(family, reported.c_str(), &actual) != 1 ||
+        std::memcmp(&expected, &actual, sizeof(expected)) != 0) return {};
+    Location result{text(data.get(), "country"), text(data.get(), "region"), text(data.get(), "city"),
+                    text(cJSON_GetObjectItemCaseSensitive(data.get(), "connection"), "isp")};
+    if (result.country.empty() && result.region.empty() && result.city.empty() && result.isp.empty()) return {};
+    return result;
+}
+
 std::optional<std::wstring> redirect_resource(const std::wstring& current, const std::wstring& value) {
     const auto original = endpoint(current);
     if (!original || value.size() > 2048) return {};
@@ -63,7 +90,8 @@ std::optional<double> body_rate(std::size_t bytes, double seconds) {
 
 }  // namespace https_policy
 
-HttpsResult https_get(const std::wstring& url, std::size_t limit, bool address, const std::atomic_bool& stop) {
+HttpsResult https_get(const std::wstring& url, std::size_t limit, HttpsBody mode, const std::atomic_bool& stop) {
+    const bool lookup = mode != HttpsBody::transfer;
     HttpsResult result;
     const auto failed = [&](DWORD error) {
         result.error = error;
@@ -73,12 +101,12 @@ HttpsResult https_get(const std::wstring& url, std::size_t limit, bool address, 
     const auto target = endpoint(url);
     if (!target || limit > 64 * 1024 * 1024) return failed(ERROR_INVALID_PARAMETER);
     const auto start = Clock::now();
-    const auto deadline = start + std::chrono::seconds(20);
+    const auto deadline = start + std::chrono::seconds(mode == HttpsBody::location ? 5 : 20);
     const Handle session(WinHttpOpen(L"WiFi Clear", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, nullptr, nullptr, 0), WinHttpCloseHandle);
     if (!session || !WinHttpSetTimeouts(session.get(), 3000, 3000, 3000, 3000)) return failed(GetLastError());
     const Handle connect(WinHttpConnect(session.get(), target->host.c_str(), target->port, 0), WinHttpCloseHandle);
     if (!connect) return failed(GetLastError());
-    const std::wstring range = limit && !address ? L"Range: bytes=0-" + std::to_wstring(limit - 1) + L"\r\n" : L"";
+    const std::wstring range = limit && !lookup ? L"Range: bytes=0-" + std::to_wstring(limit - 1) + L"\r\n" : L"";
     auto path = target->resource;
     Handle request(nullptr, WinHttpCloseHandle);
     for (unsigned redirects = 0;; ++redirects) {
@@ -101,7 +129,7 @@ HttpsResult https_get(const std::wstring& url, std::size_t limit, bool address, 
             return failed(GetLastError());
         if (result.status != 301 && result.status != 302 && result.status != 303 && result.status != 307 && result.status != 308)
             break;
-        const auto next = !address && redirects < 3 ?
+        const auto next = !lookup && redirects < 3 ?
             https_policy::redirect_resource(url, redirect_location(request.get())) : std::nullopt;
         if (!next) return failed(ERROR_WINHTTP_REDIRECT_FAILED);
         path = *next;
@@ -116,23 +144,24 @@ HttpsResult https_get(const std::wstring& url, std::size_t limit, bool address, 
         if (stop) return failed(ERROR_CANCELLED);
         if (Clock::now() >= deadline) { result.error = ERROR_TIMEOUT; break; }
         DWORD received = 0;
-        const auto available = !address && !result.bytes ? 1UL : static_cast<DWORD>(std::min(limit - result.bytes, sizeof(buffer)));
+        const auto available = !lookup && !result.bytes ? 1UL : static_cast<DWORD>(std::min(limit - result.bytes, sizeof(buffer)));
         if (!WinHttpReadData(request.get(), buffer, available, &received)) { result.error = GetLastError(); break; }
         if (!received) break;
         last_byte = Clock::now();
         if (!result.bytes) first_byte = last_byte;
         result.bytes += received;
-        if (address) result.address.append(buffer, received);
+        if (lookup) result.body.append(buffer, received);
     }
     if (stop) return failed(ERROR_CANCELLED);
-    if (address) {
+    if (lookup) {
         if (result.error) return result;
-        const auto trailing = result.address.find_last_not_of("\r\n \t");
-        result.address.resize(trailing == std::string::npos ? 0 : trailing + 1);
+        if (result.bytes == limit || result.body.find('\0') != std::string::npos) return failed(ERROR_INVALID_DATA);
+        if (mode == HttpsBody::location) return result;
+        const auto trailing = result.body.find_last_not_of("\r\n \t");
+        result.body.resize(trailing == std::string::npos ? 0 : trailing + 1);
         IN6_ADDR numeric{};
-        if (result.bytes == limit || result.address.find('\0') != std::string::npos ||
-            (InetPtonA(AF_INET, result.address.c_str(), &numeric) != 1 &&
-             InetPtonA(AF_INET6, result.address.c_str(), &numeric) != 1)) return failed(ERROR_INVALID_DATA);
+        if (InetPtonA(AF_INET, result.body.c_str(), &numeric) != 1 &&
+            InetPtonA(AF_INET6, result.body.c_str(), &numeric) != 1) return failed(ERROR_INVALID_DATA);
     } else {
         result.seconds = std::chrono::duration<double>(last_byte - first_byte).count();
         result.mbps = https_policy::body_rate(result.bytes, result.seconds);

@@ -88,7 +88,7 @@ const pw=require("playwright"),fs=require("fs"),assert=require("node:assert/stri
  }
  assert.equal(queries.length,0,'opening the tool must not contact IP services');
  await f.locator('[data-pro-tool="publicip"]').first().click();
- const ipTool=f.locator('.router-ip');
+ const ipTool=f.locator('.public-ip');
  const query=async()=>{
     await ipTool.locator('[data-suite-action="run"]').click();
     await ipTool.getByText(exit.ip,{exact:true}).first().waitFor();

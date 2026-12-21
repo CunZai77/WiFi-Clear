@@ -51,6 +51,12 @@ int main() {
     assert(decode(R"({"m":"startSuite","a":["{\"kind\":\"download\",\"url\":\"https://example.test/file\",\"mb\":1}"]})").request->payload == 1);
     assert(decode(R"({"m":"startSuite","a":["{\"kind\":\"health\",\"target\":\"127.0.0.1\",\"dns\":\"example.test\",\"url\":\"\"}"]})").request->op == Op::health);
     assert(decode(R"({"m":"startSuite","a":["{\"kind\":\"ipquery\",\"target\":\"\"}"]})").request->text == "api64.ipify.org");
+    const auto zh_ip = decode(R"({"m":"startSuite","a":["{\"kind\":\"ipquery\",\"target\":\"\",\"lang\":\"zh-CN\"}"]})");
+    assert(zh_ip.request && zh_ip.request->option == "zh-CN");
+    const auto ko_ip = decode(R"({"m":"startSuite","a":["{\"kind\":\"ipquery\",\"target\":\"\",\"lang\":\"ko\"}"]})");
+    assert(ko_ip.request && ko_ip.request->option == "en");
+    assert(!decode(R"({"m":"startSuite","a":["{\"kind\":\"ping\",\"target\":\"127.0.0.1\",\"lang\":\"en\"}"]})").request);
+    assert(!decode(R"({"m":"startSuite","a":["{\"kind\":\"ipquery\",\"target\":\"\",\"lang\":\"en&x\"}"]})").request);
     assert(!decode(R"({"m":"startSuite","a":["{\"kind\":\"ipquery\",\"target\":\"example.test\"}"]})").request);
     assert(decode(R"({"m":"runProfessional","a":["{\"kind\":\"cameras\"}"]})").request->op == Op::neighbors);
     const auto passive = decode(R"({"m":"runProfessional","a":["{\"kind\":\"discovery\"}"]})");

@@ -8,13 +8,6 @@
    No app shell supplies insets: --sys-* stay unset and env(safe-area-inset-*) (viewport-fit=cover) does the work.
    overflow-x:clip stops sideways scrolling without creating a scroll container (sticky and fixed keep working). */
 html{overflow-x:clip}
-.router-ip .pro-form:empty{display:none}
-.router-ip .console-figs.is-long b{white-space:normal;overflow-wrap:anywhere}
-.router-ip .pro-kv dd{overflow-wrap:anywhere}
-@media(max-width:640px){
-  .router-ip .console-figs{grid-template-columns:1fr;gap:12px}
-  .router-ip .console-figs b{font-size:15px}
-}
 body{min-height:100vh;min-height:100dvh}
 @media(min-width:851px){
   /* A short browser window (phone in landscape, laptop with toolbars) must not cut the sidebar's foot off. */

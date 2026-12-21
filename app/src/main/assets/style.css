@@ -907,3 +907,12 @@ html[lang="ru"] .sidebar nav button{font-size:9.5px;letter-spacing:-.02em}
 ::-webkit-scrollbar{width:6px;height:6px}
 ::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:3px}
+
+/* The full exit location should remain readable on narrow screens. */
+.public-ip .pro-form:empty{display:none}
+.public-ip .console-figs.is-long b{white-space:normal;overflow-wrap:anywhere}
+.public-ip .pro-kv dd{overflow-wrap:anywhere}
+@media(max-width:640px){
+  .public-ip .console-figs{grid-template-columns:1fr;gap:12px}
+  .public-ip .console-figs b{font-size:15px}
+}

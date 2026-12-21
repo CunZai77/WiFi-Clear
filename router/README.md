@@ -1,4 +1,4 @@
-# WiFi 明白 · LuCI 路由器版 1.2.0.6-3
+# WiFi 明白 · LuCI 路由器版 1.2.1-1
 
 在 MT6000 上，使用 root 登录 LuCI，进入 **服务 → WiFi 明白**。旧书签可以直接访问同一管理地址下的 `/cgi-bin/luci/admin/services/wificlear`。如果菜单没有更新，重新加载 LuCI。
 
@@ -26,7 +26,7 @@
 
 - 实测设备为 GL-MT6000，QWRT，系统标识 OpenWrt 25.12.3，使用 opkg。安装文件约 1 MB，解压约 2.7 MB，另需依赖及运行空间。包内只有脚本、静态资源及数据。优先在相同环境验收。
 - 需要新版 LuCI 视图、rpcd、ubus、uhttpd 的 Lua CGI 支持（直接执行带解释器的脚本）、Lua 5.1、libubus-lua、luci-lib-jsonc、luci-lib-nixio 和 luci-lib-ip。无线功能使用 ubus iwinfo 的 devices、info、assoclist 和 scan。指定 CPU 架构之外，还需匹配固件的依赖和接口。只支持 LuCI 管理会话，接口校验会话、令牌、root 身份和网络配置权限。未开启外部管理端口。
-- Ping、路由跟踪和 DNS 使用路由器上的 ping、traceroute 和 nslookup。网页下载、体检中的 HTTPS 及公网 IP 查询依赖 curl 与有效的 CA 证书。手动测速默认请求 Cloudflare 8 MiB，目标可改。服务与本项目无合作关系。公网 IP 查询请求 ipify。速率反映路由器出口。切到后台停止继续发起测试，已发出的请求可能运行到超时。
+- Ping、路由跟踪和 DNS 使用路由器上的 ping、traceroute 和 nslookup。网页下载、体检中的 HTTPS 及公网 IP 查询依赖 curl 与有效的 CA 证书。手动测速默认请求 Cloudflare 8 MiB，目标可改。服务与本项目无合作关系。速率反映路由器出口。切到后台停止继续发起测试，已发出的请求可能运行到超时。
 - 局域网测速需路由器安装 iperf3，另一台设备提供 iPerf3 服务。MT6000 本次未安装此依赖。SSH 和 Telnet 交给浏览器所在设备的协议客户端，插件不接收登录密码。Telnet 是明文协议。路由器专属提示以简体中文为主。
 - 在 MT6000 上验证了插件升级、安装文件校验、未登录拒绝、无线状态读取和公网出口归属地查询。浏览器使用合成数据验证了 24 个工具页、模拟扫描、Ping、终端查找、归属地缺失、IPv6 显示、窄屏和有线模式。未做实机主动无线扫描、跨接口漫游、iPerf3、全速下载及其他机型验证。
 
@@ -36,8 +36,8 @@
 
 ```sh
 cd /tmp
-sha256sum -c luci-app-wificlear_1.2.0.6-3_all.ipk.sha256
-opkg install ./luci-app-wificlear_1.2.0.6-3_all.ipk
+sha256sum -c luci-app-wificlear_1.2.1-1_all.ipk.sha256
+opkg install ./luci-app-wificlear_1.2.1-1_all.ipk
 ```
 
 卸载可在软件包页面移除 luci-app-wificlear，或运行 `opkg remove luci-app-wificlear`。不会自动删除浏览器里的历史和工程。

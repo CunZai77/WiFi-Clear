@@ -148,7 +148,7 @@ std::optional<Request> job(const cJSON* argument, bool suite) {
     const Json config(cJSON_ParseWithOpts(input->c_str(), nullptr, true), cJSON_Delete);
     if (!keys(config.get(), {"kind", "target", "timeout", "count", "interval", "size", "port", "ports", "dnsType", "hops",
                               "mode", "direction", "seconds", "streams", "ipProvider", "user", "fingerprint", "password",
-                              "dns", "url", "mb", "lanServer", "lanPort", "services"})) return {};
+                              "dns", "url", "mb", "lanServer", "lanPort", "services", "lang"})) return {};
     const auto kind = string(field(config.get(), "kind"), 20);
     if (!kind) return {};
     Request request{};
@@ -256,7 +256,11 @@ std::optional<Request> job(const cJSON* argument, bool suite) {
         request.text = url->substr(0, url->find_first_of("/?", 8));
     } else if (request.op == Op::public_ip) {
         const auto requested = string(field(config.get(), "target"), 253);
-        if (!valid_fields({}) || !requested || !requested->empty()) return {};
+        if (!valid_fields({"lang"}) || !requested || !requested->empty()) return {};
+        const auto* lang = field(config.get(), "lang");
+        const auto choice = lang ? string(lang, 5) : std::optional<std::string>("en");
+        if (!choice || !in(*choice, {"zh-CN","zh-TW","en","ja","ko","ru","tr","de"})) return {};
+        request.option = *choice == "zh-TW" ? "zh-CN" : in(*choice, {"ko","tr"}) ? "en" : *choice;
         request.url = "https://api64.ipify.org/";
         request.text = "api64.ipify.org";
         request.count = 1;

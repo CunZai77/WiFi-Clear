@@ -41,6 +41,48 @@ t('iperf receive',()=>A.equal(S.throughput({end:{sum_received:{bits_per_second:2
 t('iperf error not success',()=>A.throws(()=>S.throughput({error:'refused'},false)));
 t('iperf incomplete not success',()=>A.throws(()=>S.throughput({intervals:[]},false)));
 function ui(demo=true,initialData=null){let cfg,toast,store={},currentData=initialData||{connection:{connected:true,gateway:'192.168.1.1',bssid:'60:A3:E3:00:00:00'}};const root=L10N.with({WifiSuite:S,WifiCore:C,WifiProfessional:P,localStorage:{getItem:k=>store[k],setItem:(k,v)=>store[k]=v},Android:{startSuite:s=>cfg=JSON.parse(s),lookupMac(){},stopSuite(){}},Date,URL,Blob,console,confirm:()=>true,globalThis:null});root.globalThis=root;vm.runInNewContext(fs.readFileSync(__dirname+'/../app/src/main/assets/suite-ui.js','utf8'),root);const u=root.WifiSuiteUI.create({data:()=>currentData,demo:()=>demo,toast:s=>toast=s,render(){},otherBusy:()=>false});const click=a=>u.click({target:{closest:s=>s==='[data-suite-action]'?{dataset:{suiteAction:a}}:null}});const input=(k,value)=>u.input({target:{dataset:{suiteInput:k},value}});return {u,click,input,cfg:()=>cfg,toast:()=>toast,store,setData:d=>{currentData=d;}};}
+function ipResult(row,target=''){
+ const x=ui(false);
+ x.u.detail('publicip');
+ x.input('target',target);
+ x.click('run');
+ A.deepEqual(x.cfg(),{kind:'ipquery',target,lang:'zh-CN'});
+ const id='ip-test';
+ x.u.onEvent({id,type:'start',kind:'ipquery',target});
+ x.u.onEvent({id,type:'row',stage:'ipquery',...row});
+ x.u.onEvent({id,type:'done',completed:true,reason:'ok'});
+ return x;
+}
+t('IP lookup keeps legacy fields, identical region and city, and zero coordinates',()=>{
+ const x=ipResult({ip:'203.0.113.9',country:'Example',region:'Metro',city:'Metro',connection:{isp:'<Lab>',asn:123},latitude:0,longitude:0,provider:'ipwho.is'},'203.0.113.9');
+ const html=x.u.detail('publicip');
+ A(html.includes('Example · Metro')&&!html.includes('Metro · Metro'));
+ A(html.includes('&lt;Lab&gt;')&&!html.includes('<Lab>'));
+ A(html.includes('0 / 0')&&html.includes('123'));
+ x.click('save');
+ const record=JSON.parse(x.store['suite-v1']).records[0];
+ x.u.detail('ping');
+ x.u.detail('publicip');
+ x.click('load-'+record.id);
+ A(x.u.detail('publicip').includes('Example · Metro'));
+});
+t('IP-only response preserves exit when location service is unavailable',()=>{
+ const html=ipResult({ip:'2001:db8::1',source:'ipify'}).u.detail('publicip');
+ A(html.includes('2001:db8::1')&&html.includes('归属地暂不可用'));
+ A(!html.includes('undefined')&&!html.includes('null'));
+});
+t('router location and ISP are readable without coordinates',()=>{
+ const html=ipResult({ip:'203.0.113.2',source:'ipify',provider:'ipwho.is',location:'Example City',isp:'Lab ISP'}).u.detail('publicip');
+ A(html.includes('Example City')&&html.includes('Lab ISP')&&html.includes('ipify + ipwho.is'));
+});
+t('private IPv4 classification stays local',()=>{
+ const x=ui(false);
+ x.u.detail('publicip');
+ x.input('target','192.168.1.5');
+ x.click('run');
+ A.equal(x.cfg(),undefined);
+ A(x.u.detail('publicip').includes('192.168.1.5'));
+});
 t('UI 11 complete parameter forms',()=>{const x=ui();for(const id of ['storage','focal','bandwidth','poe','bridge','mac','publicip','ping','ports','speedtest','health'])A(x.u.detail(id).includes(id==='health'?'安全检测':id==='ping'?'测试参数':'参数与结果'));});
 t('UI native Ping configuration',()=>{const x=ui(false);x.u.detail('ping');x.input('size','1464');x.input('target','router.example.com');x.click('run');A.equal(x.cfg().size,1464);A.equal(x.cfg().target,'router.example.com');A(x.u.busy());});
 t('UI native invalid Ping prevented',()=>{const x=ui(false);x.u.detail('ping');x.input('size','9999');x.click('run');A.equal(x.cfg(),undefined);});

@@ -32,6 +32,8 @@
 
 Screenshots use sample data. The network names, addresses and readings are made up.
 
+**[Source update 1.2.1](CHANGELOG.md)** · Public IP on Android, Windows and OpenWrt now shows the exit address, estimated location and ISP. When you start a lookup, the app gets the address from ipify and sends it to ipwho.is. Other sites may see a different exit under split routing. The download below points to the published signed build.
+
 <a id="download"></a>
 
 ## Download

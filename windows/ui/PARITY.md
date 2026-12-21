@@ -8,7 +8,7 @@ The desktop UI reuses the Android dashboards, calculators, local tool history, s
 | Wi-Fi scans | Manual requests coalesce while a scan is running. Driver notification status and freshness are reported independently. |
 | Network health | Gateway Ping and optional DNS and HTTPS probes. LAN throughput runs in Speed Test or acceptance. |
 | Speed Test | Manual HTTPS download with a user-defined read limit, or a single TCP iPerf3 stream to a private LAN address via the verified MSYS2 client. |
-| Public IP | An explicit action sends an HTTPS request to ipify. |
+| Public IP | On request, ipify provides the IP and ipwho.is estimates the location for that exact address. |
 | Device finder and camera clues | Reachable unicast entries from the Windows neighbor cache. The explicit active browse reads supported mDNS and SSDP service advertisements on one physical interface. Vendor registration and advertisements are clues that require confirmation. |
 | TCP connection check | One explicitly entered host and up to eight distinct, explicitly entered ports. |
 | SSH and Telnet | The Windows optional client handles the entered host in a separate interactive console. In-window terminal rendering remains unavailable. |

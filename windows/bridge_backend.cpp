@@ -255,7 +255,7 @@ DWORD web_stage(const Request& request, const char* stage, std::size_t limit, co
         return ERROR_SUCCESS;
     }
     const bool address = request.op == Op::public_ip;
-    const auto result = https_get(wide(request.url), limit, address, stop);
+    const auto result = https_get(wide(request.url), limit, address ? HttpsBody::address : HttpsBody::transfer, stop);
     const bool download = limit && !address;
     const bool partial = download && result.bytes && result.error;
     put(data.get(), "status", partial ? "partial" : result.error ? "error" : "ok");
@@ -263,8 +263,22 @@ DWORD web_stage(const Request& request, const char* stage, std::size_t limit, co
     num(data.get(), "code", result.status);
     if (result.error) num(data.get(), "nativeCode", result.error);
     if (result.error == ERROR_WINHTTP_REDIRECT_FAILED) yes(data.get(), "redirectRefused", true);
-    if (address && !result.error) put(data.get(), "ip", result.address);
-    else if (!result.error || partial) {
+    if (address && !result.error) {
+        put(data.get(), "ip", result.body);
+        // Split tunnelling may select a different exit for the second service.
+        const auto url = L"https://ipwho.is/" + wide(result.body) + L"?lang=" + wide(request.option) +
+            L"&fields=success,ip,country,region,city,connection.isp";
+        const auto geo = https_get(url, 4097, HttpsBody::location, stop);
+        if (!geo.error) {
+            if (const auto match = https_policy::location(result.body, geo.body)) {
+                put(data.get(), "provider", "ipwho.is");
+                put(data.get(), "country", match->country);
+                put(data.get(), "region", match->region);
+                put(data.get(), "city", match->city);
+                put(data.get(), "isp", match->isp);
+            }
+        }
+    } else if (!result.error || partial) {
         num(data.get(), "ms", result.seconds * 1000);
         num(data.get(), "bytes", result.bytes);
         if (download) {
@@ -607,7 +621,7 @@ void Backend::start(const Request& request, const std::wstring& executable, cons
     try {
         auto job = std::make_shared<Job>(request, ++sequence_);
         auto payload = object();
-        put(payload.get(), "target", request.text);
+        put(payload.get(), "target", request.op == Op::public_ip ? "" : request.text);
         num(payload.get(), "total", request.op == Op::tcp ? request.ports.size() : request.count);
         if (request.op == Op::roam) {
             num(payload.get(), "interval", request.interval);

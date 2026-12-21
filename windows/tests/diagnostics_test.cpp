@@ -9,6 +9,17 @@
 int wmain(int argc, wchar_t** argv) {
     using namespace wifi;
     if (argc != 2) return 2;
+    const auto geo = https_policy::location("203.0.113.11",
+        R"({"success":true,"ip":"203.0.113.11","country":"Test","city":"Example","connection":{"isp":"Lab"}})");
+    assert(geo && geo->city == "Example" && geo->isp == "Lab" && geo->region.empty());
+    assert(https_policy::location("2001:db8::2", R"({"success":true,"ip":"2001:db8:0:0:0:0:0:2","city":"Test"})"));
+    for (const auto* invalid : {"", "{}", "broken", R"({"success":true,"ip":"203.0.113.11"})",
+                               R"({"success":false,"ip":"203.0.113.11","city":"Test"})",
+                               R"({"success":true,"ip":"203.0.113.12","city":"Other"})",
+                               R"({"success":true,"ip":"203.0.113.11","city":"Test"} extra)"}) {
+        assert(!https_policy::location("203.0.113.11", invalid));
+    }
+    if (std::wstring(argv[1]) == L"--ip-only") return 0;
     std::atomic_bool stop{false};
     const std::wstring target = L"https://example.test:443/source";
     assert(https_policy::redirect_resource(target, L"/next?size=10") == L"/next?size=10");

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.1
+
+- Android, Windows and OpenWrt now show the estimated location and ISP for the exit address reported by ipify. The IP remains visible if ipwho.is is unavailable or reports a different address.
+- On Android the lookup follows the system network, including VPN routing when applicable. You can still enter a public IPv4 address or classify a private address offline. Wi-Fi diagnostics keep their original network binding.
+- Windows 1.2.1.0 and LuCI 1.2.1-1 share the result view with Android. Split routing can give other websites different exit addresses.
+
 ## 1.2.0
 
 - A new interface: overview, channels, networks and the toolbox use one data-dashboard layout with a floating tab bar, and every tool page follows the same pattern. The launcher icon is new.

@@ -91,16 +91,19 @@ struct ServiceBrowse {
 ServiceBrowse browse_local_services(const std::atomic_bool& stop);
 bool is_ssdp_root_advertisement(std::string_view message);
 
+enum class HttpsBody { transfer, address, location };
 struct HttpsResult {
     DWORD error{}, status{};
     std::size_t bytes{};
     double seconds{};
     std::optional<double> mbps;
-    std::string address;
+    std::string body;
 };
-// A zero body limit reads headers only. Address lookup accepts one numeric response.
-HttpsResult https_get(const std::wstring& url, std::size_t limit, bool address, const std::atomic_bool& stop);
+// Only the two fixed lookup endpoints collect a response body. Neither follows redirects.
+HttpsResult https_get(const std::wstring& url, std::size_t limit, HttpsBody mode, const std::atomic_bool& stop);
 namespace https_policy {
+struct Location { std::string country, region, city, isp; };
+std::optional<Location> location(const std::string& ip, const std::string& json);
 std::optional<std::wstring> redirect_resource(const std::wstring& current, const std::wstring& location);
 std::optional<double> body_rate(std::size_t bytes, double seconds);
 }

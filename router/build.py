@@ -11,7 +11,7 @@ here = Path(__file__).resolve().parent
 project = here.parent
 output = project / "build" / "router"
 package = "luci-app-wificlear"
-version = "1.2.0.6-3"
+version = "1.2.1-1"
 deps = ["luci-base", "lua", "libubus-lua", "luci-lib-jsonc", "luci-lib-nixio", "luci-lib-ip"]
 status = """
   <section id="router-status" aria-label="路由器">
@@ -24,20 +24,8 @@ status = """
   <div class="pill-row router-radios" id="router-radio-tabs" role="group" aria-label="无线接口"></div>
 """
 wording = """
- Object.assign(O.en, {
-   'win.public.action':'Look up public IP and location',
-   'win.public.note':'The router asks ipify for its exit IP and sends that IP to ipwho.is for an approximate location. With split routing, other sites may see a different address.',
-   'router.location':'Approximate IP location','router.noLocation':'Location unavailable'
- });
- Object.assign(O['zh-TW'], {
-   'win.public.action':'查詢公開 IP 與所在地區',
-   'win.public.note':'路由器向 ipify 查詢出口 IP，再將該 IP 傳給 ipwho.is 估算所在地區。使用代理分流時，各網站看到的出口可能不同。',
-   'router.location':'IP 所在地區（估算）','router.noLocation':'暫時無法取得地區'
- });
  Object.assign(O['zh-CN'], {
-   'win.public.action':'查询公网 IP 和归属地',
-   'win.public.note':'路由器向 ipify 查询出口 IP，再将该 IP 发给 ipwho.is 估算归属地。开启代理分流时，不同网站看到的出口可能不同。',
-   'router.location':'IP 归属地（估算）','router.noLocation':'归属地暂不可用',
+   'suite.ipwhoNote':'路由器向 ipify 查询出口 IP，再将该 IP 发给 ipwho.is 估算归属地。开启代理分流时，不同网站看到的出口可能不同。',
    'badge.live':'路由器实时数据','sidebar.localOnly':'记录保存在此浏览器',
    'sidebar.localNote':'仅在手动测试时访问外网','overview.connectedUnverified':'已关联',
    'page.overviewSubtitle':'查看接入点、终端信号与协商速率。',
@@ -113,12 +101,13 @@ def stage(root):
         ("connect-src 'none'", "connect-src 'self'; frame-src 'none'; form-action 'none'"),
         ("windows/bridge-webview2.js?v=1", f"router.js?v={version}"),
         ("</head>", f'<link rel="stylesheet" href="router.css?v={version}"></head>'),
+        ("style.css?v=1.2.1", f"style.css?v={version}"),
         ("app.js?v=1.2.0", "app.js?v=router2"),
         ("windows/desktop.js?v=1", "windows/desktop.js?v=router2"),
         ("windows/i18n-windows.js?v=1", f"windows/i18n-windows.js?v={version}"),
-        ("suite-ui.js?v=1.6.0", f"suite-ui.js?v={version}"),
+        ("suite-ui.js?v=1.6.1", f"suite-ui.js?v={version}"),
         ('<div id="status-banner"', status + '<div id="status-banner"'),
-        ("v1.2.0</span>", "OpenWrt · 1.2.0.6</span>"),
+        ("v1.2.1</span>", f"OpenWrt · {version}</span>"),
     ])
     edit(ui / "windows/i18n-windows.js", [(" var catalogs=", wording + " var catalogs=")])
     edit(ui / "video-tools.js", [("r.interfaceIndex??'—'", "r.service || '—'"),
@@ -141,20 +130,6 @@ def stage(root):
         ("else if(!data.wifiEnabled)", "else if(data.wired)html='';else if(!data.wifiEnabled)"),
     ])
     edit(ui / "suite-ui.js", [
-        ('<section class="pro-detail"><div class="section-heading">',
-         """<section class="pro-detail${id==='publicip'?' router-ip':''}"><div class="section-heading">"""),
-        ("[T('common.source'),'ipify'],[T('common.notes'),r?.nativeCode?T('win.speed.error',{code:r.nativeCode}):'']",
-         "...publicDetails(r)"),
-        ("figs:[[T('win.public.provider'),T('common.source')]]",
-         "figs:publicDetails(r).map(([label,value])=>[e(value),e(label)])"),
-        ("function toolConsole(){", """function publicDetails(row) {
-  if (!row?.ip) return [];
-  const fields = [[T('router.location'), row.location || T('router.noLocation')]];
-  if (row.isp) fields.push([T('suite.provider'), row.isp]);
-  fields.push([T('common.source'), row.provider ? 'ipify + ipwho.is' : 'ipify']);
-  return fields;
-}
-function toolConsole(){"""),
         ("busy()||!current.connected", "busy()||(!current.connected&&!current.gateway)"),
         ("case 'speedtest':if(v.speedMode==='https')", "case 'speedtest':if(env.data().curl===false&&env.data().iperf)v.speedMode='iperf';if(v.speedMode==='https')"),
         ("const speedMode=()=>select(", "const speedMode=()=>env.data().iperf===false||env.data().curl===false?'':select("),

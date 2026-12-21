@@ -63,7 +63,7 @@ async function smoke(browser,base){
  const lastMessage=()=>page.evaluate(()=>testHost.records.at(-1));
  const suiteRun=()=>page.locator('[data-suite-action="run"]').click();
  const suiteDone=async(kind,rows=[])=>page.evaluate(({kind,rows})=>{
-  testHost.emit('onSuiteEvent',{type:'start',id:'fixture-'+kind,kind,target:'example.test'});
+  testHost.emit('onSuiteEvent',{type:'start',id:'fixture-'+kind,kind,target:kind==='ipquery'?'':'example.test'});
   for(const row of rows)testHost.emit('onSuiteEvent',{type:'row',id:'fixture-'+kind,kind,...row});
   testHost.emit('onSuiteEvent',{type:'done',id:'fixture-'+kind,kind,reason:'Completed',completed:true});
  },{kind,rows});
@@ -122,9 +122,16 @@ async function smoke(browser,base){
  await openTool('publicip');
  assert.deepEqual(await lastMessage(),beforeIp);
  await suiteRun();
- assert.deepEqual(JSON.parse((await lastMessage()).a[0]),{kind:'ipquery',target:''});
+ assert.deepEqual(JSON.parse((await lastMessage()).a[0]),{kind:'ipquery',target:'',lang:'en'});
+ await suiteDone('ipquery',[{stage:'ipquery',status:'ok',ip:'2001:db8::1',source:'ipify',provider:'ipwho.is',
+  country:'Example',city:'Metro',isp:'Lab ISP'}]);
+ await page.getByText('Example · Metro',{exact:true}).last().waitFor();
+ await page.getByText('Lab ISP',{exact:true}).last().waitFor();
+ await suiteRun();
  await suiteDone('ipquery',[{stage:'ipquery',status:'ok',ip:'203.0.113.2'}]);
  await page.getByText('203.0.113.2',{exact:true}).last().waitFor();
+ await page.getByText('Location unavailable',{exact:true}).last().waitFor();
+ assert.equal(await page.getByText('Lab ISP',{exact:true}).count(),0);
  await back();
  await openTool('health');
  await page.locator('.health-section').last().locator('summary').click();

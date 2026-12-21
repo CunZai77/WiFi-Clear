@@ -15,7 +15,7 @@ Inventory from Android's Overview, Channels, Networks, Roaming and Toolbox pages
 | Tracert | Absent | Bounded IPv4 ICMP TTL path with per-hop results. |
 | Connectivity suite and Network Health | DNS address lookup only | Gateway Ping and optional DNS and HTTPS stages use Windows routing. IP configuration and route lookup are independently available. |
 | DNS records and resolver diagnostics | Host lookup only | Windows resolver plus typed A, AAAA, CNAME, MX, TXT, NS, SOA, SRV and PTR queries. |
-| IPv4 subnet and IP type, local and public IP | IPv4 prefix | Offline subnet calculations accept dotted masks. Adapter details and address classification are local. The desktop's explicit public IP action contacts ipify. |
+| IPv4 subnet and IP type, local and public IP | IPv4 prefix | Offline subnet calculations accept dotted masks. Adapter details and address classification are local. The desktop's explicit public IP action contacts ipify and sends the resulting IP to ipwho.is for a location estimate. |
 | Speed test and paired LAN benchmarks | Absent | The user selects an HTTPS download or starts a single iPerf3 stream to an explicit private IPv4 target. The desktop validates the installed MSYS2 client. Live Windows throughput is pending verification. |
 | TCP port checks | Absent | One expressly entered host and up to eight distinct, explicit ports. |
 | Discovery, aliases and camera clues | Absent | Read the Windows neighbor cache for address, interface, state and OUI. Vendor registration can be a camera clue. |
