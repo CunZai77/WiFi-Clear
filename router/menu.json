@@ -1,0 +1,8 @@
+{
+  "admin/services/wificlear": {
+    "title": "WiFi 明白",
+    "order": 45,
+    "action": { "type": "view", "path": "wificlear" },
+    "depends": { "acl": ["luci-base-network-status"] }
+  }
+}

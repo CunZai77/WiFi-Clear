@@ -1,0 +1,20 @@
+#!/usr/bin/lua
+local json=require "luci.jsonc"
+local api=require "wifi_clear"
+local function reply(code,body)
+    io.write("Status: ",code,"\r\nContent-Type: application/json; charset=utf-8\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\n\r\n")
+    io.write(json.stringify(body))
+end
+
+local length=tonumber(os.getenv("CONTENT_LENGTH"))
+if os.getenv("REQUEST_METHOD")~="POST" or os.getenv("CONTENT_TYPE")~="application/json" or
+    not length or length<2 or length>4096 then
+    return reply("400 Bad Request",{error="无效请求"})
+end
+local q=json.parse(io.read(length) or "")
+if type(q)~="table" or not api.authorized(q.sid,q.token) then
+    return reply("403 Forbidden",{error="请重新登录 LuCI 管理员账号"})
+end
+local ok,result=pcall(api.dispatch,q)
+if not ok then return reply("400 Bad Request",{error="参数无效或此设备未提供该功能"}) end
+reply("200 OK",result)

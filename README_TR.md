@@ -18,6 +18,18 @@
 | :---: | :---: | :---: |
 | [![Bağlantı özeti](docs/screenshots/connection-overview.png)](docs/screenshots/connection-overview.png) | [![Kanal önerileri](docs/screenshots/channel-recommendations.png)](docs/screenshots/channel-recommendations.png) | [![Sürekli ping](docs/screenshots/continuous-ping.png)](docs/screenshots/continuous-ping.png) |
 
+### [Windows](windows/README.md)
+
+| Bağlantı özeti | Yakındaki ağların ayrıntıları |
+| :---: | :---: |
+| [![Windows · Bağlantı özeti](docs/screenshots/windows-overview.png)](docs/screenshots/windows-overview.png) | [![Windows · Yakındaki ağların ayrıntıları](docs/screenshots/windows-network-details.png)](docs/screenshots/windows-network-details.png) |
+
+### [OpenWrt · LuCI](router/README.md)
+
+| Kablosuz arayüzler ve bağlı cihazlar | Genel IP ve tahmini konum |
+| :---: | :---: |
+| [![OpenWrt · LuCI · Kablosuz arayüzler ve bağlı cihazlar](docs/screenshots/router-overview.png)](docs/screenshots/router-overview.png) | [![OpenWrt · LuCI · Genel IP ve tahmini konum](docs/screenshots/router-public-ip.png)](docs/screenshots/router-public-ip.png) |
+
 Ekran görüntüleri örnek verilerle hazırlanmıştır. Ağ adları, adresler ve ölçümler gerçek değildir.
 
 <a id="download"></a>

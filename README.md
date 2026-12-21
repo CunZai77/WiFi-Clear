@@ -18,6 +18,18 @@
 | :---: | :---: | :---: |
 | [![Connection overview](docs/screenshots/connection-overview.png)](docs/screenshots/connection-overview.png) | [![Channel recommendations](docs/screenshots/channel-recommendations.png)](docs/screenshots/channel-recommendations.png) | [![Continuous ping](docs/screenshots/continuous-ping.png)](docs/screenshots/continuous-ping.png) |
 
+### [Windows](windows/README.md)
+
+| Connection overview | Nearby network details |
+| :---: | :---: |
+| [![Windows · Connection overview](docs/screenshots/windows-overview.png)](docs/screenshots/windows-overview.png) | [![Windows · Nearby network details](docs/screenshots/windows-network-details.png)](docs/screenshots/windows-network-details.png) |
+
+### [OpenWrt · LuCI](router/README.md)
+
+| Wireless interfaces and clients | Public IP and approximate location |
+| :---: | :---: |
+| [![OpenWrt · LuCI · Wireless interfaces and clients](docs/screenshots/router-overview.png)](docs/screenshots/router-overview.png) | [![OpenWrt · LuCI · Public IP and approximate location](docs/screenshots/router-public-ip.png)](docs/screenshots/router-public-ip.png) |
+
 Screenshots use sample data. The network names, addresses and readings are made up.
 
 <a id="download"></a>

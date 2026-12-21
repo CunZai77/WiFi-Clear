@@ -18,6 +18,18 @@
 | :---: | :---: | :---: |
 | [![连接概览](docs/screenshots/connection-overview.png)](docs/screenshots/connection-overview.png) | [![信道推荐](docs/screenshots/channel-recommendations.png)](docs/screenshots/channel-recommendations.png) | [![持续 Ping](docs/screenshots/continuous-ping.png)](docs/screenshots/continuous-ping.png) |
 
+### [Windows](windows/README.md)
+
+| 连接概览 | 附近网络详情 |
+| :---: | :---: |
+| [![Windows · 连接概览](docs/screenshots/windows-overview.png)](docs/screenshots/windows-overview.png) | [![Windows · 附近网络详情](docs/screenshots/windows-network-details.png)](docs/screenshots/windows-network-details.png) |
+
+### [OpenWrt · LuCI](router/README.md)
+
+| 无线接口与关联终端 | 公网 IP 与归属地 |
+| :---: | :---: |
+| [![OpenWrt · LuCI · 无线接口与关联终端](docs/screenshots/router-overview.png)](docs/screenshots/router-overview.png) | [![OpenWrt · LuCI · 公网 IP 与归属地](docs/screenshots/router-public-ip.png)](docs/screenshots/router-public-ip.png) |
+
 截图使用示例数据，网络名称、地址和读数均为虚构。
 
 <a id="download"></a>

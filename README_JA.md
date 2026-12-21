@@ -18,6 +18,18 @@
 | :---: | :---: | :---: |
 | [![接続の概要](docs/screenshots/connection-overview.png)](docs/screenshots/connection-overview.png) | [![推奨チャンネル](docs/screenshots/channel-recommendations.png)](docs/screenshots/channel-recommendations.png) | [![連続 Ping](docs/screenshots/continuous-ping.png)](docs/screenshots/continuous-ping.png) |
 
+### [Windows](windows/README.md)
+
+| 接続の概要 | 周辺ネットワークの詳細 |
+| :---: | :---: |
+| [![Windows · 接続の概要](docs/screenshots/windows-overview.png)](docs/screenshots/windows-overview.png) | [![Windows · 周辺ネットワークの詳細](docs/screenshots/windows-network-details.png)](docs/screenshots/windows-network-details.png) |
+
+### [OpenWrt · LuCI](router/README.md)
+
+| 無線インターフェースと接続端末 | グローバル IP と推定地域 |
+| :---: | :---: |
+| [![OpenWrt · LuCI · 無線インターフェースと接続端末](docs/screenshots/router-overview.png)](docs/screenshots/router-overview.png) | [![OpenWrt · LuCI · グローバル IP と推定地域](docs/screenshots/router-public-ip.png)](docs/screenshots/router-public-ip.png) |
+
 画面はサンプルデータで作成しています。ネットワーク名、アドレス、測定値は架空のものです。
 
 <a id="download"></a>

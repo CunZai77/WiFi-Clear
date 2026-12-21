@@ -18,6 +18,18 @@
 | :---: | :---: | :---: |
 | [![連線概覽](docs/screenshots/connection-overview.png)](docs/screenshots/connection-overview.png) | [![頻道建議](docs/screenshots/channel-recommendations.png)](docs/screenshots/channel-recommendations.png) | [![持續 Ping](docs/screenshots/continuous-ping.png)](docs/screenshots/continuous-ping.png) |
 
+### [Windows](windows/README.md)
+
+| 連線概覽 | 附近網路詳細資料 |
+| :---: | :---: |
+| [![Windows · 連線概覽](docs/screenshots/windows-overview.png)](docs/screenshots/windows-overview.png) | [![Windows · 附近網路詳細資料](docs/screenshots/windows-network-details.png)](docs/screenshots/windows-network-details.png) |
+
+### [OpenWrt · LuCI](router/README.md)
+
+| 無線介面與已連線裝置 | 公開 IP 與所在地區 |
+| :---: | :---: |
+| [![OpenWrt · LuCI · 無線介面與已連線裝置](docs/screenshots/router-overview.png)](docs/screenshots/router-overview.png) | [![OpenWrt · LuCI · 公開 IP 與所在地區](docs/screenshots/router-public-ip.png)](docs/screenshots/router-public-ip.png) |
+
 截圖使用範例資料，網路名稱、位址與讀數皆為虛構。
 
 <a id="download"></a>

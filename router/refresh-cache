@@ -1,0 +1,6 @@
+#!/bin/sh
+[ -n "$IPKG_INSTROOT" ] && exit 0
+for cache in /tmp/luci-indexcache /tmp/luci-indexcache.*.json; do
+    if [ -f "$cache" ]; then rm "$cache" || exit 1; fi
+done
+exit 0

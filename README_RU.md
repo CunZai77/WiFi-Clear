@@ -18,6 +18,18 @@
 | :---: | :---: | :---: |
 | [![Сведения о подключении](docs/screenshots/connection-overview.png)](docs/screenshots/connection-overview.png) | [![Рекомендуемые каналы](docs/screenshots/channel-recommendations.png)](docs/screenshots/channel-recommendations.png) | [![Непрерывный ping](docs/screenshots/continuous-ping.png)](docs/screenshots/continuous-ping.png) |
 
+### [Windows](windows/README.md)
+
+| Обзор подключения | Сведения о соседних сетях |
+| :---: | :---: |
+| [![Windows · Обзор подключения](docs/screenshots/windows-overview.png)](docs/screenshots/windows-overview.png) | [![Windows · Сведения о соседних сетях](docs/screenshots/windows-network-details.png)](docs/screenshots/windows-network-details.png) |
+
+### [OpenWrt · LuCI](router/README.md)
+
+| Беспроводные интерфейсы и клиенты | Публичный IP и примерное местоположение |
+| :---: | :---: |
+| [![OpenWrt · LuCI · Беспроводные интерфейсы и клиенты](docs/screenshots/router-overview.png)](docs/screenshots/router-overview.png) | [![OpenWrt · LuCI · Публичный IP и примерное местоположение](docs/screenshots/router-public-ip.png)](docs/screenshots/router-public-ip.png) |
+
 Скриншоты сделаны на демонстрационных данных. Имена сетей, адреса и измерения вымышлены.
 
 <a id="download"></a>

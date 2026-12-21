@@ -1,0 +1,220 @@
+/* WiFi Clear for OpenWrt: the router layer over style.css and windows/desktop.css (same tokens, same components).
+   Load order: style.css, windows/desktop.css, router.css. Additive only: no shared file changes.
+   Sections: 1 browser tab, 2 inside a LuCI frame (html.router-embedded), 3 #router-status, 4 no wireless radio
+   (html.router-no-radio), 5 radio switcher, 6 associated clients, 7 capability missing, 8 long-running jobs.
+   No new decorative motion: nothing here animates. Every colour is an existing token, so dark mode follows style.css. */
+
+/* ---------- 1. Browser tab ----------
+   No app shell supplies insets: --sys-* stay unset and env(safe-area-inset-*) (viewport-fit=cover) does the work.
+   overflow-x:clip stops sideways scrolling without creating a scroll container (sticky and fixed keep working). */
+html{overflow-x:clip}
+.router-ip .pro-form:empty{display:none}
+.router-ip .console-figs.is-long b{white-space:normal;overflow-wrap:anywhere}
+.router-ip .pro-kv dd{overflow-wrap:anywhere}
+@media(max-width:640px){
+  .router-ip .console-figs{grid-template-columns:1fr;gap:12px}
+  .router-ip .console-figs b{font-size:15px}
+}
+body{min-height:100vh;min-height:100dvh}
+@media(min-width:851px){
+  /* A short browser window (phone in landscape, laptop with toolbars) must not cut the sidebar's foot off. */
+  .sidebar{height:100vh;height:100dvh;overflow-y:auto;scrollbar-width:thin}
+}
+/* 851–1099 px (a tablet, a narrow desktop window, a LuCI content area beside its menu): Overview and Toolbox fill the
+   width like every other page instead of stopping at 760 / 900 px and leaving the right side empty. */
+@media(min-width:851px){.overview,.pro-landing{max-width:none}}
+@media(hover:hover) and (pointer:fine){
+  .sidebar nav button:not(.active):hover,.settings-link:hover{color:var(--ink)}
+}
+/* Chinese, Japanese and Korean: no negative tracking on headings and words (a browser on Windows renders them in
+   Microsoft YaHei, where it makes characters touch). desktop.js does this per element with .win-cjk; this covers a
+   page that does not load it. Readings in digits (the dBm value, figures) keep their tracking. */
+html:is(:lang(zh),:lang(ja),:lang(ko)) :is(h1,h2,h3,h4,.console-value b.is-text,.tiers span),
+html:is(:lang(zh),:lang(ja),:lang(ko)) :is(h1,h2,h3,h4) *{letter-spacing:normal}
+
+/* ---------- 2. Inside a LuCI frame ----------
+   Set html.router-embedded when the page runs in an <iframe> inside LuCI (window.self!==window.top).
+   LuCI already shows the product name and its own menu, so: no brand, no second sidebar, no app name in the
+   breadcrumb. Wide: the four pages become a tab strip across the top of the frame, filling its width.
+   Narrow: the floating glass bar stays, inside the frame. The frame must be viewport-high and scroll itself
+   (see STYLE-NOTES.md); an iframe that grows to its content cannot keep a bar at the bottom of the screen. */
+html.router-embedded .crumb-root{display:none}
+@media(min-width:851px){
+  html.router-embedded .app-shell{flex-direction:column}
+  html.router-embedded .sidebar{
+    position:static;width:auto;height:auto;overflow:visible;flex-direction:row;gap:0;
+    padding:16px calc(34px + var(--safe-right)) 0 calc(34px + var(--safe-left));border:0;background:none;
+  }
+  html.router-embedded .brand,html.router-embedded .nav-label,html.router-embedded .sidebar-bottom{display:none}
+  html.router-embedded .sidebar nav{
+    flex:1;flex-direction:row;gap:4px;padding:4px;
+    background:var(--surface);border:1px solid var(--card-border);border-radius:var(--radius-sm);box-shadow:var(--shadow);
+  }
+  html.router-embedded .sidebar nav button{flex:1 1 0;justify-content:center;min-width:0;min-height:42px;padding:8px 10px;border-radius:11px}
+  html.router-embedded .sidebar nav button>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  /* The tab strip names the page, and the heading below repeats it: the top bar keeps only its buttons
+     (inside a tool it keeps the back button and the tool's name). */
+  html.router-embedded body:not(.in-tool) .topbar .breadcrumb{visibility:hidden}
+  /* Settings lived in the sidebar's foot; here it is the round button in the top bar. */
+  html.router-embedded .mobile-settings{display:inline-flex}
+  html.router-embedded dialog#sheet.win-docked{top:76px;height:calc(100% - 76px)}
+  html.router-embedded .sidebar{position:sticky;top:0;z-index:31}
+}
+@media(min-width:851px) and (max-width:1150px){html.router-embedded .sidebar{padding-left:calc(24px + var(--safe-left));padding-right:calc(24px + var(--safe-right))}}
+@media(min-width:1550px){html.router-embedded .sidebar{padding-left:48px;padding-right:48px}}
+
+/* ---------- 3. #router-status ----------
+   One banner the router layer owns (app.js rewrites #status-banner on every render, never this one).
+   Place it directly before #status-banner. Levels: default (neutral/info), .is-warn, .is-bad (error).
+   Text: <p class="rs-text"> with an optional <b> title (two lines) and a <span>. Optional <button class="rs-action">. */
+#router-status{
+  display:flex;align-items:center;flex-wrap:wrap;gap:10px 12px;margin:0 0 12px;padding:12px 12px 12px 14px;
+  border-radius:var(--radius);background:var(--surface);border:1px solid var(--card-border);box-shadow:var(--shadow);
+  font-size:13px;line-height:1.5;color:var(--ink);
+}
+#router-status:empty,#router-status[hidden]{display:none}
+#router-status>[data-icon]{color:var(--accent-text);align-self:flex-start;margin-top:1px}
+#router-status>[data-icon] svg{width:20px;height:20px}
+#router-status .rs-text{flex:1 1 180px;min-width:0;overflow-wrap:anywhere}
+#router-status .rs-text b{display:block;font-weight:650}
+#router-status .rs-text span{color:var(--ink-2)}
+#router-status .rs-text b+span{display:block}
+#router-status .rs-action{
+  flex:0 0 auto;margin-left:auto;min-height:44px;padding:0 14px;border-radius:var(--radius-btn);
+  background:var(--accent-btn);color:var(--accent-ink);font-size:13px;font-weight:650;
+}
+#router-status.is-warn{background:var(--warn-soft);border-color:transparent;box-shadow:none}
+#router-status.is-warn>[data-icon]{color:var(--warn-text)}
+#router-status.is-bad{background:var(--bad-soft);border-color:transparent;box-shadow:none}
+#router-status.is-bad>[data-icon]{color:var(--bad-text)}
+#router-status.is-warn .rs-text span,#router-status.is-bad .rs-text span{color:var(--ink)}
+#router-status.is-warn .rs-action,#router-status.is-bad .rs-action{background:var(--surface);color:var(--ink);border:1px solid var(--line-strong)}
+/* Narrow: the button takes its own full-width line under the text instead of squeezing it. */
+@media(max-width:480px){
+  #router-status .rs-action{flex:1 1 100%;margin-left:0}
+}
+
+/* ---------- 4. No wireless radio (wired-only routers, x86 boxes) ----------
+   Set html.router-no-radio. Pages and tabs that only exist for Wi-Fi leave, the scan control leaves, and the
+   integrator puts intentional cards in their place: .router-wired (the hero), .router-empty (a Wi-Fi page reached
+   by link). With two tabs left the floating bar shrinks and stays centred. */
+html.router-no-radio .sidebar nav button:is([data-page="channels"],[data-page="networks"],[data-page="roaming"]),
+html.router-no-radio #scan-button,
+html.router-no-radio .king-item:is([data-action="scan"],[data-page="roaming"]),
+html.router-no-radio .overview>:is(.hero:not(.router-wired),.suggest-row,.nearby-card),
+html.router-no-radio :is(.networks-page,.channels-page)>:not(.router-empty){display:none!important}
+@media(max-width:850px){
+  html.router-no-radio .sidebar{left:0;right:0;width:min(240px,calc(100% - 44px));margin:0 auto}
+  html.router-no-radio .sidebar nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* Three quick actions left: spread them like the five (desktop.css makes the row a flex row). */
+html.router-no-radio .king-grid{display:flex;justify-content:space-around}
+html.router-no-radio .king-grid>.king-item{flex:1 1 0}
+/* The wired hero: a .dark-console.hero.is-idle with .router-wired. Its value is a word (b.is-text), not a reading. */
+.router-wired .console-figs{border-top:1px solid rgba(255,255,255,.1);padding-top:12px}
+/* A Wi-Fi page without a radio: one card, the page's own empty state, not a broken chart. */
+.router-empty{padding:40px 20px}
+.router-empty [data-icon]{width:48px;height:48px;border-radius:14px;background:var(--surface-2);color:var(--ink-2)}
+.router-empty [data-icon] svg{width:24px;height:24px}
+.router-empty p{max-width:44ch}
+
+/* ---------- 5. Radio switcher ----------
+   .pill-row.router-radios of .range-pill buttons, one per radio (2.4 / 5 / 6 GHz, or two 5 GHz radios).
+   Each pill: <b> band, <small> radio name and state. They share the row equally; four or more wrap and still fill it. */
+.router-radios{flex-wrap:wrap}
+.router-radios>.range-pill{flex:1 1 96px;flex-direction:column;gap:1px;min-height:48px;padding:6px 8px;line-height:1.25}
+.router-radios>.range-pill b{font-size:13px;font-weight:650}
+.router-radios>.range-pill small{font-size:11px;color:var(--muted);font-weight:400;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.router-radios>.range-pill.active small{color:var(--accent-text)}
+.router-radios>.range-pill.is-off b{color:var(--muted)}
+/* Four radios on a phone: two rows of two rather than three and a lone one. */
+@media(max-width:600px){
+  .router-radios>.range-pill:first-child:nth-last-child(4),.router-radios>.range-pill:first-child:nth-last-child(4)~.range-pill{flex-basis:calc(50% - 3px)}
+}
+
+/* ---------- 6. Associated clients ----------
+   .card.is-list.router-clients holding .list-item.router-client rows (existing list anatomy):
+   lead = signal bars coloured with .green / .amber / .red; title = host name + band .tag.is-quiet;
+   .list-sub = MAC (and IP); .list-sub.router-rates = receive / transmit rates; trail = RSSI. */
+.router-client .list-lead{width:28px}
+.router-client .list-lead.green{color:var(--good-text)}.router-client .list-lead.amber{color:var(--warn-text)}.router-client .list-lead.red{color:var(--bad-text)}
+.router-client .list-title .is-unnamed{color:var(--muted);font-weight:500}
+/* Host names, MAC and address wrap instead of ending in "…": the MAC is what tells two unnamed devices apart. */
+.router-client .list-title>span:first-child,.router-client .list-sub{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.router-client .mac{font-family:var(--font-mono);font-size:12px;letter-spacing:0}
+.router-rates{display:flex;flex-wrap:wrap;gap:2px 12px;white-space:normal}
+.router-rates>span{white-space:nowrap}
+.router-client .list-trail{min-width:58px;justify-content:flex-end}
+@media(min-width:1100px){
+  .router-clients{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px}
+  .router-clients>.card-title,.router-clients>.empty,.router-clients>.list-empty{grid-column:1/-1}
+  .router-clients>.card-title+.list-item+.list-item{border-top:0}
+}
+
+/* ---------- 7. Capability missing ----------
+   .card.router-capability: a feature the router cannot offer (package not installed, driver cannot scan).
+   Badge, text (h3, p, optional <code class="router-cmd">), optional .router-capability-actions.
+   Wide: actions on the right. Narrow: actions under the text, filling the row. .is-inline: inside a tool's card. */
+.router-capability{display:flex;align-items:center;flex-wrap:wrap;gap:12px 14px}
+.router-capability>.sub-badge{align-self:flex-start}
+.router-capability-text{flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:4px}
+.router-capability-text h3{font-size:15px;line-height:1.35}
+.router-capability-text p{font-size:13px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
+.router-cmd{
+  display:block;align-self:flex-start;max-width:100%;margin-top:4px;padding:6px 10px;border-radius:9px;background:var(--soft-box);
+  font-family:var(--font-mono);font-size:12.5px;color:var(--ink);overflow-wrap:anywhere;user-select:all;-webkit-user-select:all;
+}
+.router-capability-actions{display:flex;gap:8px;flex:0 0 auto}
+.router-capability-actions>button{min-height:44px;padding:0 16px;font-size:14px}
+.router-capability.is-inline{background:var(--soft-box);border:0;box-shadow:none;border-radius:var(--radius-sm)}
+.router-capability.is-inline .router-cmd{background:var(--surface)}
+.router-capability.is-inline>.sub-badge.is-quiet{background:var(--surface)}
+@media(max-width:600px){
+  .router-capability-actions{flex:1 1 100%}
+  .router-capability-actions>button{flex:1 1 0}
+}
+/* A tool the router cannot run, in the toolbox list: dimmed, with a quiet tag in place of the chevron. */
+.list-item.router-unavailable .list-lead,.list-item.router-unavailable .list-title>span:first-child{opacity:.55}
+
+/* ---------- 8. Long-running jobs ----------
+   .card.is-list.router-jobs of .list-item.router-job rows: badge, title + state tag, sub line, optional progress
+   (.rank-track.router-job-progress, width set with element.style), optional .secondary stop/retry button.
+   States: .is-running (tag), .is-queued (tag.is-quiet), .is-done (no bar), .is-failed (tag.is-bad, sub in red).
+   No moving bar: an unknown duration shows the elapsed time in the sub line instead. */
+.router-job{align-items:flex-start}
+.router-job>.sub-badge{margin-top:2px}
+.router-job .list-main{gap:4px}
+.router-job .list-title{flex-wrap:wrap;row-gap:4px}
+.router-job .list-sub{white-space:normal}
+.router-job-progress{flex:none;width:100%;margin-top:4px}
+.router-job-progress>span{background:var(--accent)}
+.router-job.is-done .router-job-progress,.router-job.is-failed .router-job-progress{display:none}
+.router-job.is-failed .list-sub{color:var(--bad-text)}
+.router-job>button{flex:none;align-self:center;min-height:40px;padding:0 14px;font-size:14px}
+
+/* Live router controls */
+#router-status label{display:flex;flex-direction:column;gap:3px;min-width:0;color:var(--ink-2);font-size:12px}
+#router-status select{border:1px solid var(--line);font:inherit;font-size:14px;color:var(--ink);background:var(--surface-2);border-radius:12px;max-width:215px;padding:9px}
+#router-status details{min-width:0;max-width:100%}
+#router-status summary{cursor:pointer;color:var(--accent-text);font-weight:650}
+#router-facts{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.7 var(--font-mono);margin-top:8px}
+#router-status details[open]{order:5;flex-basis:100%}
+#router-status [hidden],[data-extra-action="browse-local-services"]{display:none!important}
+.router-no-radio .overview .router-wired{grid-column:1/-1}
+.router-no-radio [data-pro-tool]:is([data-pro-tool="aptest"],[data-pro-tool="wifiview"],[data-pro-tool="attenuation"],[data-pro-tool="interference"],[data-pro-tool="acceptance"],[data-pro-tool="coverage"]){display:none!important}
+.no-iperf option[value="iperf"]{display:none}
+.router-wired .console-value b.is-text{font-size:26px}
+.router-client[aria-pressed=true] .list-title>span:first-child{color:var(--accent-text);font-weight:700}
+.router-client .list-trail{white-space:nowrap}
+#router-radio-tabs:empty,body:not(.page-overview) #router-radio-tabs,body.page-overview #router-status .radio-picker{display:none}
+#router-radio-tabs:not(:empty){margin:0 0 14px}
+#router-radio-tabs button{overflow:hidden}
+.router-embedded body.page-overview .ov-actions [data-action=settings]{display:none}
+@media(max-width:850px){.router-embedded body.page-overview .ov-actions [data-action=settings]{display:inline-flex}}
+.no-curl [data-pro-tool="publicip"],.no-curl.no-iperf [data-pro-tool="speedtest"],.no-curl.no-iperf [data-open-tool="speedtest"]{display:none!important}
+@media(max-width:650px){
+  #router-status label{flex:1 1 42%}
+  #router-status select{max-width:100%}
+  #router-status .rs-text{flex-basis:100%}
+  body:not(.page-overview):not(.page-roaming) #router-status label,body:not(.page-overview):not(.page-roaming) #router-status .rs-text{display:none}
+}

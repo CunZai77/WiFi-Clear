@@ -18,6 +18,18 @@
 | :---: | :---: | :---: |
 | [![연결 개요](docs/screenshots/connection-overview.png)](docs/screenshots/connection-overview.png) | [![추천 채널](docs/screenshots/channel-recommendations.png)](docs/screenshots/channel-recommendations.png) | [![연속 Ping](docs/screenshots/continuous-ping.png)](docs/screenshots/continuous-ping.png) |
 
+### [Windows](windows/README.md)
+
+| 연결 개요 | 주변 네트워크 세부 정보 |
+| :---: | :---: |
+| [![Windows · 연결 개요](docs/screenshots/windows-overview.png)](docs/screenshots/windows-overview.png) | [![Windows · 주변 네트워크 세부 정보](docs/screenshots/windows-network-details.png)](docs/screenshots/windows-network-details.png) |
+
+### [OpenWrt · LuCI](router/README.md)
+
+| 무선 인터페이스와 연결된 기기 | 공인 IP 및 추정 위치 |
+| :---: | :---: |
+| [![OpenWrt · LuCI · 무선 인터페이스와 연결된 기기](docs/screenshots/router-overview.png)](docs/screenshots/router-overview.png) | [![OpenWrt · LuCI · 공인 IP 및 추정 위치](docs/screenshots/router-public-ip.png)](docs/screenshots/router-public-ip.png) |
+
 화면은 예시 데이터로 만들었으며 네트워크 이름, 주소, 측정값은 모두 가상입니다.
 
 <a id="download"></a>

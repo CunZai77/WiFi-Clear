@@ -18,6 +18,18 @@
 | :---: | :---: | :---: |
 | [![Verbindungsübersicht](docs/screenshots/connection-overview.png)](docs/screenshots/connection-overview.png) | [![Kanalempfehlungen](docs/screenshots/channel-recommendations.png)](docs/screenshots/channel-recommendations.png) | [![Dauer-Ping](docs/screenshots/continuous-ping.png)](docs/screenshots/continuous-ping.png) |
 
+### [Windows](windows/README.md)
+
+| Verbindungsübersicht | Details zu WLANs in der Nähe |
+| :---: | :---: |
+| [![Windows · Verbindungsübersicht](docs/screenshots/windows-overview.png)](docs/screenshots/windows-overview.png) | [![Windows · Details zu WLANs in der Nähe](docs/screenshots/windows-network-details.png)](docs/screenshots/windows-network-details.png) |
+
+### [OpenWrt · LuCI](router/README.md)
+
+| WLAN-Schnittstellen und verbundene Geräte | Öffentliche IP und geschätzter Standort |
+| :---: | :---: |
+| [![OpenWrt · LuCI · WLAN-Schnittstellen und verbundene Geräte](docs/screenshots/router-overview.png)](docs/screenshots/router-overview.png) | [![OpenWrt · LuCI · Öffentliche IP und geschätzter Standort](docs/screenshots/router-public-ip.png)](docs/screenshots/router-public-ip.png) |
+
 Die Ansichten zeigen Beispieldaten. Netzwerknamen, Adressen und Messwerte sind frei erfunden.
 
 <a id="download"></a>
