@@ -142,7 +142,7 @@ const pw=require("playwright"),fs=require("fs"),assert=require("node:assert/stri
     const card=f.locator('#content .router-empty');
     assert.equal(await card.count(),1,name);
     assert.ok(await card.isVisible(),name);
-    assert.match(await card.innerText(),/没有无线网卡/);
+    assert.match(await card.innerText(),/没有可用的无线接口/);
     assert.equal(await f.locator('#content > *').count(),1,name);
     assert.equal(await f.locator('#content button, #content svg:not([data-icon] svg), #content .chart-frame, #content .search-row').count(),0,name);
     assert.doesNotMatch(await f.locator('#content').innerText(),/dBm|GHz|\b0 个/);
@@ -194,6 +194,27 @@ const pw=require("playwright"),fs=require("fs"),assert=require("node:assert/stri
     wired=true;await refresh();
     await wiredPage(name);
  }
+ // The same card in English and Traditional Chinese, on screen. The wording never says the hardware is missing,
+ // because a router whose Wi-Fi is only switched off is in this state too.
+ await f.locator('nav [data-page="channels"]').click();
+ for(const [lang,title,body] of [['en','No active wireless interface',/Channels cannot be analysed\. Check the wireless settings in LuCI\./],
+    ['zh-TW','沒有可用的無線介面',/無法分析頻道，可在 LuCI 的無線設定中查看。/]]){
+    await f.evaluate(l=>WifiI18n.setChoice(l),lang);
+    await f.waitForFunction(t=>document.querySelector('#content .router-empty h3')?.textContent===t,title);
+    const text=await f.locator('#content .router-empty').innerText();
+    assert.match(text,body);
+    assert.equal(await f.locator('#content .router-empty').isVisible(),true);
+    for(const pg of ['overview','channels','networks']){
+       await f.locator('nav [data-page="'+pg+'"]').click();
+       await f.waitForTimeout(100);
+       assert.doesNotMatch(await f.locator('main').innerText(),/adapter|網卡|网卡/i,lang+' '+pg);
+    }
+    await f.locator('nav [data-page="channels"]').click();
+    await f.waitForTimeout(100);
+    await page.screenshot({path:shots+'no-radio-channels-desktop-'+lang+'.png'});
+ }
+ await f.evaluate(()=>WifiI18n.setChoice('zh-CN'));
+ await f.waitForFunction(()=>document.querySelector('#content .router-empty h3')?.textContent==='没有可用的无线接口');
  await page.setViewportSize({width:360,height:780});
  await f.locator('nav [data-page="networks"]').click();
  wired=false;await refresh();

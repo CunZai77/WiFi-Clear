@@ -1,7 +1,7 @@
 /* WiFi Clear for OpenWrt: the router layer over style.css and windows/desktop.css (same tokens, same components).
    Load order: style.css, windows/desktop.css, router.css. Additive only: no shared file changes.
-   Sections: 1 browser tab, 2 inside a LuCI frame (html.router-embedded), 3 #router-status, 4 no wireless radio
-   (html.router-no-radio), 5 radio switcher, 6 associated clients, 7 capability missing, 8 long-running jobs.
+   Sections: 1 browser tab, 2 inside a LuCI frame (html.router-embedded), 3 #router-status, 4 no active wireless
+   interface (html.router-no-radio), 5 radio switcher, 6 associated clients, 7 capability missing, 8 long-running jobs.
    No new decorative motion: nothing here animates. Every colour is an existing token, so dark mode follows style.css. */
 
 /* ---------- 1. Browser tab ----------
@@ -87,7 +87,7 @@ html.router-embedded .crumb-root{display:none}
   #router-status .rs-action{flex:1 1 100%;margin-left:0}
 }
 
-/* ---------- 4. No wireless radio (wired-only routers, x86 boxes) ----------
+/* ---------- 4. No active wireless interface (wired-only routers, x86 boxes, Wi-Fi switched off) ----------
    Set html.router-no-radio. Overview, Channels, Nearby Wi-Fi and Toolbox stay in the navigation, so the bar keeps its
    four tabs. Channels and Nearby Wi-Fi show one .router-empty card (router.js); Roaming, the scan controls and the
    Wi-Fi-only tools leave. The overview hero becomes .router-wired. */

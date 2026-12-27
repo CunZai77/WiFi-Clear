@@ -68,16 +68,17 @@ wording = """
    'settings.scanNote':'只在手动操作时请求无线扫描。驱动可能返回缓存数据，扫描可能短暂影响连接。',
    'settings.languageSystemHint':'跟随浏览器语言','win.https.redirect':'请填写跳转后的最终 HTTPS 地址。'
  });
- // No wireless interface: Channels and Nearby Wi-Fi stay in the navigation and show one empty card.
- Object.assign(O['zh-CN'], {'router.noRadio.title':'没有无线网卡',
-   'router.noRadio.channels':'这台路由器没有可用的无线接口，无法分析信道。',
-   'router.noRadio.networks':'这台路由器没有可用的无线接口，无法扫描附近的 Wi-Fi。'});
- Object.assign(O['zh-TW'], {'router.noRadio.title':'沒有無線網卡',
-   'router.noRadio.channels':'這台路由器沒有可用的無線介面，無法分析頻道。',
-   'router.noRadio.networks':'這台路由器沒有可用的無線介面，無法掃描附近的 Wi-Fi。'});
- Object.assign(O.en, {'router.noRadio.title':'No wireless adapter',
-   'router.noRadio.channels':'This router has no active wireless interface, so channels cannot be analysed.',
-   'router.noRadio.networks':'This router has no active wireless interface, so nearby Wi-Fi cannot be scanned.'});
+ // No active wireless interface (none fitted, or Wi-Fi switched off): Channels and Nearby Wi-Fi stay in the
+ // navigation and show one empty card. The wording never claims the hardware is missing.
+ Object.assign(O['zh-CN'], {'router.noRadio.title':'没有可用的无线接口',
+   'router.noRadio.channels':'无法分析信道，可在 LuCI 的无线设置中查看。',
+   'router.noRadio.networks':'无法扫描附近的 Wi-Fi，可在 LuCI 的无线设置中查看。'});
+ Object.assign(O['zh-TW'], {'router.noRadio.title':'沒有可用的無線介面',
+   'router.noRadio.channels':'無法分析頻道，可在 LuCI 的無線設定中查看。',
+   'router.noRadio.networks':'無法掃描附近的 Wi-Fi，可在 LuCI 的無線設定中查看。'});
+ Object.assign(O.en, {'router.noRadio.title':'No active wireless interface',
+   'router.noRadio.channels':'Channels cannot be analysed. Check the wireless settings in LuCI.',
+   'router.noRadio.networks':'Nearby Wi-Fi cannot be scanned. Check the wireless settings in LuCI.'});
 """
 
 def edit(path, replacements):
