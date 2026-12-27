@@ -38,6 +38,7 @@ const pw=require("playwright"),fs=require("fs"),assert=require("node:assert/stri
  const f=page.frames()[1];page.setDefaultTimeout(3000);
  await f.waitForTimeout(700);
  assert.match(await f.locator('body').innerText(), /Office Wi-Fi/);
+ assert.match(await f.locator('.sidebar .version').textContent(),/OpenWrt · 1\.2\.1-2/);
  assert.equal(await f.locator('.router-client').count(),2);
  await f.locator('.router-client').last().click();
  assert.match(await f.locator('.hero .console-value').innerText(),/52/);

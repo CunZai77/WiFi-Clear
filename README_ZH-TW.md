@@ -38,7 +38,7 @@
 
 [**下載 · WiFi-Clear-1.2.1.apk**](https://github.com/CunZai77/WiFi-Clear/releases/download/v1.2.1/WiFi-Clear-1.2.1.apk)
 
-[Windows x64](https://github.com/CunZai77/WiFi-Clear/releases/download/v1.2.1/WiFi-Clear-1.2.1.0-windows-webview-dev-x64.zip) · [OpenWrt · LuCI](https://github.com/CunZai77/WiFi-Clear/releases/download/v1.2.1/luci-app-wificlear_1.2.1-1_all.ipk)
+[Windows x64](https://github.com/CunZai77/WiFi-Clear/releases/download/v1.2.1/WiFi-Clear-1.2.1.0-windows-webview-dev-x64.zip) · [OpenWrt · LuCI](https://github.com/CunZai77/WiFi-Clear/releases/download/v1.2.1-2-openwrt/luci-app-wificlear_1.2.1-2_all.ipk)
 
 下載已簽署的 APK，支援 Android 8.0 以上版本。應用程式介面跟隨手機語言，支援簡體中文、繁體中文、English、日本語、한국어、Türkçe、Русский 與 Deutsch，其他語言顯示英文，也可在設定中切換。AR 勘測需要相容的手機及 Google Play Services for AR。
 

@@ -1,4 +1,4 @@
-# WiFi 明白 · LuCI 路由器版 1.2.1-1
+# WiFi 明白 · LuCI 路由器版 1.2.1-2
 
 在 MT6000 上，使用 root 登录 LuCI，进入 **服务 → WiFi 明白**。旧书签可以直接访问同一管理地址下的 `/cgi-bin/luci/admin/services/wificlear`。如果菜单没有更新，重新加载 LuCI。
 
@@ -36,8 +36,8 @@
 
 ```sh
 cd /tmp
-sha256sum -c luci-app-wificlear_1.2.1-1_all.ipk.sha256
-opkg install ./luci-app-wificlear_1.2.1-1_all.ipk
+sha256sum -c luci-app-wificlear_1.2.1-2_all.ipk.sha256
+opkg install ./luci-app-wificlear_1.2.1-2_all.ipk
 ```
 
 卸载可在软件包页面移除 luci-app-wificlear，或运行 `opkg remove luci-app-wificlear`。不会自动删除浏览器里的历史和工程。

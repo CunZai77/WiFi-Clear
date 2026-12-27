@@ -38,7 +38,7 @@ Ekran görüntüleri örnek verilerle hazırlanmıştır. Ağ adları, adresler 
 
 [**İndir · WiFi-Clear-1.2.1.apk**](https://github.com/CunZai77/WiFi-Clear/releases/download/v1.2.1/WiFi-Clear-1.2.1.apk)
 
-[Windows x64](https://github.com/CunZai77/WiFi-Clear/releases/download/v1.2.1/WiFi-Clear-1.2.1.0-windows-webview-dev-x64.zip) · [OpenWrt · LuCI](https://github.com/CunZai77/WiFi-Clear/releases/download/v1.2.1/luci-app-wificlear_1.2.1-1_all.ipk)
+[Windows x64](https://github.com/CunZai77/WiFi-Clear/releases/download/v1.2.1/WiFi-Clear-1.2.1.0-windows-webview-dev-x64.zip) · [OpenWrt · LuCI](https://github.com/CunZai77/WiFi-Clear/releases/download/v1.2.1-2-openwrt/luci-app-wificlear_1.2.1-2_all.ipk)
 
 İmzalı APK Android 8.0 ve sonraki sürümlerde çalışır. Uygulama arayüzü telefonun dilini izler: 简体中文, 繁體中文, English, 日本語, 한국어, Türkçe, Русский veya Deutsch; diğer dillerde İngilizce gösterilir ve dili Ayarlar'dan değiştirebilirsiniz. AR ölçümleri için uyumlu bir telefon ve Google Play Services for AR gerekir.
 

@@ -38,7 +38,7 @@
 
 [**ダウンロード · WiFi-Clear-1.2.1.apk**](https://github.com/CunZai77/WiFi-Clear/releases/download/v1.2.1/WiFi-Clear-1.2.1.apk)
 
-[Windows x64](https://github.com/CunZai77/WiFi-Clear/releases/download/v1.2.1/WiFi-Clear-1.2.1.0-windows-webview-dev-x64.zip) · [OpenWrt · LuCI](https://github.com/CunZai77/WiFi-Clear/releases/download/v1.2.1/luci-app-wificlear_1.2.1-1_all.ipk)
+[Windows x64](https://github.com/CunZai77/WiFi-Clear/releases/download/v1.2.1/WiFi-Clear-1.2.1.0-windows-webview-dev-x64.zip) · [OpenWrt · LuCI](https://github.com/CunZai77/WiFi-Clear/releases/download/v1.2.1-2-openwrt/luci-app-wificlear_1.2.1-2_all.ipk)
 
 Android 8.0 以降に署名済み APK をインストールできます。アプリの表示言語は端末の言語に合わせて、简体中文・繁體中文・English・日本語・한국어・Türkçe・Русский・Deutsch から選ばれます。それ以外の言語では英語で表示され、設定から変更することもできます。AR 調査には対応端末と Google Play Services for AR が必要です。
 

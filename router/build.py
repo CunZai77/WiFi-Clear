@@ -11,7 +11,7 @@ here = Path(__file__).resolve().parent
 project = here.parent
 output = project / "build" / "router"
 package = "luci-app-wificlear"
-version = "1.2.1-1"
+version = "1.2.1-2"
 deps = ["luci-base", "lua", "libubus-lua", "luci-lib-jsonc", "luci-lib-nixio", "luci-lib-ip"]
 status = """
   <section id="router-status" aria-label="路由器">

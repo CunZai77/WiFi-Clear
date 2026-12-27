@@ -6,6 +6,11 @@
 - On Android the lookup follows the system network, including VPN routing when applicable. You can still enter a public IPv4 address or classify a private address offline. Wi-Fi diagnostics keep their original network binding.
 - Windows 1.2.1.0 and LuCI 1.2.1-1 share the result view with Android. Split routing can give other websites different exit addresses.
 
+### OpenWrt 1.2.1-2
+
+- Without an active wireless interface, Channels and Nearby Wi-Fi stay in the navigation and show an empty state.
+- Nearby Wi-Fi no longer goes blank when a wireless interface appears or disappears while it is open.
+
 ## 1.2.0
 
 - A new interface: overview, channels, networks and the toolbox use one data-dashboard layout with a floating tab bar, and every tool page follows the same pattern. The launcher icon is new.
