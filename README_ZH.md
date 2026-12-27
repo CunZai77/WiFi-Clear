@@ -4,7 +4,7 @@
 
 <p align="center">在 Android 上对比 Wi-Fi 信道，追踪每次 Ping，并在平面图上标记信号强度。</p>
 
-<p align="center">Android 8.0+ · <a href="https://github.com/CunZai77/WiFi-Clear/releases/tag/v1.2.0">v1.2.0</a> · <a href="https://github.com/CunZai77">CunZai77</a></p>
+<p align="center">Android 8.0+ · <a href="https://github.com/CunZai77/WiFi-Clear/releases/tag/v1.2.1">v1.2.1</a> · <a href="https://github.com/CunZai77">CunZai77</a></p>
 
 <p align="center"><a href="#download">下载</a> · <a href="#start">快速开始</a> · <a href="#features">主要功能</a> · <a href="#faq">常见问题</a> · <a href="#credits">参考与致谢</a> · <a href="CHANGELOG.md">更新记录</a></p>
 
@@ -32,13 +32,15 @@
 
 截图使用示例数据，网络名称、地址和读数均为虚构。
 
-**[1.2.1 源码更新](CHANGELOG.md)** · Android、Windows 和 OpenWrt 的「公网 IP 查询」会显示出口 IP、估算归属地和网络提供方。手动查询时，应用向 ipify 获取出口地址，再将该地址发给 ipwho.is。若代理按网站分流，其他网站看到的出口可能不同。下方下载链接仍指向已发布的签名版。
+**[1.2.1 更新](CHANGELOG.md)** · Android、Windows 和 OpenWrt 的「公网 IP 查询」会显示出口 IP、估算归属地和网络提供方。手动查询时，应用向 ipify 获取出口地址，再将该地址发给 ipwho.is。若代理按网站分流，其他网站看到的出口可能不同。
 
 <a id="download"></a>
 
 ## 下载
 
-[**下载 · WiFi-Clear-1.2.0.apk**](https://github.com/CunZai77/WiFi-Clear/releases/download/v1.2.0/WiFi-Clear-1.2.0.apk)
+[**下载 · WiFi-Clear-1.2.1.apk**](https://github.com/CunZai77/WiFi-Clear/releases/download/v1.2.1/WiFi-Clear-1.2.1.apk)
+
+[Windows x64](https://github.com/CunZai77/WiFi-Clear/releases/download/v1.2.1/WiFi-Clear-1.2.1.0-windows-webview-dev-x64.zip) · [OpenWrt · LuCI](https://github.com/CunZai77/WiFi-Clear/releases/download/v1.2.1/luci-app-wificlear_1.2.1-1_all.ipk)
 
 下载签名 APK，支持 Android 8.0 及以上，应用界面跟随手机语言，支持简体中文、繁體中文、English、日本語、한국어、Türkçe、Русский 和 Deutsch，其他语言显示英文，也可在设置中切换。AR 勘测需要兼容手机并安装 Google Play Services for AR。
 

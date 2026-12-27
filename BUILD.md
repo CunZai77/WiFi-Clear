@@ -14,7 +14,7 @@ npm test
 python build.py
 ```
 
-The output is `output/WiFi-Clear-unsigned.apk`. Sign it with your own Android signing key using the SDK's `apksigner` before installation. Android requires the same signing identity to update an existing installation. The signed package published by the maintainer is available on the [release page](https://github.com/CunZai77/WiFi-Clear/releases/tag/v1.2.0).
+The output is `output/WiFi-Clear-unsigned.apk`. Sign it with your own Android signing key using the SDK's `apksigner` before installation. Android requires the same signing identity to update an existing installation. The signed package published by the maintainer is available on the [release page](https://github.com/CunZai77/WiFi-Clear/releases/tag/v1.2.1).
 
 For a split SDK installation, use `python build.py --help` to set the build-tools directory, platform JAR and D8 JAR individually.
 

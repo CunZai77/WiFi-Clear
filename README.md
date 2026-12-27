@@ -4,7 +4,7 @@
 
 <p align="center">Compare Wi-Fi channels, watch every ping and map signal strength on Android.</p>
 
-<p align="center">Android 8.0+ · <a href="https://github.com/CunZai77/WiFi-Clear/releases/tag/v1.2.0">v1.2.0</a> · <a href="https://github.com/CunZai77">CunZai77</a></p>
+<p align="center">Android 8.0+ · <a href="https://github.com/CunZai77/WiFi-Clear/releases/tag/v1.2.1">v1.2.1</a> · <a href="https://github.com/CunZai77">CunZai77</a></p>
 
 <p align="center"><a href="#download">Download</a> · <a href="#start">Quick start</a> · <a href="#features">Features</a> · <a href="#faq">FAQ</a> · <a href="#credits">Credits</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
@@ -32,13 +32,15 @@
 
 Screenshots use sample data. The network names, addresses and readings are made up.
 
-**[Source update 1.2.1](CHANGELOG.md)** · Public IP on Android, Windows and OpenWrt now shows the exit address, estimated location and ISP. When you start a lookup, the app gets the address from ipify and sends it to ipwho.is. Other sites may see a different exit under split routing. The download below points to the published signed build.
+**[New in 1.2.1](CHANGELOG.md)** · Public IP on Android, Windows and OpenWrt now shows the exit address, estimated location and ISP. When you start a lookup, the app gets the address from ipify and sends it to ipwho.is. Other sites may see a different exit under split routing.
 
 <a id="download"></a>
 
 ## Download
 
-[**Download · WiFi-Clear-1.2.0.apk**](https://github.com/CunZai77/WiFi-Clear/releases/download/v1.2.0/WiFi-Clear-1.2.0.apk)
+[**Download · WiFi-Clear-1.2.1.apk**](https://github.com/CunZai77/WiFi-Clear/releases/download/v1.2.1/WiFi-Clear-1.2.1.apk)
+
+[Windows x64](https://github.com/CunZai77/WiFi-Clear/releases/download/v1.2.1/WiFi-Clear-1.2.1.0-windows-webview-dev-x64.zip) · [OpenWrt · LuCI](https://github.com/CunZai77/WiFi-Clear/releases/download/v1.2.1/luci-app-wificlear_1.2.1-1_all.ipk)
 
 Install the signed APK on Android 8.0 or later. The app interface follows the phone's language: 简体中文, 繁體中文, English, 日本語, 한국어, Türkçe, Русский or Deutsch, with English for any other language; you can change it in Settings. AR surveys require a compatible phone and Google Play Services for AR.
 

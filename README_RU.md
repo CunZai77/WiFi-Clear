@@ -4,7 +4,7 @@
 
 <p align="center">Сравнивайте каналы Wi-Fi, отслеживайте каждый ping и отмечайте уровень сигнала на плане помещения в Android.</p>
 
-<p align="center">Android 8.0+ · <a href="https://github.com/CunZai77/WiFi-Clear/releases/tag/v1.2.0">v1.2.0</a> · <a href="https://github.com/CunZai77">CunZai77</a></p>
+<p align="center">Android 8.0+ · <a href="https://github.com/CunZai77/WiFi-Clear/releases/tag/v1.2.1">v1.2.1</a> · <a href="https://github.com/CunZai77">CunZai77</a></p>
 
 <p align="center"><a href="#download">Скачать</a> · <a href="#start">Начало работы</a> · <a href="#features">Возможности</a> · <a href="#faq">Частые вопросы</a> · <a href="#credits">Благодарности</a> · <a href="CHANGELOG.md">История версий</a></p>
 
@@ -36,7 +36,9 @@
 
 ## Скачать
 
-[**Скачать · WiFi-Clear-1.2.0.apk**](https://github.com/CunZai77/WiFi-Clear/releases/download/v1.2.0/WiFi-Clear-1.2.0.apk)
+[**Скачать · WiFi-Clear-1.2.1.apk**](https://github.com/CunZai77/WiFi-Clear/releases/download/v1.2.1/WiFi-Clear-1.2.1.apk)
+
+[Windows x64](https://github.com/CunZai77/WiFi-Clear/releases/download/v1.2.1/WiFi-Clear-1.2.1.0-windows-webview-dev-x64.zip) · [OpenWrt · LuCI](https://github.com/CunZai77/WiFi-Clear/releases/download/v1.2.1/luci-app-wificlear_1.2.1-1_all.ipk)
 
 Подписанный APK работает на Android 8.0 и новее. Интерфейс приложения следует языку телефона: 简体中文, 繁體中文, English, 日本語, 한국어, Türkçe, Русский или Deutsch; для остальных языков показывается английский, язык можно сменить в настройках. Для AR-обследования нужны совместимый телефон и Google Play Services for AR.
 
