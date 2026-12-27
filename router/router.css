@@ -1,7 +1,7 @@
 /* WiFi Clear for OpenWrt: the router layer over style.css and windows/desktop.css (same tokens, same components).
    Load order: style.css, windows/desktop.css, router.css. Additive only: no shared file changes.
-   Sections: 1 browser tab, 2 inside a LuCI frame (html.router-embedded), 3 #router-status, 4 no wireless radio
-   (html.router-no-radio), 5 radio switcher, 6 associated clients, 7 capability missing, 8 long-running jobs.
+   Sections: 1 browser tab, 2 inside a LuCI frame (html.router-embedded), 3 #router-status, 4 no active wireless
+   interface (html.router-no-radio), 5 radio switcher, 6 associated clients, 7 capability missing, 8 long-running jobs.
    No new decorative motion: nothing here animates. Every colour is an existing token, so dark mode follows style.css. */
 
 /* ---------- 1. Browser tab ----------
@@ -87,19 +87,17 @@ html.router-embedded .crumb-root{display:none}
   #router-status .rs-action{flex:1 1 100%;margin-left:0}
 }
 
-/* ---------- 4. No wireless radio (wired-only routers, x86 boxes) ----------
-   Set html.router-no-radio. Pages and tabs that only exist for Wi-Fi leave, the scan control leaves, and the
-   integrator puts intentional cards in their place: .router-wired (the hero), .router-empty (a Wi-Fi page reached
-   by link). With two tabs left the floating bar shrinks and stays centred. */
-html.router-no-radio .sidebar nav button:is([data-page="channels"],[data-page="networks"],[data-page="roaming"]),
+/* ---------- 4. No active wireless interface (wired-only routers, x86 boxes, Wi-Fi switched off) ----------
+   Set html.router-no-radio. Overview, Channels, Nearby Wi-Fi and Toolbox stay in the navigation, so the bar keeps its
+   four tabs. Channels and Nearby Wi-Fi show one .router-empty card (router.js); Roaming, the scan controls and the
+   Wi-Fi-only tools leave. The overview hero becomes .router-wired. */
+html.router-no-radio .sidebar nav button[data-page="roaming"],
 html.router-no-radio #scan-button,
 html.router-no-radio .king-item:is([data-action="scan"],[data-page="roaming"]),
 html.router-no-radio .overview>:is(.hero:not(.router-wired),.suggest-row,.nearby-card),
 html.router-no-radio :is(.networks-page,.channels-page)>:not(.router-empty){display:none!important}
-@media(max-width:850px){
-  html.router-no-radio .sidebar{left:0;right:0;width:min(240px,calc(100% - 44px));margin:0 auto}
-  html.router-no-radio .sidebar nav{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
+/* The page subtitle describes filters and charts that are not there. */
+html.router-no-radio body:is(.page-channels,.page-networks) #page-subtitle{display:none}
 /* Three quick actions left: spread them like the five (desktop.css makes the row a flex row). */
 html.router-no-radio .king-grid{display:flex;justify-content:space-around}
 html.router-no-radio .king-grid>.king-item{flex:1 1 0}

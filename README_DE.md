@@ -38,7 +38,7 @@ Die Ansichten zeigen Beispieldaten. Netzwerknamen, Adressen und Messwerte sind f
 
 [**Download · WiFi-Clear-1.2.1.apk**](https://github.com/CunZai77/WiFi-Clear/releases/download/v1.2.1/WiFi-Clear-1.2.1.apk)
 
-[Windows x64](https://github.com/CunZai77/WiFi-Clear/releases/download/v1.2.1/WiFi-Clear-1.2.1.0-windows-webview-dev-x64.zip) · [OpenWrt · LuCI](https://github.com/CunZai77/WiFi-Clear/releases/download/v1.2.1/luci-app-wificlear_1.2.1-1_all.ipk)
+[Windows x64](https://github.com/CunZai77/WiFi-Clear/releases/download/v1.2.1/WiFi-Clear-1.2.1.0-windows-webview-dev-x64.zip) · [OpenWrt · LuCI](https://github.com/CunZai77/WiFi-Clear/releases/download/v1.2.1-2-openwrt/luci-app-wificlear_1.2.1-2_all.ipk)
 
 Die signierte APK läuft ab Android 8.0. Die App-Oberfläche folgt der Sprache des Handys: 简体中文, 繁體中文, English, 日本語, 한국어, Türkçe, Русский oder Deutsch, bei anderen Sprachen Englisch; in den Einstellungen lässt sie sich ändern. Für AR-Messungen sind ein kompatibles Gerät und Google Play Services for AR erforderlich.
 

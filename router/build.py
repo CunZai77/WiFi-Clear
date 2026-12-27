@@ -11,7 +11,7 @@ here = Path(__file__).resolve().parent
 project = here.parent
 output = project / "build" / "router"
 package = "luci-app-wificlear"
-version = "1.2.1-1"
+version = "1.2.1-2"
 deps = ["luci-base", "lua", "libubus-lua", "luci-lib-jsonc", "luci-lib-nixio", "luci-lib-ip"]
 status = """
   <section id="router-status" aria-label="路由器">
@@ -68,6 +68,17 @@ wording = """
    'settings.scanNote':'只在手动操作时请求无线扫描。驱动可能返回缓存数据，扫描可能短暂影响连接。',
    'settings.languageSystemHint':'跟随浏览器语言','win.https.redirect':'请填写跳转后的最终 HTTPS 地址。'
  });
+ // No active wireless interface (none fitted, or Wi-Fi switched off): Channels and Nearby Wi-Fi stay in the
+ // navigation and show one empty card. The wording never claims the hardware is missing.
+ Object.assign(O['zh-CN'], {'router.noRadio.title':'没有可用的无线接口',
+   'router.noRadio.channels':'无法分析信道，可在 LuCI 的无线设置中查看。',
+   'router.noRadio.networks':'无法扫描附近的 Wi-Fi，可在 LuCI 的无线设置中查看。'});
+ Object.assign(O['zh-TW'], {'router.noRadio.title':'沒有可用的無線介面',
+   'router.noRadio.channels':'無法分析頻道，可在 LuCI 的無線設定中查看。',
+   'router.noRadio.networks':'無法掃描附近的 Wi-Fi，可在 LuCI 的無線設定中查看。'});
+ Object.assign(O.en, {'router.noRadio.title':'No active wireless interface',
+   'router.noRadio.channels':'Channels cannot be analysed. Check the wireless settings in LuCI.',
+   'router.noRadio.networks':'Nearby Wi-Fi cannot be scanned. Check the wireless settings in LuCI.'});
 """
 
 def edit(path, replacements):
@@ -128,6 +139,11 @@ def stage(root):
         ("${quickRow()}${overviewSuggestion", "${quickRow()}${window.routerClients()}${overviewSuggestion"),
         ("width=scan?.width;", "width=n.width||scan?.width;"),
         ("else if(!data.wifiEnabled)", "else if(data.wired)html='';else if(!data.wifiEnabled)"),
+        ("function channels(){", "function channels(){\n if(data.wired)return window.routerNoRadio('channels');"),
+        ("function networks(){", "function networks(){\n if(data.wired)return window.routerNoRadio('networks');"),
+        ("page==='channels'?T('channels.titleBand'", "page==='channels'&&!data.wired?T('channels.titleBand'"),
+        # Nearby Wi-Fi only refreshes its list; when a radio appears or goes away the whole page changes.
+        ("else if(page==='networks'){renderBanner();$('#network-list')", "else if(page==='networks'&&!data.wired&&$('#network-list')){renderBanner();$('#network-list')"),
     ])
     edit(ui / "suite-ui.js", [
         ("busy()||!current.connected", "busy()||(!current.connected&&!current.gateway)"),
