@@ -128,6 +128,9 @@
         document.documentElement.classList.toggle('no-iperf', !state.iperf);
         document.documentElement.classList.toggle('no-curl', !state.curl);
         el('scan-button').hidden = !radio;
+        // The radio went away: details of a scanned network no longer belong beside the empty page.
+        const sheet = el('sheet');
+        if (!radio && sheet?.open && sheet.classList.contains('wifi-detail-sheet')) sheet.close();
         window.onNativeData({
             platform:'router', permission:true, locationEnabled:true, wifiEnabled:!!radio,
             wired:!radio, wan:state.wan, iperf:state.iperf,curl:state.curl,
@@ -163,6 +166,12 @@
         return '<section class="card is-list router-clients" aria-label="关联终端"><div class="card-title"><h2>关联终端 <small>'+
             e(radio.dev)+' · '+radio.clients.length+' 台</small></h2></div>'+
             (rows || '<p class="list-empty">当前接口没有关联终端</p>')+'</section>';
+    };
+    // Channels and Nearby Wi-Fi without a wireless interface: the tab stays, the page is one empty card.
+    window.routerNoRadio = page => {
+        const t = WifiI18n.t, e = WifiCore.escape;
+        return '<div class="'+page+'-page"><section class="card empty router-empty"><span data-icon="plug"></span><h3>'+
+            e(t('router.noRadio.title'))+'</h3><p>'+e(t('router.noRadio.'+page))+'</p></section></div>';
     };
     window.routerWiredCard = data => {
         const escape = WifiCore.escape;

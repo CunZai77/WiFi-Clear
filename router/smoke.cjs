@@ -131,6 +131,75 @@ const pw=require("playwright"),fs=require("fs"),assert=require("node:assert/stri
  await f.evaluate(()=>Android.refresh());
  assert.match(await f.locator('#content').innerText(),/路由器 WAN/);
  assert.equal(await f.locator('#scan-button').isVisible(),false);
+ // Wired: Channels and Nearby Wi-Fi stay in the navigation and each opens one empty card.
+ const shots=(process.env.ROUTER_SHOTS||'build/router-shots')+'/';
+ fs.mkdirSync(shots,{recursive:true});
+ const refresh=async()=>{await f.evaluate(()=>Android.refresh());await f.waitForTimeout(120);};
+ const overflow=()=>f.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
+ const wiredPage=async(name)=>{
+    await f.locator('nav [data-page="'+name+'"]').click();
+    await f.waitForTimeout(150);
+    const card=f.locator('#content .router-empty');
+    assert.equal(await card.count(),1,name);
+    assert.ok(await card.isVisible(),name);
+    assert.match(await card.innerText(),/没有无线网卡/);
+    assert.equal(await f.locator('#content > *').count(),1,name);
+    assert.equal(await f.locator('#content button, #content svg:not([data-icon] svg), #content .chart-frame, #content .search-row').count(),0,name);
+    assert.doesNotMatch(await f.locator('#content').innerText(),/dBm|GHz|\b0 个/);
+    assert.equal(await f.locator('#scan-button').isVisible(),false);
+    assert.equal(await f.locator('dialog#sheet[open]').count(),0,name);
+    assert.equal(await f.evaluate(()=>document.body.classList.contains('win-has-dock')),false,name);
+    assert.equal(await overflow(),0,name);
+ };
+ const navCheck=async()=>{
+    const tabs=await f.locator('.sidebar nav button').evaluateAll(b=>b.filter(n=>n.getBoundingClientRect().width>0).map(n=>n.dataset.page));
+    assert.deepEqual(tabs,['overview','channels','networks','professional']);
+ };
+ for(const [w,h,size] of [[360,780,'phone'],[1280,800,'desktop']]){
+    await page.setViewportSize({width:w,height:h});
+    await f.waitForTimeout(150);
+    await navCheck();
+    if(size==='phone'){
+       // The floating bar: four equal tabs, centred.
+       const bar=await f.evaluate(()=>{const s=document.querySelector('.sidebar').getBoundingClientRect(),b=[...document.querySelectorAll('.sidebar nav button')].filter(n=>n.getBoundingClientRect().width>0).map(n=>n.getBoundingClientRect().width);return {left:s.left,right:innerWidth-s.right,widths:b};});
+       assert.ok(Math.abs(bar.left-bar.right)<=1,JSON.stringify(bar));
+       assert.ok(Math.max(...bar.widths)-Math.min(...bar.widths)<=1,JSON.stringify(bar));
+    }
+    for(const scheme of ['light','dark']){
+       await page.emulateMedia({colorScheme:scheme});
+       for(const name of ['channels','networks']){
+          await wiredPage(name);
+          await page.screenshot({path:shots+'no-radio-'+name+'-'+size+'-'+scheme+'.png'});
+       }
+    }
+    await page.emulateMedia({colorScheme:'light'});
+    await f.locator('nav [data-page="overview"]').click();
+    await f.waitForTimeout(100);
+    assert.equal(await overflow(),0,size);
+ }
+ // The plain sidebar (a browser tab outside LuCI's frame) keeps both tabs as well.
+ await f.evaluate(()=>document.documentElement.classList.remove('router-embedded'));
+ await navCheck();
+ await wiredPage('networks');
+ await page.screenshot({path:shots+'no-radio-networks-sidebar.png'});
+ await f.evaluate(()=>document.documentElement.classList.add('router-embedded'));
+ // A radio appearing or going away while one of these pages is open.
+ await page.setViewportSize({width:1280,height:800});
+ for(const name of ['networks','channels']){
+    await f.locator('nav [data-page="'+name+'"]').click();
+    wired=false;await refresh();
+    assert.equal(await f.locator('#content .router-empty').count(),0,name);
+    assert.equal(await f.locator(name==='networks'?'#network-list':'.channel-chart-card').count(),1,name);
+    assert.equal(await f.locator('#scan-button').isVisible(),true);
+    wired=true;await refresh();
+    await wiredPage(name);
+ }
+ await page.setViewportSize({width:360,height:780});
+ await f.locator('nav [data-page="networks"]').click();
+ wired=false;await refresh();
+ assert.equal(await f.locator('#network-list').count(),1);
+ wired=true;await refresh();
+ await wiredPage('networks');
  assert.deepEqual(errors,[]);
  console.log('router browser smoke passed');
  } finally {await browser.close()}

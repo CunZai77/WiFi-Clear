@@ -68,6 +68,16 @@ wording = """
    'settings.scanNote':'只在手动操作时请求无线扫描。驱动可能返回缓存数据，扫描可能短暂影响连接。',
    'settings.languageSystemHint':'跟随浏览器语言','win.https.redirect':'请填写跳转后的最终 HTTPS 地址。'
  });
+ // No wireless interface: Channels and Nearby Wi-Fi stay in the navigation and show one empty card.
+ Object.assign(O['zh-CN'], {'router.noRadio.title':'没有无线网卡',
+   'router.noRadio.channels':'这台路由器没有可用的无线接口，无法分析信道。',
+   'router.noRadio.networks':'这台路由器没有可用的无线接口，无法扫描附近的 Wi-Fi。'});
+ Object.assign(O['zh-TW'], {'router.noRadio.title':'沒有無線網卡',
+   'router.noRadio.channels':'這台路由器沒有可用的無線介面，無法分析頻道。',
+   'router.noRadio.networks':'這台路由器沒有可用的無線介面，無法掃描附近的 Wi-Fi。'});
+ Object.assign(O.en, {'router.noRadio.title':'No wireless adapter',
+   'router.noRadio.channels':'This router has no active wireless interface, so channels cannot be analysed.',
+   'router.noRadio.networks':'This router has no active wireless interface, so nearby Wi-Fi cannot be scanned.'});
 """
 
 def edit(path, replacements):
@@ -128,6 +138,11 @@ def stage(root):
         ("${quickRow()}${overviewSuggestion", "${quickRow()}${window.routerClients()}${overviewSuggestion"),
         ("width=scan?.width;", "width=n.width||scan?.width;"),
         ("else if(!data.wifiEnabled)", "else if(data.wired)html='';else if(!data.wifiEnabled)"),
+        ("function channels(){", "function channels(){\n if(data.wired)return window.routerNoRadio('channels');"),
+        ("function networks(){", "function networks(){\n if(data.wired)return window.routerNoRadio('networks');"),
+        ("page==='channels'?T('channels.titleBand'", "page==='channels'&&!data.wired?T('channels.titleBand'"),
+        # Nearby Wi-Fi only refreshes its list; when a radio appears or goes away the whole page changes.
+        ("else if(page==='networks'){renderBanner();$('#network-list')", "else if(page==='networks'&&!data.wired&&$('#network-list')){renderBanner();$('#network-list')"),
     ])
     edit(ui / "suite-ui.js", [
         ("busy()||!current.connected", "busy()||(!current.connected&&!current.gateway)"),
